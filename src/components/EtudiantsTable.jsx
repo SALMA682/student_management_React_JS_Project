@@ -15,6 +15,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
 import IconButton from '@mui/material/IconButton';
 import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import Modal from './Modal';
 
 const API_BASE_URL = 'http://localhost:8010/api';
@@ -65,6 +66,7 @@ function EtudiantsTable() {
   // Mapping pour uniformiser les propriétés et filtrer les entrées incomplètes
   const mappedStudents = students
     .map(s => ({
+      _id: s._id || s.id, 
       id: s.id || s._id || '',
       firstname: s.firstname || s.firstName || '',
       lastname: s.lastname || s.lastName || '',
@@ -109,6 +111,47 @@ function EtudiantsTable() {
     navigate('/ajouter-etudiant', { state: { student } });
   };
 
+  const handleDelete = async (studentId) => {
+  console.log('🔴 Tentative suppression ID:', studentId);
+  
+  if (window.confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')) {
+    try {
+      const url = `${API_BASE_URL}/students/${studentId}`;
+      console.log('🔴 URL:', url);
+      
+      const response = await fetch(url, {
+        method: 'DELETE',
+        mode: 'cors',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      });
+      
+      console.log('🟢 Status:', response.status);
+      console.log('🟢 OK:', response.ok);
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log('🟢 Résultat:', result);
+        
+        // Recharger les données depuis le serveur
+        const studentsRes = await fetch(`${API_BASE_URL}/students`);
+        const studentsData = await studentsRes.json();
+        setStudents(Array.isArray(studentsData) ? studentsData : []);
+        
+        alert('Étudiant supprimé avec succès!');
+      } else {
+        const errorText = await response.text();
+        console.error('🔴 Erreur:', errorText);
+        alert('Erreur: ' + errorText);
+      }
+    } catch (error) {
+      console.error('🔴 Erreur catch:', error);
+      alert('Erreur de connexion: ' + error.message + '\n\nVérifiez que le serveur backend est démarré sur le port 8010');
+    }
+  }
+};
   const getStudentCourses = () => {
     if (!selectedStudent) return [];
     return gradesData
@@ -211,6 +254,13 @@ Erreur
                       title="Modifier"
                     >
                       <EditIcon />
+                    </IconButton>
+                    <IconButton
+                      onClick={() => handleDelete(student._id || student.id)}
+                      sx={{ color: '#f44336' }}
+                      title="Supprimer"
+                    >
+                      <DeleteIcon />
                     </IconButton>
                     <Button
                       variant="contained"

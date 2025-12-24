@@ -63,9 +63,18 @@ function EtudiantsTable() {
     fetchData();
   }, []);
 
+  // Mapping pour uniformiser les propriétés et filtrer les entrées incomplètes
+  const mappedStudents = students
+    .map(s => ({
+      id: s.id || s._id || '',
+      firstname: s.firstname || s.firstName || '',
+      lastname: s.lastname || s.lastName || '',
+    }))
+    .filter(s => s.firstname && s.lastname);
+
   // Fonction de tri
   const sortedData = useMemo(() => {
-    let sortableData = [...students];
+    let sortableData = [...mappedStudents];
     if (sortConfig.key) {
       sortableData.sort((a, b) => {
         const aValue = a[sortConfig.key];
@@ -76,7 +85,7 @@ function EtudiantsTable() {
       });
     }
     return sortableData;
-  }, [sortConfig, students]);
+  }, [sortConfig, mappedStudents]);
 
   // Fonction de recherche
   const filteredData = sortedData.filter(student => {

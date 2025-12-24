@@ -1,6 +1,7 @@
 let express = require("express");
 let app = express();
 let bodyParser = require("body-parser");
+let path = require("path");
 let student = require("./routes/students");
 let course = require("./routes/courses");
 let grade = require("./routes/grades");
@@ -58,10 +59,19 @@ app
   .get(course.getAll)
   .post(course.create);
 
+app.route(prefix + "/courses/:id").put(course.update);
+
 app
   .route(prefix + "/grades")
   .get(grade.getAll)
   .post(grade.create);
+
+// Servir les fichiers statiques de React (après les routes API)
+app.use(express.static(path.join(__dirname, "../dist")));
+// Servir l'app React pour les routes non-API
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, "../dist/index.html"));
+});
 
 // On démarre le serveur
 app.listen(port, "0.0.0.0");

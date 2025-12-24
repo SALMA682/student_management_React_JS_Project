@@ -68,6 +68,7 @@ app
   .route(prefix + "/grades")
   .get(grade.getAll)
   .post(grade.create);
+app.route(prefix + "/grades/:id").put(grade.update);
 
 // Servir les fichiers statiques de React (après les routes API)
 app.use(express.static(path.join(__dirname, "../dist")));

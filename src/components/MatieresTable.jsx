@@ -14,10 +14,28 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 
 import Modal from './Modal';
-import AddMatiereModal from './AddMatiereModal'; // ✅ import manquant
+import AddMatiereModal from './AddMatiereModal';
+import EditMatiereModal from './EditMatiereModal';
 
 function MatieresTable() {
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [matiereToEdit, setMatiereToEdit] = useState(null);
+    const handleEditClick = (course) => {
+      setMatiereToEdit(course);
+      setEditModalOpen(true);
+    };
+
+    const handleMatiereEdited = (updatedCourse) => {
+      setCoursesList((prev) => prev.map(c => {
+        if ((c._id && updatedCourse._id && c._id === updatedCourse._id) || (c.id && updatedCourse.id && c.id === updatedCourse.id)) {
+          return { ...c, ...updatedCourse };
+        }
+        return c;
+      }));
+      setEditModalOpen(false);
+      setMatiereToEdit(null);
+    };
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
@@ -275,14 +293,37 @@ function MatieresTable() {
                         boxShadow: '0 2px 8px #2222',
                         textTransform: 'none',
                         fontSize: 16,
+                        marginRight: 1,
                         '&:hover': { backgroundColor: '#4aa8cc' },
                       }}
                     >
                       Voir les notes
                     </Button>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      onClick={() => handleEditClick(course)}
+                      sx={{
+                        borderColor: '#61dafb',
+                        color: '#61dafb',
+                        fontWeight: 600,
+                        borderRadius: 2,
+                        textTransform: 'none',
+                        fontSize: 16,
+                        '&:hover': { borderColor: '#4aa8cc', color: '#4aa8cc' },
+                      }}
+                    >
+                      Modifier
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
+                  <EditMatiereModal
+                    open={editModalOpen}
+                    onClose={() => setEditModalOpen(false)}
+                    matiere={matiereToEdit}
+                    onEdited={handleMatiereEdited}
+                  />
             </TableBody>
           </Table>
         </TableContainer>

@@ -59,6 +59,8 @@ app
   .get(course.getAll)
   .post(course.create);
 
+app.route(prefix + "/courses/:id").put(course.update);
+
 app
   .route(prefix + "/grades")
   .get(grade.getAll)

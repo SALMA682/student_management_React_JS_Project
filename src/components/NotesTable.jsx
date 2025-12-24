@@ -17,14 +17,49 @@ import AddNoteModal from './AddNoteModal';
 import EditNoteModal from './EditNoteModal';
 
 function NotesTable() {
-    const [editNoteOpen, setEditNoteOpen] = useState(false);
-    const [noteToEdit, setNoteToEdit] = useState(null);
+  const [deleteNoteModalOpen, setDeleteNoteModalOpen] = useState(false);
+  const [studentForDelete, setStudentForDelete] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [noteToDelete, setNoteToDelete] = useState(null);
+  const [editNoteOpen, setEditNoteOpen] = useState(false);
+  const [noteToEdit, setNoteToEdit] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [notesData, setNotesData] = useState([]);
   const [students, setStudents] = useState([]);
   const [courses, setCourses] = useState([]);
   const [addNoteOpen, setAddNoteOpen] = useState(false);
+
+  // Filtrage des données selon la recherche
+  const searchLower = searchTerm.toLowerCase();
+  const filteredData = notesData.filter(row =>
+    (row.course?.name?.toLowerCase?.() || row.course?.toLowerCase?.() || '').includes(searchLower) ||
+    (row.student?.firstName?.toLowerCase?.() || row.student?.firstname?.toLowerCase?.() || '').includes(searchLower) ||
+    (row.student?.lastName?.toLowerCase?.() || row.student?.lastname?.toLowerCase?.() || '').includes(searchLower) ||
+    (row.student?.id?.toString?.() || '').includes(searchLower) ||
+    (row.date || '').toString().includes(searchLower) ||
+    (row.grade?.toString?.() || '').includes(searchLower)
+  );
+
+  // Chargement initial des données
+  React.useEffect(() => {
+    setLoading(true);
+    Promise.all([
+      fetch('http://localhost:8010/api/grades').then(res => res.json()),
+      fetch('http://localhost:8010/api/students').then(res => res.json()),
+      fetch('http://localhost:8010/api/courses').then(res => res.json())
+    ])
+      .then(([grades, students, courses]) => {
+        setNotesData(grades);
+        setStudents(students);
+        setCourses(courses);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError('Erreur lors du chargement des données');
+        setLoading(false);
+      });
+  }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
@@ -32,72 +67,7 @@ function NotesTable() {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const rowsPerPage = 10;
 
-  // Chargement des données depuis l'API
-  React.useEffect(() => {
-    const fetchAll = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const [gradesRes, studentsRes, coursesRes] = await Promise.all([
-          fetch('http://localhost:8010/api/grades'),
-          fetch('http://localhost:8010/api/students'),
-          fetch('http://localhost:8010/api/courses'),
-        ]);
-        if (!gradesRes.ok || !studentsRes.ok || !coursesRes.ok) throw new Error('Erreur lors du chargement des données');
-        const gradesData = await gradesRes.json();
-        const studentsData = await studentsRes.json();
-        const coursesData = await coursesRes.json();
-        setNotesData(gradesData);
-        setStudents(studentsData);
-        setCourses(coursesData);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAll();
-  }, []);
-
-  // Fonction de tri
-  const sortedData = React.useMemo(() => {
-    let sortableData = [...notesData];
-    if (sortConfig.key) {
-      sortableData.sort((a, b) => {
-        let aValue = sortConfig.key === 'student' 
-          ? `${a.student?.firstName || a.student?.firstname || ''} ${a.student?.lastName || a.student?.lastname || ''}`
-          : sortConfig.key === 'studentId'
-          ? a.student?.id
-          : a[sortConfig.key];
-        let bValue = sortConfig.key === 'student'
-          ? `${b.student?.firstName || b.student?.firstname || ''} ${b.student?.lastName || b.student?.lastname || ''}`
-          : sortConfig.key === 'studentId'
-          ? b.student?.id
-          : b[sortConfig.key];
-        if (aValue < bValue) {
-          return sortConfig.direction === 'asc' ? -1 : 1;
-        }
-        if (aValue > bValue) {
-          return sortConfig.direction === 'asc' ? 1 : -1;
-        }
-        return 0;
-      });
-    }
-    return sortableData;
-  }, [sortConfig, notesData]);
-
-  // Fonction de recherche
-  const filteredData = sortedData.filter((row) => {
-    const searchLower = searchTerm.toLowerCase();
-    return (
-      (row.course?.name?.toLowerCase?.() || row.course?.toLowerCase?.() || '').includes(searchLower) ||
-      (row.student?.firstName?.toLowerCase?.() || row.student?.firstname?.toLowerCase?.() || '').includes(searchLower) ||
-      (row.student?.lastName?.toLowerCase?.() || row.student?.lastname?.toLowerCase?.() || '').includes(searchLower) ||
-      (row.student?.id?.toString?.() || '').includes(searchLower) ||
-      (row.date || '').toString().includes(searchLower) ||
-      (row.grade?.toString?.() || '').includes(searchLower)
-    );
-  });
+  // ...existing code...
 
   // Pagination
   const totalPages = Math.ceil(filteredData.length / rowsPerPage);
@@ -324,6 +294,57 @@ function NotesTable() {
                         >
                           Modifier
                         </Button>
+                        <Button
+                          variant="contained"
+                          size="small"
+                          onClick={() => {
+                            setNoteToDelete(row);
+                            setDeleteDialogOpen(true);
+                          }}
+                          sx={{
+                            backgroundColor: '#ff5252',
+                            color: '#fff',
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            textTransform: 'none',
+                            fontSize: 14,
+                            '&:hover': { backgroundColor: '#d32f2f' },
+                          }}
+                        >
+                          Supprimer
+                        </Button>
+                            {/* Dialog de confirmation suppression */}
+                            {deleteDialogOpen && (
+                              <div style={{
+                                position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+                                background: 'rgba(0,0,0,0.4)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center'
+                              }}>
+                                <div style={{ background: '#222', padding: 32, borderRadius: 12, minWidth: 320, boxShadow: '0 2px 16px #0008', color: '#fff' }}>
+                                  <h3 style={{ color: '#ff5252', marginBottom: 16 }}>Confirmer la suppression</h3>
+                                  <p>Voulez-vous vraiment supprimer cette note ?</p>
+                                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 16, marginTop: 24 }}>
+                                    <Button onClick={() => setDeleteDialogOpen(false)} sx={{ color: '#61dafb', fontWeight: 600 }}>Annuler</Button>
+                                    <Button
+                                      onClick={async () => {
+                                        if (!noteToDelete) return;
+                                        await fetch(`http://localhost:8010/api/grades/${noteToDelete._id || noteToDelete.id}`, {
+                                          method: 'DELETE',
+                                        });
+                                        setDeleteDialogOpen(false);
+                                        setNoteToDelete(null);
+                                        // Recharge les notes après suppression
+                                        fetch('http://localhost:8010/api/grades')
+                                          .then(res => res.json())
+                                          .then(data => setNotesData(data));
+                                      }}
+                                      sx={{ background: '#ff5252', color: '#fff', fontWeight: 600, borderRadius: 2, px: 3, '&:hover': { background: '#d32f2f' } }}
+                                    >
+                                      Supprimer
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -356,12 +377,38 @@ function NotesTable() {
         open={modalOpen}
         onClose={handleCloseModal}
         title={selectedStudent ? `Matières de ${selectedStudent.firstName || selectedStudent.firstname} ${selectedStudent.lastName || selectedStudent.lastname}` : 'Détails'}
-        data={getStudentCourses()}
+        data={notesData.filter(row => row.student && (row.student._id === selectedStudent?._id || row.student.id === selectedStudent?.id)).map(row => ({
+          ...row,
+          course: row.course?.name || row.course,
+        }))}
         columns={[
           { key: 'course', label: 'Matière' },
           { key: 'grade', label: 'Note' },
           { key: 'date', label: 'Date' }
         ]}
+        onDeleteNote={async (row) => {
+          const noteId = row._id || row.id;
+          if (!noteId) {
+            alert("Impossible de trouver l'identifiant de la note à supprimer.");
+            return;
+          }
+          try {
+            const response = await fetch(`http://localhost:8010/api/grades/${noteId}`, {
+              method: 'DELETE',
+            });
+            if (!response.ok) {
+              const data = await response.json();
+              alert(data.message || "Erreur lors de la suppression.");
+              return;
+            }
+            await fetch('http://localhost:8010/api/grades')
+              .then(res => res.json())
+              .then(data => setNotesData(data));
+            handleCloseModal();
+          } catch (err) {
+            alert("Erreur réseau lors de la suppression.");
+          }
+        }}
       />
 
       {/* Modal ajout note */}
@@ -394,6 +441,6 @@ function NotesTable() {
       />
     </div>
   );
-}
 
+}
 export default NotesTable;

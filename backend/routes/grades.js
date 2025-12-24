@@ -1,3 +1,18 @@
+// Supprimer une note
+function remove(req, res) {
+  const id = req.params.id;
+  Grade.findByIdAndDelete(id)
+    .then((deleted) => {
+      if (!deleted)
+        return res.status(404).json({ message: "Note non trouvée" });
+      res.json({ message: "Note supprimée", id });
+    })
+    .catch((err) => {
+      res
+        .status(400)
+        .json({ message: "Erreur lors de la suppression", error: err });
+    });
+}
 let { Grade, Student, Course } = require("../model/schemas");
 
 function getAll(req, res) {
@@ -48,4 +63,4 @@ function update(req, res) {
     });
 }
 
-module.exports = { getAll, create, update };
+module.exports = { getAll, create, update, remove };

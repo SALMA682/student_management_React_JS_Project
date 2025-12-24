@@ -11,8 +11,8 @@ function getAll(req, res) {
 
 function create(req, res) {
     let student = new Student();
-    student.firstName = req.body.firstName;
-    student.lastName = req.body.lastName;
+    student.firstname = req.body.firstname;
+    student.lastname = req.body.lastname;
 
     student.save()
         .then((student) => {

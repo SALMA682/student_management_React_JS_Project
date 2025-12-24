@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -29,6 +30,7 @@ function EtudiantsTable() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const rowsPerPage = 10;
+  const navigate = useNavigate();
 
   // Récupérer les données de l'API
   useEffect(() => {
@@ -80,9 +82,9 @@ function EtudiantsTable() {
   const filteredData = sortedData.filter(student => {
     const searchLower = searchTerm.toLowerCase();
     return (
-      student.id.toString().includes(searchLower) ||
-      student.firstname.toLowerCase().includes(searchLower) ||
-      student.lastname.toLowerCase().includes(searchLower)
+      (student.id && student.id.toString().includes(searchLower)) ||
+      (student.firstname && student.firstname.toLowerCase().includes(searchLower)) ||
+      (student.lastname && student.lastname.toLowerCase().includes(searchLower))
     );
   });
 
@@ -132,7 +134,7 @@ function EtudiantsTable() {
     return gradesData
       .filter(row => row.student && row.student._id === selectedStudent._id)
       .map(row => ({
-        course: row.course,
+        course: row.course.name,
         grade: row.grade,
         date: row.date,
       }))
@@ -160,6 +162,21 @@ function EtudiantsTable() {
             '& .MuiInputBase-input': { color: '#e0e0e0' },
           }}
         />
+      </div>
+
+      {/* Bouton Ajouter Étudiant */}
+      <div style={{ marginBottom: '20px', textAlign: 'right' }}>
+        <Button
+          variant="contained"
+          onClick={() => navigate('/ajouter-etudiant')}
+          sx={{
+            backgroundColor: '#61dafb',
+            color: '#000',
+            '&:hover': { backgroundColor: '#4aa8cc' },
+          }}
+        >
+          Ajouter Étudiant
+        </Button>
       </div>
 Erreur 
       {error && (
@@ -203,7 +220,7 @@ Erreur
               </TableRow>
             ) : (
               paginatedData.map(student => (
-                <TableRow key={student.id}>
+                <TableRow key={student._id}>
                   <TableCell component="th" scope="row">{student.id}</TableCell>
                   <TableCell>{student.firstname}</TableCell>
                   <TableCell>{student.lastname}</TableCell>

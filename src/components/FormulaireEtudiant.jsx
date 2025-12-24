@@ -1,14 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem } from '@mui/material';
 
 const FormulaireEtudiant = () => {
   const [student, setStudent] = useState({
+    id: '',
     firstname: '',
     lastname: '',
   });
+  const [courses, setCourses] = useState([]);
+  const [grades, setGrades] = useState([{courseId: '', grade: ''}]);
   const [openDialog, setOpenDialog] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    fetch('http://localhost:8010/api/courses')
+      .then(res => res.json())
+      .then(data => setCourses(Array.isArray(data) ? data : []))
+      .catch(err => console.error('Error fetching courses:', err));
+  }, []);
+
+  const addGradeRow = () => {
+    setGrades([...grades, {courseId: '', grade: ''}]);
+  };
+
+  const removeGradeRow = (index) => {
+    setGrades(grades.filter((_, i) => i !== index));
+  };
+
+  const updateGrade = (index, field, value) => {
+    const newGrades = [...grades];
+    newGrades[index][field] = value;
+    setGrades(newGrades);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -46,19 +70,26 @@ const FormulaireEtudiant = () => {
   };
 
   const handleValider = async () => {
-    // Save the student
+    const data = {
+      id: student.id,
+      firstname: student.firstname,
+      lastname: student.lastname,
+      grades: grades.filter(g => g.courseId && g.grade !== ''),
+    };
+
     try {
       const response = await fetch('http://localhost:8010/api/students', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(student),
+        body: JSON.stringify(data),
       });
+      const result = await response.json();
       if (response.ok) {
         setOpenDialog(true);
       } else {
-        alert('Erreur lors de l\'ajout de l\'étudiant.');
+        alert('Erreur: ' + result.error);
       }
     } catch (error) {
       console.error('Error:', error);
@@ -68,6 +99,13 @@ const FormulaireEtudiant = () => {
 
   const handleCloseDialog = () => {
     setOpenDialog(false);
+    // Reset form
+    setStudent({
+      id: '',
+      firstname: '',
+      lastname: '',
+    });
+    setGrades([{courseId: '', grade: ''}]);
     // Redirect to Etudiants page
     navigate('/etudiants');
   };
@@ -92,6 +130,15 @@ const FormulaireEtudiant = () => {
           Ajouter un Étudiant
         </Typography>
         <TextField
+          label="ID"
+          variant="outlined"
+          name="id"
+          value={student.id}
+          onChange={handleChange}
+          required
+          type="number"
+        />
+        <TextField
           label="Prénom"
           variant="outlined"
           name="firstname"
@@ -107,6 +154,53 @@ const FormulaireEtudiant = () => {
           onChange={handleChange}
           required
         />
+
+        <Box sx={{ mt: 2 }}>
+          <Typography variant="h6">Assigner des notes aux matières</Typography>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Matière</TableCell>
+                <TableCell>Note</TableCell>
+                <TableCell>Action</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {grades.map((grade, index) => (
+                <TableRow key={index}>
+                  <TableCell>
+                    <Select
+                      value={grade.courseId}
+                      onChange={(e) => updateGrade(index, 'courseId', e.target.value)}
+                      fullWidth
+                      displayEmpty
+                    >
+                      <MenuItem value="" disabled>Choisir une matière</MenuItem>
+                      {courses.map(course => (
+                        <MenuItem key={course._id} value={course._id}>{course.name}</MenuItem>
+                      ))}
+                    </Select>
+                  </TableCell>
+                  <TableCell>
+                    <TextField
+                      value={grade.grade}
+                      onChange={(e) => updateGrade(index, 'grade', e.target.value)}
+                      type="number"
+                      placeholder="Note"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Button onClick={() => removeGradeRow(index)} color="error">Supprimer</Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Button onClick={addGradeRow} variant="outlined" sx={{ mt: 1 }}>
+            Ajouter une matière
+          </Button>
+        </Box>
+
         <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
           <Button type="submit" variant="contained" color="primary">
             Ajouter

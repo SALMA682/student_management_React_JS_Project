@@ -49,8 +49,8 @@ function EtudiantsTable() {
         const studentsData = await studentsRes.json();
         const gradesDataResult = await gradesRes.json();
 
-        setStudents(studentsData);
-        setGradesData(gradesDataResult);
+        setStudents(Array.isArray(studentsData) ? studentsData : []);
+        setGradesData(Array.isArray(gradesDataResult) ? gradesDataResult : []);
         setError(null);
       } catch (err) {
         setError(err.message);

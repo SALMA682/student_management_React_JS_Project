@@ -12,35 +12,65 @@ import Pagination from '@mui/material/Pagination';
 import Button from '@mui/material/Button';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import data from '../data/data.json';
 import Modal from './Modal';
+import AddNoteModal from './AddNoteModal';
 
 function NotesTable() {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [notesData, setNotesData] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [courses, setCourses] = useState([]);
+  const [addNoteOpen, setAddNoteOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const rowsPerPage = 10;
 
+  // Chargement des données depuis l'API
+  React.useEffect(() => {
+    const fetchAll = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const [gradesRes, studentsRes, coursesRes] = await Promise.all([
+          fetch('http://localhost:8010/api/grades'),
+          fetch('http://localhost:8010/api/students'),
+          fetch('http://localhost:8010/api/courses'),
+        ]);
+        if (!gradesRes.ok || !studentsRes.ok || !coursesRes.ok) throw new Error('Erreur lors du chargement des données');
+        const gradesData = await gradesRes.json();
+        const studentsData = await studentsRes.json();
+        const coursesData = await coursesRes.json();
+        setNotesData(gradesData);
+        setStudents(studentsData);
+        setCourses(coursesData);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAll();
+  }, []);
+
   // Fonction de tri
   const sortedData = React.useMemo(() => {
-    let sortableData = [...data];
-    
+    let sortableData = [...notesData];
     if (sortConfig.key) {
       sortableData.sort((a, b) => {
         let aValue = sortConfig.key === 'student' 
-          ? `${a.student.firstname} ${a.student.lastname}`
+          ? `${a.student?.firstName || a.student?.firstname || ''} ${a.student?.lastName || a.student?.lastname || ''}`
           : sortConfig.key === 'studentId'
-          ? a.student.id
+          ? a.student?.id
           : a[sortConfig.key];
-        
         let bValue = sortConfig.key === 'student'
-          ? `${b.student.firstname} ${b.student.lastname}`
+          ? `${b.student?.firstName || b.student?.firstname || ''} ${b.student?.lastName || b.student?.lastname || ''}`
           : sortConfig.key === 'studentId'
-          ? b.student.id
+          ? b.student?.id
           : b[sortConfig.key];
-
         if (aValue < bValue) {
           return sortConfig.direction === 'asc' ? -1 : 1;
         }
@@ -50,20 +80,19 @@ function NotesTable() {
         return 0;
       });
     }
-    
     return sortableData;
-  }, [sortConfig]);
+  }, [sortConfig, notesData]);
 
   // Fonction de recherche
   const filteredData = sortedData.filter((row) => {
     const searchLower = searchTerm.toLowerCase();
     return (
-      row.course.toLowerCase().includes(searchLower) ||
-      row.student.firstname.toLowerCase().includes(searchLower) ||
-      row.student.lastname.toLowerCase().includes(searchLower) ||
-      row.student.id.toString().includes(searchLower) ||
-      row.date.includes(searchLower) ||
-      row.grade.toString().includes(searchLower)
+      (row.course?.name?.toLowerCase?.() || row.course?.toLowerCase?.() || '').includes(searchLower) ||
+      (row.student?.firstName?.toLowerCase?.() || row.student?.firstname?.toLowerCase?.() || '').includes(searchLower) ||
+      (row.student?.lastName?.toLowerCase?.() || row.student?.lastname?.toLowerCase?.() || '').includes(searchLower) ||
+      (row.student?.id?.toString?.() || '').includes(searchLower) ||
+      (row.date || '').toString().includes(searchLower) ||
+      (row.grade?.toString?.() || '').includes(searchLower)
     );
   });
 
@@ -109,17 +138,45 @@ function NotesTable() {
 
   const getStudentCourses = () => {
     if (!selectedStudent) return [];
-    return data
-      .filter(row => row.student.id === selectedStudent.id)
+    return notesData
+      .filter(row => row.student && (row.student._id === selectedStudent._id || row.student.id === selectedStudent.id))
       .map(row => ({
-        course: row.course,
+        course: row.course?.name || row.course,
         grade: row.grade,
         date: row.date
       }));
   };
 
+  if (loading) {
+    return <div style={{ color: '#61dafb', textAlign: 'center', marginTop: 80, fontSize: 24 }}>Chargement...</div>;
+  }
+  if (error) {
+    return <div style={{ color: '#ff5252', textAlign: 'center', marginTop: 80, fontSize: 20 }}>Erreur : {error}</div>;
+  }
+
   return (
     <div className="content-fade-in">
+      {/* Bouton d'ajout */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
+        <Button
+          variant="contained"
+          size="small"
+          onClick={() => setAddNoteOpen(true)}
+          sx={{
+            backgroundColor: '#61dafb',
+            color: '#000',
+            fontWeight: 600,
+            borderRadius: 2,
+            boxShadow: '0 2px 8px #2222',
+            textTransform: 'none',
+            fontSize: 16,
+            '&:hover': { backgroundColor: '#4aa8cc' },
+          }}
+        >
+          + Ajouter une note
+        </Button>
+      </div>
+
       {/* Barre de recherche */}
       <div className="search-bar">
         <TextField
@@ -195,52 +252,59 @@ function NotesTable() {
                 </TableCell>
               </TableRow>
             ) : (
-              paginatedData.map((row) => (
-                <TableRow key={row.unique_id}>
-                  <TableCell component="th" scope="row">
-                    {row.course}
-                  </TableCell>
-                  <TableCell>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      {row.student.firstname} {row.student.lastname}
+              paginatedData.map((row, idx) => {
+                // Sécurisation des accès aux propriétés
+                const courseName = row.course?.name || row.course || '';
+                const studentFirst = row.student?.firstName || row.student?.firstname || '';
+                const studentLast = row.student?.lastName || row.student?.lastname || '';
+                const studentId = row.student?.id || '';
+                return (
+                  <TableRow key={row._id || row.unique_id || idx}>
+                    <TableCell component="th" scope="row">
+                      {courseName}
+                    </TableCell>
+                    <TableCell>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        {studentFirst} {studentLast}
+                        <Button
+                          variant="text"
+                          size="small"
+                          onClick={() => handleOpenModal(row.student)}
+                          sx={{
+                            color: '#61dafb',
+                            minWidth: '30px',
+                            padding: '2px',
+                            '&:hover': {
+                              backgroundColor: 'rgba(97, 218, 251, 0.1)'
+                            }
+                          }}
+                        >
+                          📋
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell>{studentId}</TableCell>
+                    <TableCell>{row.date || ''}</TableCell>
+                    <TableCell align="right">{row.grade ?? ''}</TableCell>
+                    <TableCell>
                       <Button
-                        variant="text"
+                        variant="contained"
                         size="small"
                         onClick={() => handleOpenModal(row.student)}
                         sx={{
-                          color: '#61dafb',
-                          minWidth: '30px',
-                          padding: '2px',
+                          backgroundColor: '#61dafb',
+                          color: '#000',
                           '&:hover': {
-                            backgroundColor: 'rgba(97, 218, 251, 0.1)'
+                            backgroundColor: '#4aa8cc'
                           }
                         }}
                       >
-                        📋
+                        Détails
                       </Button>
-                    </div>
-                  </TableCell>
-                  <TableCell>{row.student.id}</TableCell>
-                  <TableCell>{row.date}</TableCell>
-                  <TableCell align="right">{row.grade}</TableCell>
-                  <TableCell>
-                    <Button
-                      variant="contained"
-                      size="small"
-                      onClick={() => handleOpenModal(row.student)}
-                      sx={{
-                        backgroundColor: '#61dafb',
-                        color: '#000',
-                        '&:hover': {
-                          backgroundColor: '#4aa8cc'
-                        }
-                      }}
-                    >
-                      Détails
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>
@@ -263,17 +327,32 @@ function NotesTable() {
         Affichage de {startIndex + 1} à {Math.min(startIndex + rowsPerPage, filteredData.length)} sur {filteredData.length} résultat(s)
       </p>
 
-      {/* Modal */}
+      {/* Modal détails */}
       <Modal
         open={modalOpen}
         onClose={handleCloseModal}
-        title={selectedStudent ? `Matières de ${selectedStudent.firstname} ${selectedStudent.lastname}` : 'Détails'}
+        title={selectedStudent ? `Matières de ${selectedStudent.firstName || selectedStudent.firstname} ${selectedStudent.lastName || selectedStudent.lastname}` : 'Détails'}
         data={getStudentCourses()}
         columns={[
           { key: 'course', label: 'Matière' },
           { key: 'grade', label: 'Note' },
           { key: 'date', label: 'Date' }
         ]}
+      />
+
+      {/* Modal ajout note */}
+      <AddNoteModal
+        open={addNoteOpen}
+        onClose={() => setAddNoteOpen(false)}
+        onAdded={() => {
+          setAddNoteOpen(false);
+          // Recharge les notes après ajout
+          fetch('http://localhost:8010/api/grades')
+            .then(res => res.json())
+            .then(data => setNotesData(data));
+        }}
+        students={students}
+        courses={courses}
       />
     </div>
   );

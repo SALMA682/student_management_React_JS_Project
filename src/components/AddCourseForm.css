@@ -1,0 +1,37 @@
+.add-course-form {
+  background: #222;
+  border-radius: 12px;
+  padding: 24px 16px 8px 16px;
+  box-shadow: 0 2px 8px #2222;
+}
+
+.add-course-form label,
+.add-course-form .MuiInputLabel-root {
+  color: #e0e0e0 !important;
+}
+
+.add-course-form input,
+.add-course-form .MuiInputBase-input {
+  background: #222 !important;
+  color: #e0e0e0 !important;
+  border: 1px solid #61dafb !important;
+  border-radius: 4px;
+}
+
+.add-course-form .MuiFormControl-root {
+  margin-bottom: 18px;
+}
+
+.details-btn {
+  background: #61dafb !important;
+  color: #222 !important;
+  font-weight: 600 !important;
+  border-radius: 2px !important;
+  box-shadow: 0 2px 8px #2222 !important;
+  text-transform: none !important;
+  font-size: 16px !important;
+}
+
+.details-btn:hover {
+  background: #4aa8cc !important;
+}

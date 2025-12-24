@@ -54,6 +54,11 @@ app
   .post(student.create);
 
 app
+  .route(prefix + "/students/:id")
+  .put(student.update)
+  .delete(student.remove);
+
+app
   .route(prefix + "/courses")
   .get(course.getAll)
   .post(course.create);

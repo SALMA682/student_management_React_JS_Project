@@ -13,6 +13,8 @@ import Pagination from '@mui/material/Pagination';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
+import IconButton from '@mui/material/IconButton';
+import EditIcon from '@mui/icons-material/Edit';
 import Modal from './Modal';
 
 const API_BASE_URL = 'http://localhost:8010/api';
@@ -101,6 +103,10 @@ function EtudiantsTable() {
   const handleCloseModal = () => {
     setModalOpen(false);
     setSelectedStudent(null);
+  };
+
+  const handleEdit = (student) => {
+    navigate('/ajouter-etudiant', { state: { student } });
   };
 
   const getStudentCourses = () => {
@@ -199,6 +205,13 @@ Erreur
                   <TableCell>{student.firstname}</TableCell>
                   <TableCell>{student.lastname}</TableCell>
                   <TableCell>
+                    <IconButton
+                      onClick={() => handleEdit(student)}
+                      sx={{ color: '#61dafb' }}
+                      title="Modifier"
+                    >
+                      <EditIcon />
+                    </IconButton>
                     <Button
                       variant="contained"
                       size="small"

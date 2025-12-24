@@ -42,4 +42,52 @@ function create(req, res) {
     });
 }
 
-module.exports = {getAll, create};
+function update(req, res) {
+    Student.findByIdAndUpdate(req.params.id, {
+        id: req.body.id,
+        firstname: req.body.firstname,
+        lastname: req.body.lastname
+    }, { new: true }).then(updatedStudent => {
+        if (!updatedStudent) {
+            return res.status(404).json({error: 'Student not found'});
+        }
+        // Update grades: first delete existing, then add new
+        Grade.deleteMany({student: req.params.id}).then(() => {
+            const gradePromises = req.body.grades.map(g => {
+                let grade = new Grade();
+                grade.student = req.params.id;
+                grade.course = g.courseId;
+                grade.grade = g.grade;
+                grade.date = new Date();
+                return grade.save();
+            });
+            Promise.all(gradePromises).then(() => {
+                res.json({message: `student updated with id ${updatedStudent.id}!`});
+            }).catch(err => {
+                res.status(500).json({error: 'error updating grades', details: err.message});
+            });
+        }).catch(err => {
+            res.status(500).json({error: 'error deleting old grades', details: err.message});
+        });
+    }).catch(err => {
+        res.status(500).json({error: 'cant update student', details: err.message});
+    });
+}
+
+function remove(req, res) {
+    Student.findByIdAndDelete(req.params.id).then(deletedStudent => {
+        if (!deletedStudent) {
+            return res.status(404).json({error: 'Student not found'});
+        }
+        // Delete associated grades
+        Grade.deleteMany({student: req.params.id}).then(() => {
+            res.json({message: `student deleted with id ${deletedStudent.id}!`});
+        }).catch(err => {
+            res.status(500).json({error: 'error deleting grades', details: err.message});
+        });
+    }).catch(err => {
+        res.status(500).json({error: 'cant delete student', details: err.message});
+    });
+}
+
+module.exports = {getAll, create, update, remove};

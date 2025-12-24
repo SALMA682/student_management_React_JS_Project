@@ -1,5 +1,7 @@
 import * as React from 'react';
 import { useState } from 'react';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -18,9 +20,34 @@ import AddMatiereModal from './AddMatiereModal';
 import EditMatiereModal from './EditMatiereModal';
 
 function MatieresTable() {
+    const [snackbarOpen, setSnackbarOpen] = useState(false);
+    const [snackbarMsg, setSnackbarMsg] = useState('');
+    const [snackbarSeverity, setSnackbarSeverity] = useState('success');
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [matiereToEdit, setMatiereToEdit] = useState(null);
+  const [matiereToDelete, setMatiereToDelete] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+      const handleDeleteClick = (course) => {
+        setMatiereToDelete(course);
+        setDeleteDialogOpen(true);
+      };
+
+      const handleConfirmDelete = async () => {
+        if (!matiereToDelete) return;
+        try {
+          const res = await fetch(`http://localhost:8010/api/courses/${matiereToDelete._id || matiereToDelete.id}`, {
+            method: 'DELETE',
+          });
+          if (!res.ok) throw new Error('Erreur lors de la suppression');
+          setCoursesList(prev => prev.filter(c => (c._id || c.id) !== (matiereToDelete._id || matiereToDelete.id)));
+        } catch (err) {
+          alert('Erreur lors de la suppression');
+        } finally {
+          setDeleteDialogOpen(false);
+          setMatiereToDelete(null);
+        }
+      };
     const handleEditClick = (course) => {
       setMatiereToEdit(course);
       setEditModalOpen(true);
@@ -85,9 +112,9 @@ function MatieresTable() {
       // g.course peut être un objet ou une string selon la source
       const notes = gradesList.filter(g => {
         if (typeof g.course === 'string') {
-          return g.course === course.name;
-        } else if (g.course && g.course.name) {
-          return g.course.name === course.name;
+          return g.course === (course._id || course.id);
+        } else if (g.course && (g.course._id || g.course.id)) {
+          return (g.course._id || g.course.id) === (course._id || course.id);
         }
         return false;
       });
@@ -195,7 +222,13 @@ function MatieresTable() {
     };
 
   return (
-    <div style={{ maxWidth: 900, margin: 'auto', padding: 32 }}>
+    <>
+      <Snackbar open={snackbarOpen} autoHideDuration={2500} onClose={() => setSnackbarOpen(false)} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+        <Alert onClose={() => setSnackbarOpen(false)} severity={snackbarSeverity} sx={{ width: '100%' }}>
+          {snackbarMsg}
+        </Alert>
+      </Snackbar>
+      <div style={{ maxWidth: 900, margin: 'auto', padding: 32 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24 }}>
         <h2>Liste des matières</h2>
         <Button
@@ -310,20 +343,59 @@ function MatieresTable() {
                         borderRadius: 2,
                         textTransform: 'none',
                         fontSize: 16,
+                        marginRight: 1,
                         '&:hover': { borderColor: '#4aa8cc', color: '#4aa8cc' },
                       }}
                     >
                       Modifier
                     </Button>
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      color="error"
+                      onClick={async () => {
+                        if (!course._id && !course.id) return;
+                        try {
+                          const res = await fetch(`http://localhost:8010/api/courses/${course._id || course.id}`, {
+                            method: 'DELETE',
+                          });
+                          if (!res.ok) throw new Error('Erreur lors de la suppression');
+                          setCoursesList(prev => prev.filter(c => (c._id || c.id) !== (course._id || course.id)));
+                          setSnackbarMsg('Matière supprimée');
+                          setSnackbarSeverity('warning');
+                          setSnackbarOpen(true);
+                        } catch (err) {
+                          alert('Erreur lors de la suppression');
+                        }
+                      }}
+                      sx={{
+                        borderColor: '#ff5252',
+                        color: '#ff5252',
+                        fontWeight: 600,
+                        borderRadius: 2,
+                        textTransform: 'none',
+                        fontSize: 16,
+                        marginLeft: 1,
+                        '&:hover': { borderColor: '#ff7b7b', color: '#ff7b7b' },
+                      }}
+                    >
+                      Supprimer
+                    </Button>
+                        <Snackbar open={snackbarOpen} autoHideDuration={2500} onClose={() => setSnackbarOpen(false)} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+                          <Alert onClose={() => setSnackbarOpen(false)} severity={snackbarSeverity} sx={{ width: '100%' }}>
+                            {snackbarMsg}
+                          </Alert>
+                        </Snackbar>
                   </TableCell>
                 </TableRow>
               ))}
-                  <EditMatiereModal
-                    open={editModalOpen}
-                    onClose={() => setEditModalOpen(false)}
-                    matiere={matiereToEdit}
-                    onEdited={handleMatiereEdited}
-                  />
+
+      <EditMatiereModal
+        open={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        matiere={matiereToEdit}
+        onEdited={handleMatiereEdited}
+      />
             </TableBody>
           </Table>
         </TableContainer>
@@ -349,7 +421,7 @@ function MatieresTable() {
         ]}
       />
     </div>
-  );
-}
+  </>
+)}
 
 export default MatieresTable;

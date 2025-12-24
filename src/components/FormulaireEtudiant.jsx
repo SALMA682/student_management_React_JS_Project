@@ -175,9 +175,9 @@ const FormulaireEtudiant = () => {
                       fullWidth
                       displayEmpty
                     >
-                      <MenuItem value="" disabled>Choisir une matière</MenuItem>
+                      <MenuItem value="" disabled sx={{ color: 'white' }}>Choisir une matière</MenuItem>
                       {courses.map(course => (
-                        <MenuItem key={course._id} value={course._id}>{course.name}</MenuItem>
+                        <MenuItem key={course._id} value={course._id} sx={{ color: 'white' }}>{course.name}</MenuItem>
                       ))}
                     </Select>
                   </TableCell>

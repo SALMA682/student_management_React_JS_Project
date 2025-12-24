@@ -13,8 +13,6 @@ import Pagination from '@mui/material/Pagination';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import Modal from './Modal';
 
 const API_BASE_URL = 'http://localhost:8010/api';
@@ -26,7 +24,6 @@ function EtudiantsTable() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const rowsPerPage = 10;
@@ -72,23 +69,8 @@ function EtudiantsTable() {
     }))
     .filter(s => s.firstname && s.lastname);
 
-  // Fonction de tri
-  const sortedData = useMemo(() => {
-    let sortableData = [...mappedStudents];
-    if (sortConfig.key) {
-      sortableData.sort((a, b) => {
-        const aValue = a[sortConfig.key];
-        const bValue = b[sortConfig.key];
-        if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
-        if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
-        return 0;
-      });
-    }
-    return sortableData;
-  }, [sortConfig, mappedStudents]);
-
   // Fonction de recherche
-  const filteredData = sortedData.filter(student => {
+  const filteredData = mappedStudents.filter(student => {
     const searchLower = searchTerm.toLowerCase();
     return (
       (student.id && student.id.toString().includes(searchLower)) ||
@@ -102,14 +84,6 @@ function EtudiantsTable() {
   const startIndex = (currentPage - 1) * rowsPerPage;
   const paginatedData = filteredData.slice(startIndex, startIndex + rowsPerPage);
 
-  // Gestion du tri
-  const handleSort = key => {
-    setSortConfig(prevConfig => ({
-      key,
-      direction: prevConfig.key === key && prevConfig.direction === 'asc' ? 'desc' : 'asc',
-    }));
-  };
-
   // Gestion de la pagination
   const handlePageChange = (event, value) => {
     setCurrentPage(value);
@@ -118,15 +92,6 @@ function EtudiantsTable() {
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
-
-  const SortIcon = ({ column }) => {
-    if (sortConfig.key !== column) return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18 }} />;
-    return sortConfig.direction === 'asc' ? (
-      <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb' }} />
-    ) : (
-      <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb' }} />
-    );
-  };
 
   const handleOpenModal = student => {
     setSelectedStudent(student);
@@ -208,14 +173,14 @@ Erreur
         <Table sx={{ minWidth: 500 }} aria-label="etudiants table">
           <TableHead>
             <TableRow>
-              <TableCell onClick={() => handleSort('id')}>
-                <div className="sortable-header">ID <SortIcon column="id" /></div>
+              <TableCell>
+                ID
               </TableCell>
-              <TableCell onClick={() => handleSort('firstname')}>
-                <div className="sortable-header">Prénom <SortIcon column="firstname" /></div>
+              <TableCell>
+                Prénom
               </TableCell>
-              <TableCell onClick={() => handleSort('lastname')}>
-                <div className="sortable-header">Nom <SortIcon column="lastname" /></div>
+              <TableCell>
+                Nom
               </TableCell>
               <TableCell>Action</TableCell>
             </TableRow>

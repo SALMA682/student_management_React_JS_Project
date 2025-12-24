@@ -12,61 +12,93 @@ import Pagination from '@mui/material/Pagination';
 import Button from '@mui/material/Button';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import data from '../data/data.json';
+
 import Modal from './Modal';
+import AddMatiereModal from './AddMatiereModal'; // ✅ import manquant
 
 function MatieresTable() {
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState(null);
+    const [courseNotes, setCourseNotes] = useState([]);
+    const [notesLoading, setNotesLoading] = useState(false);
+    const [notesError, setNotesError] = useState(null);
+
   const rowsPerPage = 10;
 
-  // Extraire la liste unique des matières avec statistiques
-  const courses = {};
-  
-  data.forEach(note => {
-    if (!courses[note.course]) {
-      courses[note.course] = {
-        name: note.course,
-        count: 0,
-        totalGrade: 0
+  const [coursesList, setCoursesList] = useState([]);
+  const [gradesList, setGradesList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const handleMatiereAdded = () => {
+    window.location.reload();
+  };
+
+  React.useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const [coursesRes, gradesRes] = await Promise.all([
+          fetch('http://localhost:8010/api/courses'),
+          fetch('http://localhost:8010/api/grades'),
+        ]);
+        if (!coursesRes.ok || !gradesRes.ok) throw new Error('Erreur lors du chargement des données');
+        const coursesData = await coursesRes.json();
+        const gradesData = await gradesRes.json();
+        setCoursesList(coursesData);
+        setGradesList(gradesData);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  // Calcule le nombre de notes et la moyenne pour chaque matière
+  const coursesWithStats = React.useMemo(() => {
+    return coursesList.map(course => {
+      // g.course peut être un objet ou une string selon la source
+      const notes = gradesList.filter(g => {
+        if (typeof g.course === 'string') {
+          return g.course === course.name;
+        } else if (g.course && g.course.name) {
+          return g.course.name === course.name;
+        }
+        return false;
+      });
+      const count = notes.length;
+      const average = count > 0 ? (notes.reduce((sum, n) => sum + n.grade, 0) / count).toFixed(2) : '-';
+      return {
+        ...course,
+        count,
+        average,
       };
-    }
-    courses[note.course].count++;
-    courses[note.course].totalGrade += note.grade;
-  });
+    });
+  }, [coursesList, gradesList]);
 
-  const coursesList = Object.values(courses).map(course => ({
-    name: course.name,
-    count: course.count,
-    average: parseFloat((course.totalGrade / course.count).toFixed(2))
-  }));
-
-  // Fonction de tri
   const sortedData = React.useMemo(() => {
-    let sortableData = [...coursesList];
-    
+    let sortableData = [...coursesWithStats];
     if (sortConfig.key) {
       sortableData.sort((a, b) => {
-        let aValue = a[sortConfig.key];
-        let bValue = b[sortConfig.key];
-
-        if (aValue < bValue) {
+        if (a[sortConfig.key] < b[sortConfig.key]) {
           return sortConfig.direction === 'asc' ? -1 : 1;
         }
-        if (aValue > bValue) {
+        if (a[sortConfig.key] > b[sortConfig.key]) {
           return sortConfig.direction === 'asc' ? 1 : -1;
         }
         return 0;
       });
     }
-    
     return sortableData;
-  }, [sortConfig, coursesList]);
+  }, [sortConfig, coursesWithStats]);
 
-  // Fonction de recherche
   const filteredData = sortedData.filter((course) => {
     const searchLower = searchTerm.toLowerCase();
     return (
@@ -76,20 +108,17 @@ function MatieresTable() {
     );
   });
 
-  // Pagination
   const totalPages = Math.ceil(filteredData.length / rowsPerPage);
   const startIndex = (currentPage - 1) * rowsPerPage;
   const paginatedData = filteredData.slice(startIndex, startIndex + rowsPerPage);
 
-  // Gestion du tri
   const handleSort = (key) => {
-    setSortConfig((prevConfig) => ({
+    setSortConfig((prev) => ({
       key,
-      direction: prevConfig.key === key && prevConfig.direction === 'asc' ? 'desc' : 'asc'
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
     }));
   };
 
-  // Gestion de la pagination
   const handlePageChange = (event, value) => {
     setCurrentPage(value);
   };
@@ -99,104 +128,140 @@ function MatieresTable() {
   }, [searchTerm]);
 
   const SortIcon = ({ column }) => {
-    if (sortConfig.key !== column) return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18 }} />;
-    return sortConfig.direction === 'asc' 
+    if (sortConfig.key !== column) {
+      return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18 }} />;
+    }
+    return sortConfig.direction === 'asc'
       ? <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb' }} />
       : <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb' }} />;
   };
 
-  const handleOpenModal = (course) => {
-    setSelectedCourse(course);
-    setModalOpen(true);
-  };
+  // Version simple supprimée, on garde la version async plus bas
+    const handleOpenModal = async (course) => {
+      setSelectedCourse(course);
+      setModalOpen(true);
+      setNotesLoading(true);
+      setNotesError(null);
+      try {
+        const res = await fetch(`http://localhost:8010/api/grades?course=${encodeURIComponent(course.name)}`);
+        if (!res.ok) throw new Error('Erreur lors du chargement des notes');
+        const data = await res.json();
+        setCourseNotes(data);
+      } catch (err) {
+        setNotesError(err.message);
+        setCourseNotes([]);
+      } finally {
+        setNotesLoading(false);
+      }
+    };
 
-  const handleCloseModal = () => {
-    setModalOpen(false);
-    setSelectedCourse(null);
-  };
+  // Version simple supprimée, on garde la version complète plus bas
+    const handleCloseModal = () => {
+      setModalOpen(false);
+      setSelectedCourse(null);
+      setCourseNotes([]);
+      setNotesError(null);
+    };
 
-  const getCourseStudents = () => {
-    if (!selectedCourse) return [];
-    return data
-      .filter(row => row.course === selectedCourse.name)
-      .map(row => ({
-        student: `${row.student.firstname} ${row.student.lastname}`,
-        id: row.student.id,
+  // Version simple supprimée, on garde la version complète plus bas
+    const getCourseStudents = () => {
+      // On suppose que chaque note a student, grade, date
+      if (notesLoading) return 'loading';
+      if (notesError) return 'error';
+      return courseNotes.map(row => ({
+        student: row.student ? `${row.student.firstname} ${row.student.lastname}` : '',
+        id: row.student ? row.student.id : '',
         grade: row.grade,
         date: row.date
       }));
-  };
+    };
 
   return (
-    <div className="content-fade-in">
-      {/* Barre de recherche */}
-      <div className="search-bar">
-        <TextField
-          fullWidth
-          variant="outlined"
-          placeholder="Rechercher par matière, nombre de notes ou moyenne..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+    <div style={{ maxWidth: 900, margin: 'auto', padding: 32 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24 }}>
+        <h2>Liste des matières</h2>
+        <Button
+          variant="contained"
+          size="small"
+          onClick={() => setAddModalOpen(true)}
           sx={{
-            '& .MuiOutlinedInput-root': {
-              color: '#e0e0e0',
-              '& fieldset': {
-                borderColor: 'rgba(97, 218, 251, 0.3)',
-              },
-              '&:hover fieldset': {
-                borderColor: 'rgba(97, 218, 251, 0.5)',
-              },
-              '&.Mui-focused fieldset': {
-                borderColor: '#61dafb',
-              },
-            },
-            '& .MuiInputBase-input': {
-              color: '#e0e0e0',
-            },
+            backgroundColor: '#61dafb',
+            color: '#000',
+            fontWeight: 600,
+            borderRadius: 2,
+            boxShadow: '0 2px 8px #2222',
+            textTransform: 'none',
+            fontSize: 16,
+            '&:hover': { backgroundColor: '#4aa8cc' },
           }}
-        />
+        >
+          + Ajouter une matière
+        </Button>
       </div>
 
-      {/* Tableau */}
-              <TableCell>Action</TableCell>
-      <TableContainer component={Paper} sx={{ maxWidth: 800, margin: 'auto' }}>
-        <Table sx={{ minWidth: 500 }} aria-label="matieres table">
-          <TableHead>
-            <TableRow>
-              <TableCell onClick={() => handleSort('name')}>
-                <div className="sortable-header">
-                  Matière
-                  <SortIcon column="name" />
-                </div>
-              </TableCell>
-              <TableCell align="right" onClick={() => handleSort('count')}>
-                <div className="sortable-header">
-                  Nombre de notes
-                  <SortIcon column="count" />
-                </div>
-              </TableCell>
-              <TableCell align="right" onClick={() => handleSort('average')}>
-                <div className="sortable-header">
-                  Moyenne
-                  <SortIcon column="average" />
-                </div>
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {paginatedData.length === 0 ? (
+      <AddMatiereModal
+        open={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        onAdded={handleMatiereAdded}
+      />
+
+      <TextField
+        fullWidth
+        placeholder="Rechercher..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+      />
+
+        <Modal
+          open={modalOpen}
+          onClose={handleCloseModal}
+          title={selectedCourse ? `Notes de ${selectedCourse.name}` : 'Détails'}
+          data={
+            getCourseStudents() === 'loading'
+              ? []
+              : getCourseStudents() === 'error'
+                ? []
+                : getCourseStudents()
+          }
+          columns={[
+            { key: 'student', label: 'Étudiant' },
+            { key: 'grade', label: 'Note' },
+            { key: 'date', label: 'Date' },
+          ]}
+        />
+        {notesLoading && (
+          <div style={{ textAlign: 'center', color: '#61dafb', marginTop: 16 }}>Chargement des notes...</div>
+        )}
+        {notesError && (
+          <div style={{ textAlign: 'center', color: '#ff5252', marginTop: 16 }}>{notesError}</div>
+        )}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+
+      {loading ? (
+        <p>Chargement...</p>
+      ) : (
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
               <TableRow>
-                <TableCell colSpan={3} className="no-results">
-                  Aucun résultat trouvé
+                <TableCell onClick={() => handleSort('name')}>
+                  Matière <SortIcon column="name" />
                 </TableCell>
+                <TableCell align="right" onClick={() => handleSort('count')}>
+                  Nombre de notes <SortIcon column="count" />
+                </TableCell>
+                <TableCell align="right" onClick={() => handleSort('average')}>
+                  Moyenne <SortIcon column="average" />
+                </TableCell>
+                <TableCell />
               </TableRow>
-            ) : (
-              paginatedData.map((course, index) => (
+            </TableHead>
+            <TableBody>
+              {paginatedData.map((course, index) => (
                 <TableRow key={index}>
-                  <TableCell component="th" scope="row">
-                    {course.name}
-                  </TableCell>
+                  <TableCell>{course.name}</TableCell>
                   <TableCell align="right">{course.count}</TableCell>
+                  <TableCell align="right">{course.average}</TableCell>
                   <TableCell>
                     <Button
                       variant="contained"
@@ -205,38 +270,31 @@ function MatieresTable() {
                       sx={{
                         backgroundColor: '#61dafb',
                         color: '#000',
-                        '&:hover': {
-                          backgroundColor: '#4aa8cc'
-                        }
+                        fontWeight: 600,
+                        borderRadius: 2,
+                        boxShadow: '0 2px 8px #2222',
+                        textTransform: 'none',
+                        fontSize: 16,
+                        '&:hover': { backgroundColor: '#4aa8cc' },
                       }}
                     >
                       Voir les notes
                     </Button>
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      {/* Pagination */}
-      {filteredData.length > 0 && (
-        <Pagination
-          count={totalPages}
-          page={currentPage}
-          onChange={handlePageChange}
-          color="primary"
-          size="large"
-          sx={{ marginTop: '30px' }}
-        />
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
 
-      <p style={{ textAlign: 'center', color: '#888', marginTop: '20px', fontSize: '14px' }}>
-        Affichage de {startIndex + 1} à {Math.min(startIndex + rowsPerPage, filteredData.length)} sur {filteredData.length} résultat(s)
-      </p>
+      <Pagination
+        count={totalPages}
+        page={currentPage}
+        onChange={handlePageChange}
+        sx={{ marginTop: 3 }}
+      />
 
-      {/* Modal */}
       <Modal
         open={modalOpen}
         onClose={handleCloseModal}
@@ -246,7 +304,7 @@ function MatieresTable() {
           { key: 'student', label: 'Étudiant' },
           { key: 'id', label: 'ID' },
           { key: 'grade', label: 'Note' },
-          { key: 'date', label: 'Date' }
+          { key: 'date', label: 'Date' },
         ]}
       />
     </div>

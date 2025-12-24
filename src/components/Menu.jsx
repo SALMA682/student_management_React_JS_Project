@@ -5,7 +5,6 @@ import MatieresTable from "./MatieresTable";
 import AProposContent from "./AProposContent";
 import Home from "./Home";
 import StudentDetail from "./StudentDetail";
-import CourseDetail from "./CourseDetail";
 import GradeDetail from "./GradeDetail";
 
 function Menu() {
@@ -21,8 +20,7 @@ function Menu() {
         <Route path="/etudiants/:id" element={<StudentDetail />} />
         <Route path="/matieres" element={<MatieresTable />} />
         <Route path="/courses" element={<MatieresTable />} />
-        <Route path="/courses/:id" element={<CourseDetail />} />
-        <Route path="/matieres/:id" element={<CourseDetail />} />
+        {/* Les routes pour AddCourse et CourseDetail ont été supprimées car les composants n'existent plus */}
         <Route path="/grades/:id" element={<GradeDetail />} />
         <Route path="/apropos" element={<AProposContent />} />
       </Routes>

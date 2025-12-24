@@ -8,37 +8,7 @@ const uri =
   "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
 
 // Importer les modèles
-const studentSchema = new mongoose.Schema({
-  id: Number,
-  firstname: String,
-  lastname: String,
-});
-
-const courseSchema = new mongoose.Schema({
-  id: Number,
-  name: String,
-  credits: Number,
-});
-
-const gradeSchema = new mongoose.Schema({
-  student: {
-    _id: mongoose.Schema.Types.ObjectId,
-    id: Number,
-    firstname: String,
-    lastname: String,
-  },
-  course: {
-    _id: mongoose.Schema.Types.ObjectId,
-    id: Number,
-    name: String,
-  },
-  grade: Number,
-  date: String,
-});
-
-const Student = mongoose.model("Student", studentSchema);
-const Course = mongoose.model("Course", courseSchema);
-const Grade = mongoose.model("Grade", gradeSchema);
+const { Student, Course, Grade } = require('./model/schemas');
 
 // Charger les données du data.json
 const dataPath = path.join(__dirname, "../data.json");
@@ -61,9 +31,8 @@ gradesData.forEach((entry) => {
   const courseName = entry.course;
   if (!coursesMap.has(courseName)) {
     coursesMap.set(courseName, {
-      id: coursesMap.size + 1,
       name: courseName,
-      credits: 3,
+      code: `C${coursesMap.size + 1}`,
     });
   }
 });
@@ -103,19 +72,10 @@ async function seedDatabase() {
       const course = courseByName.get(entry.course);
 
       return {
-        student: {
-          _id: student._id,
-          id: student.id,
-          firstname: student.firstname,
-          lastname: student.lastname,
-        },
-        course: {
-          _id: course._id,
-          id: course.id,
-          name: course.name,
-        },
+        student: student._id,
+        course: course._id,
         grade: entry.grade,
-        date: entry.date,
+        date: new Date(entry.date),
       };
     });
 

@@ -5,6 +5,7 @@ let path = require("path");
 let student = require("./routes/students");
 let course = require("./routes/courses");
 let grade = require("./routes/grades");
+let statistics = require("./routes/statistics");
 let cors = require("cors");
 
 let mongoose = require("mongoose");
@@ -66,6 +67,8 @@ app
   .route(prefix + "/grades")
   .get(grade.getAll)
   .post(grade.create);
+
+app.use(prefix + "/statistics", statistics);
 
 // Route de test
 app.get('/', (req, res) => {

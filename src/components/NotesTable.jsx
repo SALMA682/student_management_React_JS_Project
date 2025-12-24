@@ -14,8 +14,11 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import Modal from './Modal';
 import AddNoteModal from './AddNoteModal';
+import EditNoteModal from './EditNoteModal';
 
 function NotesTable() {
+    const [editNoteOpen, setEditNoteOpen] = useState(false);
+    const [noteToEdit, setNoteToEdit] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [notesData, setNotesData] = useState([]);
@@ -287,20 +290,41 @@ function NotesTable() {
                     <TableCell>{row.date || ''}</TableCell>
                     <TableCell align="right">{row.grade ?? ''}</TableCell>
                     <TableCell>
-                      <Button
-                        variant="contained"
-                        size="small"
-                        onClick={() => handleOpenModal(row.student)}
-                        sx={{
-                          backgroundColor: '#61dafb',
-                          color: '#000',
-                          '&:hover': {
-                            backgroundColor: '#4aa8cc'
-                          }
-                        }}
-                      >
-                        Détails
-                      </Button>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <Button
+                          variant="contained"
+                          size="small"
+                          onClick={() => handleOpenModal(row.student)}
+                          sx={{
+                            backgroundColor: '#61dafb',
+                            color: '#000',
+                            '&:hover': {
+                              backgroundColor: '#4aa8cc'
+                            }
+                          }}
+                        >
+                          Détails
+                        </Button>
+                        <Button
+                          variant="contained"
+                          size="small"
+                          onClick={() => {
+                            setNoteToEdit(row);
+                            setEditNoteOpen(true);
+                          }}
+                          sx={{
+                            backgroundColor: '#ffa726',
+                            color: '#222',
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            textTransform: 'none',
+                            fontSize: 14,
+                            '&:hover': { backgroundColor: '#ff9800' },
+                          }}
+                        >
+                          Modifier
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 );
@@ -341,6 +365,20 @@ function NotesTable() {
       />
 
       {/* Modal ajout note */}
+            {/* Modal édition note */}
+            <EditNoteModal
+              open={editNoteOpen}
+              onClose={() => setEditNoteOpen(false)}
+              onEdited={() => {
+                setEditNoteOpen(false);
+                fetch('http://localhost:8010/api/grades')
+                  .then(res => res.json())
+                  .then(data => setNotesData(data));
+              }}
+              students={students}
+              courses={courses}
+              note={noteToEdit}
+            />
       <AddNoteModal
         open={addNoteOpen}
         onClose={() => setAddNoteOpen(false)}

@@ -5,12 +5,11 @@ let path = require("path");
 let student = require("./routes/students");
 let course = require("./routes/courses");
 let grade = require("./routes/grades");
+let cors = require("cors");
 
 let mongoose = require("mongoose");
 mongoose.Promise = global.Promise;
-//mongoose.set('debug', true);
 
-// TODO remplacer toute cette chaine par l'URI de connexion à votre propre base dans le cloud
 const uri =
   process.env.MONGODB_URI ||
   "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
@@ -26,16 +25,13 @@ mongoose.connect(uri, options).then(
   }
 );
 
-// Pour accepter les connexions cross-domain (CORS)
-app.use(function (req, res, next) {
-  res.header("Access-Control-Allow-Origin", "*");
-  res.header(
-    "Access-Control-Allow-Headers",
-    "Origin, X-Requested-With, Content-Type, Accept"
-  );
-  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-  next();
-});
+// Configuration CORS
+app.use(cors({
+  origin: 'http://localhost:5173',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  credentials: true,
+  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
+}));
 
 // Pour les formulaires
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -46,13 +42,18 @@ app.set("json spaces", 2);
 
 let port = process.env.PORT || 8010;
 
-// les routes
+// les routes API
 const prefix = "/api";
 
 app
   .route(prefix + "/students")
   .get(student.getAll)
   .post(student.create);
+
+app
+  .route(prefix + "/students/:id")
+  .put(student.update)
+  .delete(student.remove);
 
 app
   .route(prefix + "/courses")
@@ -73,15 +74,21 @@ app
   .put(grade.update)
   .delete(grade.remove);
 
-// Servir les fichiers statiques de React (après les routes API)
-app.use(express.static(path.join(__dirname, "../dist")));
-// Servir l'app React pour les routes non-API
-app.use((req, res) => {
-  res.sendFile(path.join(__dirname, "../dist/index.html"));
+// Route de test
+app.get('/', (req, res) => {
+  res.json({ 
+    message: 'API Student Management is running',
+    endpoints: {
+      students: prefix + '/students',
+      courses: prefix + '/courses',
+      grades: prefix + '/grades'
+    }
+  });
 });
 
 // On démarre le serveur
-app.listen(port, "0.0.0.0");
-console.log("Serveur démarré sur http://localhost:" + port);
+app.listen(port, "0.0.0.0", () => {
+  console.log("Serveur démarré sur http://localhost:" + port);
+});
 
 module.exports = app;

@@ -306,3 +306,27 @@ main > div {
 .stats-section tr:hover {
   background: rgba(97, 218, 251, 0.02);
 }
+
+/* ============================================
+   EXPORT SECTION
+   ============================================ */
+.export-section {
+  text-align: center;
+  margin-top: 40px;
+}
+
+.export-btn {
+  background: #61dafb;
+  color: #0a0a0a;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.export-btn:hover {
+  background: #21b4d6;
+}

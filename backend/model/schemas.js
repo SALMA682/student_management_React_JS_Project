@@ -2,8 +2,9 @@ let mongoose = require('mongoose');
 let Schema = mongoose.Schema;
 
 let StudentSchema = Schema({
-    firstName: String,
-    lastName: String,
+    id: { type: Number, unique: true },
+    firstname: String,
+    lastname: String,
 });
 
 let student = mongoose.model('Student', StudentSchema);

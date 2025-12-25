@@ -1,0 +1,229 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem } from '@mui/material';
+
+const FormulaireEtudiant = () => {
+  const [student, setStudent] = useState({
+    id: '',
+    firstname: '',
+    lastname: '',
+  });
+  const [courses, setCourses] = useState([]);
+  const [grades, setGrades] = useState([{courseId: '', grade: ''}]);
+  const [openDialog, setOpenDialog] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetch('http://localhost:8010/api/courses')
+      .then(res => res.json())
+      .then(data => setCourses(Array.isArray(data) ? data : []))
+      .catch(err => console.error('Error fetching courses:', err));
+  }, []);
+
+  const addGradeRow = () => {
+    setGrades([...grades, {courseId: '', grade: ''}]);
+  };
+
+  const removeGradeRow = (index) => {
+    setGrades(grades.filter((_, i) => i !== index));
+  };
+
+  const updateGrade = (index, field, value) => {
+    const newGrades = [...grades];
+    newGrades[index][field] = value;
+    setGrades(newGrades);
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setStudent(prevState => ({
+      ...prevState,
+      [name]: value
+    }));
+  };
+
+  const handleAjouter = async (e) => {
+    e.preventDefault();
+    // Save the student
+    try {
+      const response = await fetch('http://localhost:8010/api/students', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(student),
+      });
+      if (response.ok) {
+        alert('Étudiant ajouté avec succès!');
+        // Reset form
+        setStudent({
+          firstname: '',
+          lastname: '',
+        });
+      } else {
+        alert('Erreur lors de l\'ajout de l\'étudiant.');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Erreur lors de l\'ajout de l\'étudiant.');
+    }
+  };
+
+  const handleValider = async () => {
+    const data = {
+      id: student.id,
+      firstname: student.firstname,
+      lastname: student.lastname,
+      grades: grades.filter(g => g.courseId && g.grade !== ''),
+    };
+
+    try {
+      const response = await fetch('http://localhost:8010/api/students', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      const result = await response.json();
+      if (response.ok) {
+        setOpenDialog(true);
+      } else {
+        alert('Erreur: ' + result.error);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Erreur lors de l\'ajout de l\'étudiant.');
+    }
+  };
+
+  const handleCloseDialog = () => {
+    setOpenDialog(false);
+    // Reset form
+    setStudent({
+      id: '',
+      firstname: '',
+      lastname: '',
+    });
+    setGrades([{courseId: '', grade: ''}]);
+    // Redirect to Etudiants page
+    navigate('/etudiants');
+  };
+
+  return (
+    <Container maxWidth="sm">
+      <Box
+        component="form"
+        onSubmit={handleAjouter}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
+          padding: 3,
+          borderRadius: 2,
+          boxShadow: 3,
+          marginTop: 4,
+          backgroundColor: 'white'
+        }}
+      >
+        <Typography variant="h4" component="h1" gutterBottom>
+          Ajouter un Étudiant
+        </Typography>
+        <TextField
+          label="ID"
+          variant="outlined"
+          name="id"
+          value={student.id}
+          onChange={handleChange}
+          required
+          type="number"
+        />
+        <TextField
+          label="Prénom"
+          variant="outlined"
+          name="firstname"
+          value={student.firstname}
+          onChange={handleChange}
+          required
+        />
+        <TextField
+          label="Nom"
+          variant="outlined"
+          name="lastname"
+          value={student.lastname}
+          onChange={handleChange}
+          required
+        />
+
+        <Box sx={{ mt: 2 }}>
+          <Typography variant="h6">Assigner des notes aux matières</Typography>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Matière</TableCell>
+                <TableCell>Note</TableCell>
+                <TableCell>Action</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {grades.map((grade, index) => (
+                <TableRow key={index}>
+                  <TableCell>
+                    <Select
+                      value={grade.courseId}
+                      onChange={(e) => updateGrade(index, 'courseId', e.target.value)}
+                      fullWidth
+                      displayEmpty
+                    >
+                      <MenuItem value="" disabled sx={{ color: 'white' }}>Choisir une matière</MenuItem>
+                      {courses.map(course => (
+                        <MenuItem key={course._id} value={course._id} sx={{ color: 'white' }}>{course.name}</MenuItem>
+                      ))}
+                    </Select>
+                  </TableCell>
+                  <TableCell>
+                    <TextField
+                      value={grade.grade}
+                      onChange={(e) => updateGrade(index, 'grade', e.target.value)}
+                      type="number"
+                      placeholder="Note"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Button onClick={() => removeGradeRow(index)} color="error">Supprimer</Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Button onClick={addGradeRow} variant="outlined" sx={{ mt: 1 }}>
+            Ajouter une matière
+          </Button>
+        </Box>
+
+        <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+          <Button type="submit" variant="contained" color="primary">
+            Ajouter
+          </Button>
+          <Button variant="outlined" color="secondary" onClick={handleValider}>
+            Valider
+          </Button>
+        </Box>
+      </Box>
+
+      <Dialog open={openDialog} onClose={handleCloseDialog}>
+        <DialogTitle>Confirmation</DialogTitle>
+        <DialogContent>
+          <Typography>Étudiant ajouté avec succès!</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseDialog} color="primary">
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Container>
+  );
+};
+
+export default FormulaireEtudiant;

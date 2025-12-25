@@ -101,8 +101,16 @@ function Statistics() {
           </tbody>
         </table>
       </div>
+
+      <div className="export-section">
+        <button onClick={exportToCSV} className="export-btn">Exporter en CSV</button>
+      </div>
     </div>
   );
 }
+
+const exportToCSV = () => {
+  window.open('http://localhost:8010/api/statistics/export-csv', '_blank');
+};
 
 export default Statistics;

@@ -1,6 +1,7 @@
 let express = require('express');
 let router = express.Router();
 let { Student, Course, Grade } = require('../model/schemas');
+const { Parser } = require('json2csv');
 
 // Moyenne des notes
 router.get('/average-grades', async (req, res) => {
@@ -85,6 +86,36 @@ router.get('/student-rankings', async (req, res) => {
       }
     ]);
     res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Export CSV
+router.get('/export-csv', async (req, res) => {
+  try {
+    const grades = await Grade.find()
+      .populate('student', 'id firstname lastname')
+      .populate('course', 'name code');
+
+    const data = grades.map(grade => ({
+      student_id: grade.student.id,
+      student_firstname: grade.student.firstname,
+      student_lastname: grade.student.lastname,
+      course_name: grade.course.name,
+      course_code: grade.course.code,
+      grade: grade.grade,
+      date: grade.date
+    }));
+
+    const fields = ['student_id', 'student_firstname', 'student_lastname', 'course_name', 'course_code', 'grade', 'date'];
+    const opts = { fields };
+    const parser = new Parser(opts);
+    const csv = parser.parse(data);
+
+    res.header('Content-Type', 'text/csv');
+    res.attachment('grades_export.csv');
+    res.send(csv);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

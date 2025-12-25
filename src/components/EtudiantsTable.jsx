@@ -170,7 +170,7 @@ function EtudiantsTable() {
           }}
         />
       </div>
-Erreur 
+
       {error && (
         <Alert severity="error" style={{ marginBottom: '20px' }}>
           Erreur de chargement: {error}

@@ -16,6 +16,7 @@ import Alert from '@mui/material/Alert';
 import IconButton from '@mui/material/IconButton';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import DescriptionIcon from '@mui/icons-material/Description';
 import Modal from './Modal';
 
 const API_BASE_URL = 'http://localhost:8010/api';
@@ -152,6 +153,11 @@ function EtudiantsTable() {
     }
   }
 };
+
+  const generatePDF = (studentId) => {
+    window.open(`${API_BASE_URL}/statistics/student-report/${studentId}`, '_blank');
+  };
+
   const getStudentCourses = () => {
     if (!selectedStudent) return [];
     return gradesData
@@ -261,6 +267,13 @@ Erreur
                       title="Supprimer"
                     >
                       <DeleteIcon />
+                    </IconButton>
+                    <IconButton
+                      onClick={() => generatePDF(student._id)}
+                      sx={{ color: '#4caf50' }}
+                      title="Générer PDF"
+                    >
+                      <DescriptionIcon />
                     </IconButton>
                     <Button
                       variant="contained"

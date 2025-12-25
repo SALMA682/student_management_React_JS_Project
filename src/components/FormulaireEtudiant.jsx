@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem } from '@mui/material';
 
 const FormulaireEtudiant = () => {
@@ -11,7 +11,10 @@ const FormulaireEtudiant = () => {
   const [courses, setCourses] = useState([]);
   const [grades, setGrades] = useState([{courseId: '', grade: ''}]);
   const [openDialog, setOpenDialog] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [courseSearch, setCourseSearch] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     fetch('http://localhost:8010/api/courses')
@@ -19,6 +22,35 @@ const FormulaireEtudiant = () => {
       .then(data => setCourses(Array.isArray(data) ? data : []))
       .catch(err => console.error('Error fetching courses:', err));
   }, []);
+
+  useEffect(() => {
+    if (location.state && location.state.student) {
+      const editStudent = location.state.student;
+      setStudent({
+        id: editStudent.id || '',
+        firstname: editStudent.firstname || '',
+        lastname: editStudent.lastname || '',
+      });
+      setIsEditing(true);
+      // Fetch grades for the student
+      fetch(`http://localhost:8010/api/grades?student=${editStudent._id}`)
+        .then(res => res.json())
+        .then(data => {
+          if (Array.isArray(data)) {
+            const gradesData = data.map(g => ({
+              courseId: g.course._id,
+              grade: g.grade
+            }));
+            setGrades(gradesData.length > 0 ? gradesData : [{courseId: '', grade: ''}]);
+          }
+        })
+        .catch(err => console.error('Error fetching grades:', err));
+    }
+  }, [location.state]);
+
+  const filteredCourses = courses.filter(course =>
+    course.name.toLowerCase().includes(courseSearch.toLowerCase())
+  );
 
   const addGradeRow = () => {
     setGrades([...grades, {courseId: '', grade: ''}]);
@@ -78,8 +110,10 @@ const FormulaireEtudiant = () => {
     };
 
     try {
-      const response = await fetch('http://localhost:8010/api/students', {
-        method: 'POST',
+      const method = isEditing ? 'PUT' : 'POST';
+      const url = isEditing ? `http://localhost:8010/api/students/${location.state.student._id}` : 'http://localhost:8010/api/students';
+      const response = await fetch(url, {
+        method,
         headers: {
           'Content-Type': 'application/json',
         },
@@ -127,7 +161,7 @@ const FormulaireEtudiant = () => {
         }}
       >
         <Typography variant="h4" component="h1" gutterBottom>
-          Ajouter un Étudiant
+          {isEditing ? 'Modifier un Étudiant' : 'Ajouter un Étudiant'}
         </Typography>
         <TextField
           label="ID"
@@ -157,6 +191,14 @@ const FormulaireEtudiant = () => {
 
         <Box sx={{ mt: 2 }}>
           <Typography variant="h6">Assigner des notes aux matières</Typography>
+          <TextField
+            fullWidth
+            variant="outlined"
+            placeholder="Rechercher une matière..."
+            value={courseSearch}
+            onChange={(e) => setCourseSearch(e.target.value)}
+            sx={{ mb: 2 }}
+          />
           <Table>
             <TableHead>
               <TableRow>
@@ -176,7 +218,7 @@ const FormulaireEtudiant = () => {
                       displayEmpty
                     >
                       <MenuItem value="" disabled sx={{ color: 'white' }}>Choisir une matière</MenuItem>
-                      {courses.map(course => (
+                      {filteredCourses.map(course => (
                         <MenuItem key={course._id} value={course._id} sx={{ color: 'white' }}>{course.name}</MenuItem>
                       ))}
                     </Select>
@@ -206,7 +248,7 @@ const FormulaireEtudiant = () => {
             Ajouter
           </Button>
           <Button variant="outlined" color="secondary" onClick={handleValider}>
-            Valider
+            {isEditing ? 'Modifier' : 'Valider'}
           </Button>
         </Box>
       </Box>
@@ -214,7 +256,7 @@ const FormulaireEtudiant = () => {
       <Dialog open={openDialog} onClose={handleCloseDialog}>
         <DialogTitle>Confirmation</DialogTitle>
         <DialogContent>
-          <Typography>Étudiant ajouté avec succès!</Typography>
+          <Typography>Étudiant {isEditing ? 'modifié' : 'ajouté'} avec succès!</Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseDialog} color="primary">

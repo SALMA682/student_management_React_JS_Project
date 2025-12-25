@@ -2,6 +2,7 @@ let express = require('express');
 let router = express.Router();
 let { Student, Course, Grade } = require('../model/schemas');
 const { Parser } = require('json2csv');
+const PDFDocument = require('pdfkit');
 
 // Moyenne des notes
 router.get('/average-grades', async (req, res) => {
@@ -116,6 +117,56 @@ router.get('/export-csv', async (req, res) => {
     res.header('Content-Type', 'text/csv');
     res.attachment('grades_export.csv');
     res.send(csv);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Générer bulletin PDF pour un étudiant
+router.get('/student-report/:studentId', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const student = await Student.findById(studentId);
+    if (!student) {
+      return res.status(404).json({ error: 'Student not found' });
+    }
+
+    const grades = await Grade.find({ student: studentId })
+      .populate('course', 'name code')
+      .sort({ date: -1 });
+
+    // Calculer la moyenne
+    const totalGrades = grades.reduce((sum, g) => sum + g.grade, 0);
+    const average = grades.length > 0 ? totalGrades / grades.length : 0;
+
+    // Créer le PDF
+    const doc = new PDFDocument();
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename=bulletin_${student.firstname}_${student.lastname}.pdf`);
+    doc.pipe(res);
+
+    // Titre
+    doc.fontSize(20).text('Bulletin de Notes', { align: 'center' });
+    doc.moveDown();
+
+    // Informations de l'étudiant
+    doc.fontSize(14).text(`Étudiant: ${student.firstname} ${student.lastname}`);
+    doc.text(`ID: ${student.id}`);
+    doc.moveDown();
+
+    // Moyenne générale
+    doc.text(`Moyenne générale: ${average.toFixed(2)}/100`);
+    doc.moveDown();
+
+    // Tableau des notes
+    doc.fontSize(12).text('Détail des notes:', { underline: true });
+    doc.moveDown(0.5);
+
+    grades.forEach((grade, index) => {
+      doc.text(`${index + 1}. ${grade.course.name} (${grade.course.code}): ${grade.grade}/100 - ${grade.date.toDateString()}`);
+    });
+
+    doc.end();
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

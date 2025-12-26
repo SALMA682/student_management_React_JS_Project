@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -13,10 +13,8 @@ import Pagination from '@mui/material/Pagination';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
-import IconButton from '@mui/material/IconButton';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
-import DescriptionIcon from '@mui/icons-material/Description';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import Modal from './Modal';
 
 const API_BASE_URL = 'http://localhost:8010/api';
@@ -28,12 +26,12 @@ function EtudiantsTable() {
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const rowsPerPage = 10;
   const navigate = useNavigate();
 
-  // Récupérer les données de l'API
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -64,7 +62,6 @@ function EtudiantsTable() {
     fetchData();
   }, []);
 
-  // Mapping pour uniformiser les propriétés et filtrer les entrées incomplètes
   const mappedStudents = students
     .map(s => ({
       _id: s._id || s.id, 
@@ -74,8 +71,45 @@ function EtudiantsTable() {
     }))
     .filter(s => s.firstname && s.lastname);
 
-  // Fonction de recherche
-  const filteredData = mappedStudents.filter(student => {
+  // Fonction de tri
+  const handleSort = (key) => {
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
+    }));
+  };
+
+  const SortIcon = ({ column }) => {
+    if (sortConfig.key !== column) {
+      return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18, marginLeft: 4 }} />;
+    }
+    return sortConfig.direction === 'asc'
+      ? <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />
+      : <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />;
+  };
+
+  // Données triées
+  const sortedData = React.useMemo(() => {
+    let sortableData = [...mappedStudents];
+    if (sortConfig.key) {
+      sortableData.sort((a, b) => {
+        const aValue = a[sortConfig.key];
+        const bValue = b[sortConfig.key];
+        
+        if (aValue < bValue) {
+          return sortConfig.direction === 'asc' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === 'asc' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return sortableData;
+  }, [mappedStudents, sortConfig]);
+
+  // Données filtrées
+  const filteredData = sortedData.filter(student => {
     const searchLower = searchTerm.toLowerCase();
     return (
       (student.id && student.id.toString().includes(searchLower)) ||
@@ -84,12 +118,10 @@ function EtudiantsTable() {
     );
   });
 
-  // Pagination
   const totalPages = Math.ceil(filteredData.length / rowsPerPage);
   const startIndex = (currentPage - 1) * rowsPerPage;
   const paginatedData = filteredData.slice(startIndex, startIndex + rowsPerPage);
 
-  // Gestion de la pagination
   const handlePageChange = (event, value) => {
     setCurrentPage(value);
   };
@@ -113,49 +145,44 @@ function EtudiantsTable() {
   };
 
   const handleDelete = async (studentId) => {
-  console.log('🔴 Tentative suppression ID:', studentId);
-  
-  if (window.confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')) {
-    try {
-      const url = `${API_BASE_URL}/students/${studentId}`;
-      console.log('🔴 URL:', url);
-      
-      const response = await fetch(url, {
-        method: 'DELETE',
-        mode: 'cors',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
+    console.log('🔴 Tentative suppression ID:', studentId);
+    
+    if (window.confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')) {
+      try {
+        const url = `${API_BASE_URL}/students/${studentId}`;
+        console.log('🔴 URL:', url);
+        
+        const response = await fetch(url, {
+          method: 'DELETE',
+          mode: 'cors',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          }
+        });
+        
+        console.log('🟢 Status:', response.status);
+        console.log('🟢 OK:', response.ok);
+        
+        if (response.ok) {
+          const result = await response.json();
+          console.log('🟢 Résultat:', result);
+          
+          const studentsRes = await fetch(`${API_BASE_URL}/students`);
+          const studentsData = await studentsRes.json();
+          setStudents(Array.isArray(studentsData) ? studentsData : []);
+          
+          alert('Étudiant supprimé avec succès!');
+        } else {
+          const errorText = await response.text();
+          console.error('🔴 Erreur:', errorText);
+          alert('Erreur: ' + errorText);
         }
-      });
-      
-      console.log('🟢 Status:', response.status);
-      console.log('🟢 OK:', response.ok);
-      
-      if (response.ok) {
-        const result = await response.json();
-        console.log('🟢 Résultat:', result);
-        
-        // Recharger les données depuis le serveur
-        const studentsRes = await fetch(`${API_BASE_URL}/students`);
-        const studentsData = await studentsRes.json();
-        setStudents(Array.isArray(studentsData) ? studentsData : []);
-        
-        alert('Étudiant supprimé avec succès!');
-      } else {
-        const errorText = await response.text();
-        console.error('🔴 Erreur:', errorText);
-        alert('Erreur: ' + errorText);
+      } catch (error) {
+        console.error('🔴 Erreur catch:', error);
+        alert('Erreur de connexion: ' + error.message);
       }
-    } catch (error) {
-      console.error('🔴 Erreur catch:', error);
-      alert('Erreur de connexion: ' + error.message + '\n\nVérifiez que le serveur backend est démarré sur le port 8010');
     }
-  }
-};
-
-  const generatePDF = (studentId) => {
-    window.open(`${API_BASE_URL}/statistics/student-report/${studentId}`, '_blank');
   };
 
   const getStudentCourses = () => {
@@ -171,26 +198,42 @@ function EtudiantsTable() {
   };
 
   return (
-    <div className="content-fade-in">
+    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px' }}>
       {/* Barre de recherche */}
-      <div className="search-bar">
-        <TextField
-          fullWidth
-          variant="outlined"
-          placeholder="Rechercher par ID, prénom ou nom..."
-          value={searchTerm}
-          onChange={e => setSearchTerm(e.target.value)}
-          disabled={loading}
+      <TextField
+        fullWidth
+        variant="outlined"
+        placeholder="Rechercher par ID, prénom ou nom..."
+        value={searchTerm}
+        onChange={e => setSearchTerm(e.target.value)}
+        disabled={loading}
+        sx={{
+          marginBottom: '20px',
+          '& .MuiOutlinedInput-root': {
+            color: '#e0e0e0',
+            '& fieldset': { borderColor: 'rgba(97, 218, 251, 0.3)' },
+            '&:hover fieldset': { borderColor: 'rgba(97, 218, 251, 0.5)' },
+            '&.Mui-focused fieldset': { borderColor: '#61dafb' },
+          },
+          '& .MuiInputBase-input': { color: '#e0e0e0' },
+        }}
+      />
+
+      {/* Bouton Ajouter Étudiant */}
+      <div style={{ marginBottom: '20px', textAlign: 'right' }}>
+        <Button
+          variant="contained"
+          onClick={() => navigate('/ajouter-etudiant')}
           sx={{
-            '& .MuiOutlinedInput-root': {
-              color: '#e0e0e0',
-              '& fieldset': { borderColor: 'rgba(97, 218, 251, 0.3)' },
-              '&:hover fieldset': { borderColor: 'rgba(97, 218, 251, 0.5)' },
-              '&.Mui-focused fieldset': { borderColor: '#61dafb' },
-            },
-            '& .MuiInputBase-input': { color: '#e0e0e0' },
+            backgroundColor: '#61dafb',
+            color: '#000',
+            fontWeight: 'bold',
+            padding: '10px 24px',
+            '&:hover': { backgroundColor: '#4aa8cc' },
           }}
-        />
+        >
+          Ajouter Étudiant
+        </Button>
       </div>
 
       {error && (
@@ -199,7 +242,6 @@ function EtudiantsTable() {
         </Alert>
       )}
 
-      {/* Loading */}
       {loading ? (
         <div style={{ textAlign: 'center', padding: '40px' }}>
           <CircularProgress sx={{ color: '#61dafb' }} />
@@ -207,112 +249,227 @@ function EtudiantsTable() {
         </div>
       ) : (
         <>
-        {/* 
-      {/* Tableau */}
-      <TableContainer component={Paper} sx={{ maxWidth: 800, margin: 'auto' }}>
-        <Table sx={{ minWidth: 500 }} aria-label="etudiants table">
-          <TableHead>
-            <TableRow>
-              <TableCell>
-                ID
-              </TableCell>
-              <TableCell>
-                Prénom
-              </TableCell>
-              <TableCell>
-                Nom
-              </TableCell>
-              <TableCell>Action</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {paginatedData.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={4} className="no-results">
-                  Aucun résultat trouvé
-                </TableCell>
-              </TableRow>
-            ) : (
-              paginatedData.map(student => (
-                <TableRow key={student._id}>
-                  <TableCell component="th" scope="row">{student.id}</TableCell>
-                  <TableCell>{student.firstname}</TableCell>
-                  <TableCell>{student.lastname}</TableCell>
-                  <TableCell>
-                    <IconButton
-                      onClick={() => handleEdit(student)}
-                      sx={{ color: '#61dafb' }}
-                      title="Modifier"
-                    >
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton
-                      onClick={() => handleDelete(student._id || student.id)}
-                      sx={{ color: '#f44336' }}
-                      title="Supprimer"
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                    <IconButton
-                      onClick={() => generatePDF(student._id)}
-                      sx={{ color: '#4caf50' }}
-                      title="Générer PDF"
-                    >
-                      <DescriptionIcon />
-                    </IconButton>
-                    <Button
-                      variant="contained"
-                      size="small"
-                      onClick={() => handleOpenModal(student)}
-                      sx={{
-                        backgroundColor: '#61dafb',
-                        color: '#000',
-                        '&:hover': { backgroundColor: '#4aa8cc' },
-                      }}
-                    >
-                      Détails
-                    </Button>
+          <TableContainer 
+            component={Paper} 
+            sx={{ 
+              backgroundColor: '#2d2d2d',
+              boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
+            }}
+          >
+            <Table>
+              <TableHead>
+                <TableRow sx={{ borderBottom: '2px solid #444' }}>
+                  <TableCell 
+                    align="center"
+                    onClick={() => handleSort('id')}
+                    sx={{ 
+                      color: '#61dafb', 
+                      fontWeight: 'bold', 
+                      fontSize: '1.1rem',
+                      cursor: 'pointer',
+                      userSelect: 'none',
+                      '&:hover': { backgroundColor: '#383838' }
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      ID
+                      <SortIcon column="id" />
+                    </div>
+                  </TableCell>
+                  <TableCell 
+                    align="center"
+                    onClick={() => handleSort('firstname')}
+                    sx={{ 
+                      color: '#61dafb', 
+                      fontWeight: 'bold', 
+                      fontSize: '1.1rem',
+                      cursor: 'pointer',
+                      userSelect: 'none',
+                      '&:hover': { backgroundColor: '#383838' }
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Prénom
+                      <SortIcon column="firstname" />
+                    </div>
+                  </TableCell>
+                  <TableCell 
+                    align="center"
+                    onClick={() => handleSort('lastname')}
+                    sx={{ 
+                      color: '#61dafb', 
+                      fontWeight: 'bold', 
+                      fontSize: '1.1rem',
+                      cursor: 'pointer',
+                      userSelect: 'none',
+                      '&:hover': { backgroundColor: '#383838' }
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Nom
+                      <SortIcon column="lastname" />
+                    </div>
+                  </TableCell>
+                  <TableCell 
+                    align="center"
+                    sx={{ 
+                      color: '#61dafb', 
+                      fontWeight: 'bold', 
+                      fontSize: '1.1rem'
+                    }}
+                  >
+                    Action
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
+              </TableHead>
+              <TableBody>
+                {paginatedData.length === 0 ? (
+                  <TableRow>
+                    <TableCell 
+                      colSpan={4} 
+                      sx={{ 
+                        textAlign: 'center', 
+                        color: '#888', 
+                        padding: '40px',
+                        fontSize: '1.1rem'
+                      }}
+                    >
+                      Aucun résultat trouvé
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  paginatedData.map((student) => (
+                    <TableRow 
+                      key={student._id}
+                      sx={{ 
+                        borderBottom: '1px solid #444',
+                        '&:hover': { backgroundColor: '#383838' }
+                      }}
+                    >
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {student.id}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {student.firstname}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {student.lastname}
+                      </TableCell>
+                      <TableCell align="center">
+                        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
+                          <Button
+                            variant="contained"
+                            size="medium"
+                            onClick={() => handleOpenModal(student)}
+                            sx={{
+                              backgroundColor: '#61dafb',
+                              color: '#000',
+                              fontWeight: 'bold',
+                              textTransform: 'uppercase',
+                              '&:hover': { backgroundColor: '#4aa8cc' },
+                            }}
+                          >
+                            Détails
+                          </Button>
+                          <Button
+                            variant="contained"
+                            size="medium"
+                            onClick={() => {
+                              window.open(`${API_BASE_URL}/statistics/student-report/${student._id}`, '_blank');
+                            }}
+                            sx={{
+                              backgroundColor: '#4caf50',
+                              color: '#fff',
+                              fontWeight: 'bold',
+                              textTransform: 'capitalize',
+                              '&:hover': { 
+                                backgroundColor: '#388e3c'
+                              },
+                            }}
+                          >
+                            Bulletin
+                          </Button>
+                          <Button
+                            variant="contained"
+                            size="medium"
+                            onClick={() => handleEdit(student)}
+                            sx={{
+                              backgroundColor: '#ffa726',
+                              color: '#222',
+                              fontWeight: 'bold',
+                              textTransform: 'capitalize',
+                              '&:hover': { 
+                                backgroundColor: '#ff9800'
+                              },
+                            }}
+                          >
+                            Modifier
+                          </Button>
+                          <Button
+                            variant="contained"
+                            size="medium"
+                            onClick={() => handleDelete(student._id || student.id)}
+                            sx={{
+                              backgroundColor: '#ff5252',
+                              color: '#fff',
+                              fontWeight: 'bold',
+                              textTransform: 'capitalize',
+                              '&:hover': { 
+                                backgroundColor: '#d32f2f'
+                              },
+                            }}
+                          >
+                            Supprimer
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
 
-      {/* Modal */}
-      <Modal
-        open={modalOpen}
-        onClose={handleCloseModal}
-        title={
-          selectedStudent
-            ? `Matières de ${selectedStudent.firstname} ${selectedStudent.lastname}`
-            : 'Détails'
-        }
-        data={getStudentCourses()}
-        columns={[
-          { key: 'course', label: 'Matière' },
-          { key: 'grade', label: 'Note' },
-          { key: 'date', label: 'Date' },
-        ]}
-      />
+          <Modal
+            open={modalOpen}
+            onClose={handleCloseModal}
+            title={
+              selectedStudent
+                ? `Matières de ${selectedStudent.firstname} ${selectedStudent.lastname}`
+                : 'Détails'
+            }
+            data={getStudentCourses()}
+            columns={[
+              { key: 'course', label: 'Matière' },
+              { key: 'grade', label: 'Note' },
+              { key: 'date', label: 'Date' },
+            ]}
+          />
 
-      {/* Pagination */}
-      {filteredData.length > 0 && (
-        <Pagination
-          count={totalPages}
-          page={currentPage}
-          onChange={handlePageChange}
-          color="primary"
-          size="large"
-          sx={{ marginTop: '30px' }}
-        />
-      )}
+          {filteredData.length > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '30px' }}>
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={handlePageChange}
+                sx={{
+                  '& .MuiPaginationItem-root': {
+                    color: '#61dafb',
+                  },
+                  '& .Mui-selected': {
+                    backgroundColor: '#61dafb !important',
+                    color: '#000',
+                  },
+                }}
+                size="large"
+              />
+            </div>
+          )}
 
-      <p style={{ textAlign: 'center', color: '#888', marginTop: '20px', fontSize: '14px' }}>
-        Affichage de {startIndex + 1} à {Math.min(startIndex + rowsPerPage, filteredData.length)} sur{' '}
-        {filteredData.length} résultat(s)
-      </p>
+          <p style={{ textAlign: 'center', color: '#888', marginTop: '20px', fontSize: '0.95rem' }}>
+            Affichage de {startIndex + 1} à {Math.min(startIndex + rowsPerPage, filteredData.length)} sur{' '}
+            {filteredData.length} résultat(s)
+          </p>
         </>
       )}
     </div>

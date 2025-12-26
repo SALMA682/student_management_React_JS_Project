@@ -14,6 +14,7 @@ import Pagination from '@mui/material/Pagination';
 import Button from '@mui/material/Button';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import CircularProgress from '@mui/material/CircularProgress';
 
 import Modal from './Modal';
 import AddMatiereModal from './AddMatiereModal';
@@ -99,7 +100,7 @@ function MatieresTable() {
       return {
         ...course,
         count,
-        average,
+        average: average === '-' ? average : parseFloat(average),
       };
     });
   }, [coursesList, gradesList]);
@@ -108,10 +109,16 @@ function MatieresTable() {
     let sortableData = [...coursesWithStats];
     if (sortConfig.key) {
       sortableData.sort((a, b) => {
-        if (a[sortConfig.key] < b[sortConfig.key]) {
+        let aValue = a[sortConfig.key];
+        let bValue = b[sortConfig.key];
+        
+        if (aValue === '-') aValue = -1;
+        if (bValue === '-') bValue = -1;
+        
+        if (aValue < bValue) {
           return sortConfig.direction === 'asc' ? -1 : 1;
         }
-        if (a[sortConfig.key] > b[sortConfig.key]) {
+        if (aValue > bValue) {
           return sortConfig.direction === 'asc' ? 1 : -1;
         }
         return 0;
@@ -150,11 +157,11 @@ function MatieresTable() {
 
   const SortIcon = ({ column }) => {
     if (sortConfig.key !== column) {
-      return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18 }} />;
+      return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18, marginLeft: 4 }} />;
     }
     return sortConfig.direction === 'asc'
-      ? <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb' }} />
-      : <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb' }} />;
+      ? <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />
+      : <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />;
   };
 
   const handleOpenModal = async (course) => {
@@ -202,31 +209,6 @@ function MatieresTable() {
       </Snackbar>
       
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: 32 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24 }}>
-          <h2 style={{ color: '#e0e0e0' }}>Liste des matières</h2>
-          <Button
-            variant="contained"
-            onClick={() => setAddModalOpen(true)}
-            sx={{
-              backgroundColor: '#61dafb',
-              color: '#000',
-              fontWeight: 'bold',
-              padding: '10px 24px',
-              textTransform: 'none',
-              fontSize: 16,
-              '&:hover': { backgroundColor: '#4aa8cc' },
-            }}
-          >
-            + Ajouter une matière
-          </Button>
-        </div>
-
-        <AddMatiereModal
-          open={addModalOpen}
-          onClose={() => setAddModalOpen(false)}
-          onAdded={handleMatiereAdded}
-        />
-
         <TextField
           fullWidth
           placeholder="Rechercher..."
@@ -244,17 +226,34 @@ function MatieresTable() {
           }}
         />
 
-        {notesLoading && (
-          <div style={{ textAlign: 'center', color: '#61dafb', marginTop: 16 }}>Chargement des notes...</div>
-        )}
-        {notesError && (
-          <div style={{ textAlign: 'center', color: '#ff5252', marginTop: 16 }}>{notesError}</div>
-        )}
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+        <div style={{ marginBottom: '20px', textAlign: 'right' }}>
+          <Button
+            variant="contained"
+            onClick={() => setAddModalOpen(true)}
+            sx={{
+              backgroundColor: '#61dafb',
+              color: '#000',
+              fontWeight: 'bold',
+              padding: '10px 24px',
+              '&:hover': { backgroundColor: '#4aa8cc' },
+            }}
+          >
+            + Ajouter une matière
+          </Button>
+        </div>
+
+        <AddMatiereModal
+          open={addModalOpen}
+          onClose={() => setAddModalOpen(false)}
+          onAdded={handleMatiereAdded}
+        />
+
+        {error && <p style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: '40px' }}>
-            <p style={{ color: '#888' }}>Chargement...</p>
+            <CircularProgress sx={{ color: '#61dafb' }} />
+            <p style={{ color: '#888', marginTop: '10px' }}>Chargement...</p>
           </div>
         ) : (
           <TableContainer 
@@ -274,10 +273,15 @@ function MatieresTable() {
                       color: '#61dafb', 
                       fontWeight: 'bold', 
                       fontSize: '1.1rem',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      userSelect: 'none',
+                      '&:hover': { backgroundColor: '#383838' }
                     }}
                   >
-                    Matière <SortIcon column="name" />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Matière
+                      <SortIcon column="name" />
+                    </div>
                   </TableCell>
                   <TableCell 
                     align="center"
@@ -286,10 +290,15 @@ function MatieresTable() {
                       color: '#61dafb', 
                       fontWeight: 'bold', 
                       fontSize: '1.1rem',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      userSelect: 'none',
+                      '&:hover': { backgroundColor: '#383838' }
                     }}
                   >
-                    Nombre de notes <SortIcon column="count" />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Nombre de notes
+                      <SortIcon column="count" />
+                    </div>
                   </TableCell>
                   <TableCell 
                     align="center"
@@ -298,10 +307,15 @@ function MatieresTable() {
                       color: '#61dafb', 
                       fontWeight: 'bold', 
                       fontSize: '1.1rem',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      userSelect: 'none',
+                      '&:hover': { backgroundColor: '#383838' }
                     }}
                   >
-                    Moyenne <SortIcon column="average" />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Moyenne
+                      <SortIcon column="average" />
+                    </div>
                   </TableCell>
                   <TableCell 
                     align="center"
@@ -310,91 +324,104 @@ function MatieresTable() {
                       fontWeight: 'bold', 
                       fontSize: '1.1rem'
                     }}
-                  />
+                  >
+                    Action
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {paginatedData.map((course, index) => (
-                  <TableRow 
-                    key={index}
-                    sx={{ 
-                      borderBottom: '1px solid #444',
-                      '&:hover': { backgroundColor: '#383838' }
-                    }}
-                  >
-                    <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                      {course.name}
-                    </TableCell>
-                    <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                      {course.count}
-                    </TableCell>
-                    <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                      {course.average}
-                    </TableCell>
-                    <TableCell align="center">
-                      <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', alignItems: 'center' }}>
-                        <Button
-                          variant="contained"
-                          size="medium"
-                          onClick={() => handleOpenModal(course)}
-                          sx={{
-                            backgroundColor: '#61dafb',
-                            color: '#000',
-                            fontWeight: 'bold',
-                            textTransform: 'none',
-                            '&:hover': { backgroundColor: '#4aa8cc' },
-                          }}
-                        >
-                          Voir les notes
-                        </Button>
-                        <Button
-                          variant="contained"
-                          size="medium"
-                          onClick={() => handleEditClick(course)}
-                          sx={{
-                            backgroundColor: '#ffa726',
-                            color: '#222',
-                            fontWeight: 'bold',
-                            textTransform: 'none',
-                            '&:hover': { backgroundColor: '#ff9800' },
-                          }}
-                        >
-                          Modifier
-                        </Button>
-                        <Button
-                          variant="contained"
-                          size="medium"
-                          onClick={async () => {
-                            if (!course._id && !course.id) return;
-                            if (window.confirm('Êtes-vous sûr de vouloir supprimer cette matière ?')) {
-                              try {
-                                const res = await fetch(`http://localhost:8010/api/courses/${course._id || course.id}`, {
-                                  method: 'DELETE',
-                                });
-                                if (!res.ok) throw new Error('Erreur lors de la suppression');
-                                setCoursesList(prev => prev.filter(c => (c._id || c.id) !== (course._id || course.id)));
-                                setSnackbarMsg('Matière supprimée');
-                                setSnackbarSeverity('warning');
-                                setSnackbarOpen(true);
-                              } catch (err) {
-                                alert('Erreur lors de la suppression');
-                              }
-                            }
-                          }}
-                          sx={{
-                            backgroundColor: '#ff5252',
-                            color: '#fff',
-                            fontWeight: 'bold',
-                            textTransform: 'none',
-                            '&:hover': { backgroundColor: '#d32f2f' },
-                          }}
-                        >
-                          Supprimer
-                        </Button>
-                      </div>
+                {paginatedData.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={4} align="center" sx={{ color: '#888', padding: '40px' }}>
+                      Aucun résultat trouvé
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : (
+                  paginatedData.map((course, index) => (
+                    <TableRow 
+                      key={index}
+                      sx={{ 
+                        borderBottom: '1px solid #444',
+                        '&:hover': { backgroundColor: '#383838' }
+                      }}
+                    >
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {course.name}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {course.count}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {course.average === '-' ? '-' : course.average.toFixed(2)}
+                      </TableCell>
+                      <TableCell align="center">
+                        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                          <Button
+                            variant="contained"
+                            size="medium"
+                            onClick={() => handleOpenModal(course)}
+                            sx={{
+                              backgroundColor: '#61dafb',
+                              color: '#000',
+                              fontWeight: 'bold',
+                              '&:hover': { backgroundColor: '#4aa8cc' },
+                            }}
+                          >
+                            Voir les notes
+                          </Button>
+                          <Button
+                            variant="outlined"
+                            size="medium"
+                            onClick={() => handleEditClick(course)}
+                            sx={{
+                              borderColor: '#61dafb',
+                              color: '#61dafb',
+                              fontWeight: 'bold',
+                              '&:hover': { 
+                                borderColor: '#4aa8cc',
+                                backgroundColor: 'rgba(97, 218, 251, 0.1)'
+                              },
+                            }}
+                          >
+                            Modifier
+                          </Button>
+                          <Button
+                            variant="outlined"
+                            size="medium"
+                            onClick={async () => {
+                              if (!course._id && !course.id) return;
+                              if (window.confirm('Êtes-vous sûr de vouloir supprimer cette matière ?')) {
+                                try {
+                                  const res = await fetch(`http://localhost:8010/api/courses/${course._id || course.id}`, {
+                                    method: 'DELETE',
+                                  });
+                                  if (!res.ok) throw new Error('Erreur lors de la suppression');
+                                  setCoursesList(prev => prev.filter(c => (c._id || c.id) !== (course._id || course.id)));
+                                  setSnackbarMsg('Matière supprimée');
+                                  setSnackbarSeverity('warning');
+                                  setSnackbarOpen(true);
+                                } catch (err) {
+                                  alert('Erreur lors de la suppression');
+                                }
+                              }
+                            }}
+                            sx={{
+                              borderColor: '#ff5252',
+                              color: '#ff5252',
+                              fontWeight: 'bold',
+                              '&:hover': { 
+                                borderColor: '#d32f2f',
+                                backgroundColor: 'rgba(255, 82, 82, 0.1)'
+                              },
+                            }}
+                          >
+                            Supprimer
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </TableContainer>

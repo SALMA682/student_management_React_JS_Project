@@ -372,50 +372,53 @@ function EtudiantsTable() {
                             Détails
                           </Button>
                           <Button
-                            variant="contained"
+                            variant="outlined"
                             size="medium"
                             onClick={() => {
                               window.open(`${API_BASE_URL}/statistics/student-report/${student._id}`, '_blank');
                             }}
                             sx={{
-                              backgroundColor: '#4caf50',
-                              color: '#fff',
+                              borderColor: '#4caf50',
+                              color: '#4caf50',
                               fontWeight: 'bold',
                               textTransform: 'capitalize',
                               '&:hover': { 
-                                backgroundColor: '#388e3c'
+                                borderColor: '#388e3c',
+                                backgroundColor: 'rgba(76, 175, 80, 0.1)'
                               },
                             }}
                           >
                             Bulletin
                           </Button>
                           <Button
-                            variant="contained"
+                            variant="outlined"
                             size="medium"
                             onClick={() => handleEdit(student)}
                             sx={{
-                              backgroundColor: '#ffa726',
-                              color: '#222',
+                              borderColor: '#61dafb',
+                              color: '#61dafb',
                               fontWeight: 'bold',
                               textTransform: 'capitalize',
                               '&:hover': { 
-                                backgroundColor: '#ff9800'
+                                borderColor: '#4aa8cc',
+                                backgroundColor: 'rgba(97, 218, 251, 0.1)'
                               },
                             }}
                           >
                             Modifier
                           </Button>
                           <Button
-                            variant="contained"
+                            variant="outlined"
                             size="medium"
                             onClick={() => handleDelete(student._id || student.id)}
                             sx={{
-                              backgroundColor: '#ff5252',
-                              color: '#fff',
+                              borderColor: '#ff5252',
+                              color: '#ff5252',
                               fontWeight: 'bold',
                               textTransform: 'capitalize',
                               '&:hover': { 
-                                backgroundColor: '#d32f2f'
+                                borderColor: '#d32f2f',
+                                backgroundColor: 'rgba(255, 82, 82, 0.1)'
                               },
                             }}
                           >

@@ -1,0 +1,28 @@
+{
+  "name": "neighbors-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "author": "Amosse EDOUARD",
+  "license": "ISC",
+  "dependencies": {
+    "@mui/icons-material": "^7.3.6",
+    "body-parser": "^2.2.1",
+    "cors": "^2.8.5",
+    "csv-writer": "^1.6.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "json2csv": "^6.0.0-alpha.2",
+    "mongodb": "^7.0.0",
+    "mongoose": "^9.0.0",
+    "multer": "^2.0.2",
+    "pdfkit": "^0.17.2"
+  }
+}

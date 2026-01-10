@@ -64,7 +64,8 @@ function AddEditDiplomaModal({ open, onClose, diploma, onSave }) {
 
     const handleUEChange = (index, field, value) => {
         const newUes = [...ues];
-        newUes[index][field] = value;
+        // Create new object for the modified UE to avoid mutation
+        newUes[index] = { ...newUes[index], [field]: value };
         setUes(newUes);
     };
 
@@ -72,11 +73,13 @@ function AddEditDiplomaModal({ open, onClose, diploma, onSave }) {
         const newUes = [...ues];
         const currentCourses = newUes[index].courses;
         // Toggle course selection
+        let newCourses;
         if (currentCourses.includes(courseId)) {
-            newUes[index].courses = currentCourses.filter(id => id !== courseId);
+            newCourses = currentCourses.filter(id => id !== courseId);
         } else {
-            newUes[index].courses = [...currentCourses, courseId];
+            newCourses = [...currentCourses, courseId];
         }
+        newUes[index] = { ...newUes[index], courses: newCourses };
         setUes(newUes);
     };
 
@@ -190,9 +193,13 @@ export default function DiplomasTable() {
                 fetchDiplomas();
                 setOpenModal(false);
                 setEditingDiploma(null);
+            } else {
+                const errData = await res.json();
+                alert(`Erreur lors de l'enregistrement: ${errData.message || res.statusText}\n${errData.error || ''}`);
             }
         } catch (err) {
             console.error(err);
+            alert("Erreur réseau ou serveur.");
         }
     };
 

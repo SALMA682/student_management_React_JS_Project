@@ -8,6 +8,7 @@ import StudentDetail from "./StudentDetail";
 import GradeDetail from "./GradeDetail";
 import FormulaireEtudiant from "./FormulaireEtudiant";
 import Statistics from "./Statistics";
+import DiplomasTable from "./DiplomasTable";
 
 function Menu() {
   return (
@@ -26,6 +27,7 @@ function Menu() {
         <Route path="/grades/:id" element={<GradeDetail />} />
         <Route path="/apropos" element={<AProposContent />} />
         <Route path="/statistics" element={<Statistics />} />
+        <Route path="/diplomas" element={<DiplomasTable />} />
       </Routes>
     </main>
   );

@@ -16,7 +16,10 @@ function remove(req, res) {
 let { Grade, Student, Course } = require("../model/schemas");
 
 function getAll(req, res) {
-  Grade.find()
+  let filter = {};
+  if (req.query.student) filter.student = req.query.student;
+
+  Grade.find(filter)
     .populate("student")
     .populate("course")
     .then((grades) => {

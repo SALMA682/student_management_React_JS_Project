@@ -5,6 +5,7 @@ let StudentSchema = Schema({
     id: { type: Number, unique: true },
     firstname: String,
     lastname: String,
+    diploma: { type: mongoose.Schema.Types.ObjectId, ref: 'Diploma' },
 });
 
 let student = mongoose.model('Student', StudentSchema);
@@ -12,13 +13,29 @@ let student = mongoose.model('Student', StudentSchema);
 let courseSchema = Schema({
     name: String,
     code: String,
+    description: String,
+    syllabus: String,
+    prerequisites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }],
+    eliminatoryGrade: { type: Number, default: 0 },
 });
 
 let Course = mongoose.model('Course', courseSchema);
 
+let ueSchema = Schema({
+    name: String,
+    courses: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }]
+});
+
+let diplomaSchema = Schema({
+    name: { type: String, required: true },
+    ues: [ueSchema]
+});
+
+let Diploma = mongoose.model('Diploma', diplomaSchema);
+
 let gradeSchema = Schema({
-    student: {type: mongoose.Schema.Types.ObjectId, ref: 'Student'},
-    course: {type: mongoose.Schema.Types.ObjectId, ref: 'Course'},
+    student: { type: mongoose.Schema.Types.ObjectId, ref: 'Student' },
+    course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course' },
     grade: Number,
     date: Date,
 });
@@ -29,4 +46,5 @@ module.exports = {
     Student: student,
     Course: Course,
     Grade: Grade,
+    Diploma: Diploma,
 }

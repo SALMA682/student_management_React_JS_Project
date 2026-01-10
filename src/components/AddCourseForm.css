@@ -11,7 +11,8 @@
 }
 
 .add-course-form input,
-.add-course-form .MuiInputBase-input {
+.add-course-form .MuiInputBase-input,
+.add-course-form textarea {
   background: #222 !important;
   color: #e0e0e0 !important;
   border: 1px solid #61dafb !important;
@@ -22,6 +23,142 @@
   margin-bottom: 18px;
 }
 
+/* Style pour le champ de description (textarea) */
+.add-course-form .MuiOutlinedInput-root {
+  background: #222 !important;
+}
+
+.add-course-form .MuiOutlinedInput-notchedOutline {
+  border-color: #61dafb !important;
+}
+
+.add-course-form .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: #4aa8cc !important;
+}
+
+.add-course-form .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: #61dafb !important;
+  border-width: 2px !important;
+}
+
+/* Style pour l'upload de fichier */
+.add-course-form .file-upload-wrapper {
+  margin-bottom: 18px;
+}
+
+.add-course-form .file-upload-label {
+  display: block;
+  color: #e0e0e0;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.add-course-form input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  background: #1e1e1e !important;
+  color: #e0e0e0 !important;
+  border: 1px solid #61dafb !important;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.add-course-form input[type="file"]::file-selector-button {
+  background: #61dafb;
+  color: #000;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-right: 12px;
+  transition: background 0.3s ease;
+}
+
+.add-course-form input[type="file"]::file-selector-button:hover {
+  background: #4aa8cc;
+}
+
+.add-course-form .file-selected-info {
+  color: #61dafb;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Style pour le select des pré-requis */
+.add-course-form select {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px;
+  background: #1e1e1e !important;
+  color: #e0e0e0 !important;
+  border: 1px solid #61dafb !important;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+.add-course-form select option {
+  background: #1e1e1e;
+  color: #e0e0e0;
+  padding: 8px;
+}
+
+.add-course-form select option:checked {
+  background: #61dafb;
+  color: #000;
+}
+
+.add-course-form select:focus {
+  outline: none;
+  border-color: #4aa8cc !important;
+  box-shadow: 0 0 0 2px rgba(97, 218, 251, 0.2);
+}
+
+.add-course-form .prerequisites-wrapper {
+  margin-bottom: 18px;
+}
+
+.add-course-form .prerequisites-label {
+  display: block;
+  color: #e0e0e0;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.add-course-form .prerequisites-hint {
+  color: #888;
+  font-size: 0.85rem;
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* Style pour les chips de pré-requis sélectionnés */
+.add-course-form .selected-prerequisites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.add-course-form .prerequisite-chip {
+  background: rgba(97, 218, 251, 0.2);
+  color: #61dafb;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Boutons */
 .details-btn {
   background: #61dafb !important;
   color: #222 !important;
@@ -34,4 +171,43 @@
 
 .details-btn:hover {
   background: #4aa8cc !important;
+}
+
+.add-course-form .form-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.add-course-form .cancel-btn {
+  background: transparent !important;
+  color: #888 !important;
+  border: 1px solid #888 !important;
+  font-weight: 600 !important;
+  border-radius: 2px !important;
+  text-transform: none !important;
+  font-size: 16px !important;
+}
+
+.add-course-form .cancel-btn:hover {
+  background: rgba(136, 136, 136, 0.1) !important;
+  border-color: #aaa !important;
+  color: #aaa !important;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .add-course-form {
+    padding: 20px 12px;
+  }
+
+  .add-course-form input[type="file"]::file-selector-button {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  .add-course-form select {
+    min-height: 80px;
+  }
 }

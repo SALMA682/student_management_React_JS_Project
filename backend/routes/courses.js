@@ -1,22 +1,39 @@
-// Supprime une matière
-function remove(req, res) {
-  const id = req.params.id;
-  Course.findByIdAndDelete(id)
-    .then((course) => {
-      if (!course)
-        return res.status(404).json({ message: "Matière non trouvée" });
-      res.json({ message: "Matière supprimée", id });
-    })
-    .catch((err) => {
-      res
-        .status(400)
-        .json({ message: "Erreur lors de la suppression", error: err });
-    });
-}
 let { Course, Student, Grade } = require("../model/schemas");
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+// Configuration du stockage multer
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const uploadDir = './uploads/syllabus/';
+    // Créer le dossier s'il n'existe pas
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = `syllabus_${Date.now()}${path.extname(file.originalname)}`;
+    cb(null, uniqueName);
+  }
+});
+
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 10 * 1024 * 1024 }, // Limite à 10MB
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true);
+    } else {
+      cb(new Error('Seuls les fichiers PDF sont acceptés'));
+    }
+  }
+});
 
 function getAll(req, res) {
   Course.find()
+    .populate('prerequisites', 'name code')
     .then((classes) => {
       res.send(classes);
     })
@@ -30,6 +47,22 @@ async function create(req, res) {
     let course = new Course();
     course.name = req.body.name;
     course.code = req.body.code;
+    course.description = req.body.description;
+    
+    // Gestion du syllabus uploadé
+    if (req.file) {
+      course.syllabus = req.file.path;
+    }
+    
+    // Gestion des pré-requis
+    if (req.body.prerequisites) {
+      try {
+        course.prerequisites = JSON.parse(req.body.prerequisites);
+      } catch (e) {
+        course.prerequisites = req.body.prerequisites;
+      }
+    }
+    
     const savedCourse = await course.save();
 
     // Générer des notes aléatoires pour chaque étudiant
@@ -41,19 +74,16 @@ async function create(req, res) {
         notes.push({
           student: student._id,
           course: savedCourse._id,
-          grade: Math.round((8 + Math.random() * 9) * 4) / 4, // Note réaliste sur 20, arrondie à 0.25
+          grade: Math.round((8 + Math.random() * 9) * 4) / 4,
           date: new Date(),
         });
       }
     });
+    
     if (notes.length > 0) {
       await Grade.insertMany(notes);
       console.log(
         `Généré ${notes.length} notes pour la matière ${savedCourse.name} (${savedCourse._id})`
-      );
-    } else {
-      console.log(
-        `Aucune note générée pour la matière ${savedCourse.name} (${savedCourse._id})`
       );
     }
 
@@ -61,25 +91,96 @@ async function create(req, res) {
   } catch (err) {
     res
       .status(500)
-      .json({ message: "Erreur lors de l'ajout de la matière", error: err });
+      .json({ message: "Erreur lors de l'ajout de la matière", error: err.message });
   }
 }
 
 // Met à jour une matière
-function update(req, res) {
-  const id = req.params.id;
-  const { name, code } = req.body;
-  Course.findByIdAndUpdate(id, { name, code }, { new: true })
-    .then((course) => {
-      if (!course)
-        return res.status(404).json({ message: "Matière non trouvée" });
-      res.json(course);
-    })
-    .catch((err) => {
-      res
-        .status(400)
-        .json({ message: "Erreur lors de la modification", error: err });
-    });
+async function update(req, res) {
+  try {
+    const id = req.params.id;
+    const updateData = {
+      name: req.body.name,
+      code: req.body.code,
+      description: req.body.description
+    };
+    
+    // Si un nouveau fichier est uploadé
+    if (req.file) {
+      // Supprimer l'ancien fichier si il existe
+      const oldCourse = await Course.findById(id);
+      if (oldCourse && oldCourse.syllabus && fs.existsSync(oldCourse.syllabus)) {
+        fs.unlinkSync(oldCourse.syllabus);
+      }
+      updateData.syllabus = req.file.path;
+    }
+    
+    // Gestion des pré-requis
+    if (req.body.prerequisites) {
+      try {
+        updateData.prerequisites = JSON.parse(req.body.prerequisites);
+      } catch (e) {
+        updateData.prerequisites = req.body.prerequisites;
+      }
+    }
+    
+    const course = await Course.findByIdAndUpdate(id, updateData, { new: true })
+      .populate('prerequisites', 'name code');
+      
+    if (!course) {
+      return res.status(404).json({ message: "Matière non trouvée" });
+    }
+    
+    res.json(course);
+  } catch (err) {
+    res
+      .status(400)
+      .json({ message: "Erreur lors de la modification", error: err.message });
+  }
 }
 
-module.exports = { getAll, create, update, remove };
+// Supprime une matière
+async function remove(req, res) {
+  try {
+    const id = req.params.id;
+    const course = await Course.findById(id);
+    
+    if (!course) {
+      return res.status(404).json({ message: "Matière non trouvée" });
+    }
+    
+    // Supprimer le fichier syllabus si il existe
+    if (course.syllabus && fs.existsSync(course.syllabus)) {
+      fs.unlinkSync(course.syllabus);
+    }
+    
+    await Course.findByIdAndDelete(id);
+    res.json({ message: "Matière supprimée", id });
+  } catch (err) {
+    res
+      .status(400)
+      .json({ message: "Erreur lors de la suppression", error: err.message });
+  }
+}
+
+// Télécharger le syllabus d'une matière
+async function downloadSyllabus(req, res) {
+  try {
+    const id = req.params.id;
+    const course = await Course.findById(id);
+    
+    if (!course || !course.syllabus) {
+      return res.status(404).json({ message: "Syllabus non trouvé" });
+    }
+    
+    if (!fs.existsSync(course.syllabus)) {
+      return res.status(404).json({ message: "Fichier syllabus introuvable" });
+    }
+    
+    res.download(course.syllabus, `syllabus_${course.code || course.name}.pdf`);
+  } catch (err) {
+    res.status(500).json({ message: "Erreur lors du téléchargement", error: err.message });
+  }
+}
+
+module.exports = { getAll, create, update, remove, downloadSyllabus, upload };

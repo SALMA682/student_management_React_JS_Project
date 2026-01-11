@@ -9,6 +9,7 @@ function Header() {
     { label: 'Matières', path: '/matieres' },
     { label: 'UEs', path: '/ues' },
     { label: 'Validation UE', path: '/ues/validation' },
+    { label: 'Diplômes', path: '/diplomas' },
     { label: 'Statistiques', path: '/statistics' },
     { label: 'À propos', path: '/apropos' }
   ];

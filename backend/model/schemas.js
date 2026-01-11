@@ -6,6 +6,7 @@ let StudentSchema = Schema({
     firstname: String,
     lastname: String,
     promotion: String, // Promotion de l'étudiant (L1, L2, M1, etc.)
+    diploma: { type: mongoose.Schema.Types.ObjectId, ref: 'Diploma' },
 });
 
 let student = mongoose.model('Student', StudentSchema);
@@ -14,14 +15,29 @@ let courseSchema = Schema({
     name: String,
     code: String,
     ues: [{type: mongoose.Schema.Types.ObjectId, ref: 'UE'}],
+    description: String,
+    syllabus: String,
+    prerequisites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }],
     eliminatoryGrade: { type: Number, default: 30 }, // Note éliminatoire (sous 30/100)
 });
 
 let Course = mongoose.model('Course', courseSchema);
 
+let ueSchema = Schema({
+    name: String,
+    courses: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }]
+});
+
+let diplomaSchema = Schema({
+    name: { type: String, required: true },
+    ues: [ueSchema]
+});
+
+let Diploma = mongoose.model('Diploma', diplomaSchema);
+
 let gradeSchema = Schema({
-    student: {type: mongoose.Schema.Types.ObjectId, ref: 'Student'},
-    course: {type: mongoose.Schema.Types.ObjectId, ref: 'Course'},
+    student: { type: mongoose.Schema.Types.ObjectId, ref: 'Student' },
+    course: { type: mongoose.Schema.Types.ObjectId, ref: 'Course' },
     grade: Number,
     date: Date,
 });
@@ -67,4 +83,5 @@ module.exports = {
     Grade: Grade,
     UE: UE,
     UEValidation: UEValidation,
+    Diploma: Diploma,
 }

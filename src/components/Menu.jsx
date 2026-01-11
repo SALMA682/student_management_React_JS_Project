@@ -8,6 +8,7 @@ import StudentDetail from "./StudentDetail";
 import GradeDetail from "./GradeDetail";
 import FormulaireEtudiant from "./FormulaireEtudiant";
 import Statistics from "./Statistics";
+import DiplomasTable from "./DiplomasTable";
 
 function Menu() {
   return (
@@ -23,10 +24,10 @@ function Menu() {
         <Route path="/ajouter-etudiant" element={<FormulaireEtudiant />} />
         <Route path="/matieres" element={<MatieresTable />} />
         <Route path="/courses" element={<MatieresTable />} />
-        {/* Les routes pour AddCourse et CourseDetail ont été supprimées car les composants n'existent plus */}
         <Route path="/grades/:id" element={<GradeDetail />} />
         <Route path="/apropos" element={<AProposContent />} />
         <Route path="/statistics" element={<Statistics />} />
+        <Route path="/diplomas" element={<DiplomasTable />} />
       </Routes>
     </main>
   );

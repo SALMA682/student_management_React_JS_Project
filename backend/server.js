@@ -6,6 +6,7 @@ let student = require("./routes/students");
 let course = require("./routes/courses");
 let grade = require("./routes/grades");
 let statistics = require("./routes/statistics");
+let diploma = require("./routes/diplomas");
 let cors = require("cors");
 
 let mongoose = require("mongoose");
@@ -59,12 +60,14 @@ app
 app
   .route(prefix + "/courses")
   .get(course.getAll)
-  .post(course.create);
+  .post(course.upload.single('syllabus'), course.create);
 
 app
   .route(prefix + "/courses/:id")
-  .put(course.update)
+  .put(course.upload.single('syllabus'), course.update)
   .delete(course.remove);
+
+app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
 
 app
   .route(prefix + "/grades")
@@ -77,9 +80,21 @@ app
 
 app.use(prefix + "/statistics", statistics);
 
+app
+  .route(prefix + "/diplomas")
+  .get(diploma.getAll)
+  .post(diploma.create);
+
+app
+  .route(prefix + "/diplomas/:id")
+  .put(diploma.update)
+  .delete(diploma.remove);
+
+app.get(prefix + "/diplomas/student/:studentId", diploma.getStudentValidation);
+
 // Route de test
 app.get('/', (req, res) => {
-  res.json({ 
+  res.json({
     message: 'API Student Management is running',
     endpoints: {
       students: prefix + '/students',

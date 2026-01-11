@@ -6,6 +6,7 @@ let student = require("./routes/students");
 let course = require("./routes/courses");
 let grade = require("./routes/grades");
 let statistics = require("./routes/statistics");
+let ues = require("./routes/ues");
 let cors = require("cors");
 
 let mongoose = require("mongoose");
@@ -76,6 +77,29 @@ app
   .delete(grade.remove);
 
 app.use(prefix + "/statistics", statistics);
+
+app
+  .route(prefix + "/ues")
+  .get(ues.getAll)
+  .post(ues.create);
+
+app
+  .route(prefix + "/ues/:id")
+  .get(ues.getById)
+  .put(ues.update)
+  .delete(ues.remove);
+
+app
+  .route(prefix + "/ues/:id/validations")
+  .get(ues.getValidations);
+
+app
+  .route(prefix + "/ues/promotion/:promotion")
+  .get(ues.getByPromotion);
+
+app
+  .route(prefix + "/validate-ue")
+  .post(ues.validateUEEndpoint);
 
 // Route de test
 app.get('/', (req, res) => {

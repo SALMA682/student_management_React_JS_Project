@@ -19,25 +19,38 @@ function create(req, res) {
         student.id = req.body.id;
         student.firstname = req.body.firstname;
         student.lastname = req.body.lastname;
+        student.promotion = req.body.promotion;
         student.save().then(savedStudent => {
-            // Save grades
-            const gradePromises = req.body.grades.map(g => {
-                let grade = new Grade();
-                grade.student = savedStudent._id;
-                grade.course = g.courseId;
-                grade.grade = g.grade;
-                grade.date = new Date();
-                return grade.save();
-            });
-            Promise.all(gradePromises).then(() => {
+            // Save grades if provided
+            const gradesToSave = req.body.grades && req.body.grades.filter(g => g.courseId && g.grade);
+            
+            if (gradesToSave && gradesToSave.length > 0) {
+                const gradePromises = gradesToSave.map(g => {
+                    let grade = new Grade();
+                    grade.student = savedStudent._id;
+                    grade.course = g.courseId;
+                    grade.grade = g.grade;
+                    grade.date = new Date();
+                    console.log(`Creating grade: student=${savedStudent._id}, course=${g.courseId}, grade=${g.grade}`);
+                    return grade.save();
+                });
+                Promise.all(gradePromises).then(() => {
+                    console.log(`Student saved with ${gradePromises.length} grades`);
+                    res.json({message: `student saved with id ${savedStudent.id}!`});
+                }).catch(err => {
+                    console.error('Grade save error:', err);
+                    res.status(500).json({error: 'error saving grades', details: err.message});
+                });
+            } else {
+                console.log(`Student saved with no grades`);
                 res.json({message: `student saved with id ${savedStudent.id}!`});
-            }).catch(err => {
-                res.status(500).json({error: 'error saving grades', details: err.message});
-            });
+            }
         }).catch(err => {
+            console.error('Student save error:', err);
             res.status(500).json({error: 'cant post student', details: err.message});
         });
     }).catch(err => {
+        console.error('ID check error:', err);
         res.status(500).json({error: 'error checking id', details: err.message});
     });
 }
@@ -46,30 +59,43 @@ function update(req, res) {
     Student.findByIdAndUpdate(req.params.id, {
         id: req.body.id,
         firstname: req.body.firstname,
-        lastname: req.body.lastname
+        lastname: req.body.lastname,
+        promotion: req.body.promotion
     }, { new: true }).then(updatedStudent => {
         if (!updatedStudent) {
             return res.status(404).json({error: 'Student not found'});
         }
         // Update grades: first delete existing, then add new
         Grade.deleteMany({student: req.params.id}).then(() => {
-            const gradePromises = req.body.grades.map(g => {
-                let grade = new Grade();
-                grade.student = req.params.id;
-                grade.course = g.courseId;
-                grade.grade = g.grade;
-                grade.date = new Date();
-                return grade.save();
-            });
-            Promise.all(gradePromises).then(() => {
+            const gradesToSave = req.body.grades && req.body.grades.filter(g => g.courseId && g.grade);
+            
+            if (gradesToSave && gradesToSave.length > 0) {
+                const gradePromises = gradesToSave.map(g => {
+                    let grade = new Grade();
+                    grade.student = req.params.id;
+                    grade.course = g.courseId;
+                    grade.grade = g.grade;
+                    grade.date = new Date();
+                    console.log(`Updating grade: student=${req.params.id}, course=${g.courseId}, grade=${g.grade}`);
+                    return grade.save();
+                });
+                Promise.all(gradePromises).then(() => {
+                    console.log(`Student updated with ${gradePromises.length} grades`);
+                    res.json({message: `student updated with id ${updatedStudent.id}!`});
+                }).catch(err => {
+                    console.error('Grade update error:', err);
+                    res.status(500).json({error: 'error updating grades', details: err.message});
+                });
+            } else {
+                console.log(`Student updated with no grades`);
                 res.json({message: `student updated with id ${updatedStudent.id}!`});
-            }).catch(err => {
-                res.status(500).json({error: 'error updating grades', details: err.message});
-            });
+            }
         }).catch(err => {
+            console.error('Grade delete error:', err);
             res.status(500).json({error: 'error deleting old grades', details: err.message});
         });
     }).catch(err => {
+        console.error('Student update error:', err);
         res.status(500).json({error: 'cant update student', details: err.message});
     });
 }

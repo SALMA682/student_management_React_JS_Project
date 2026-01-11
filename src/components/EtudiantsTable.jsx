@@ -68,6 +68,7 @@ function EtudiantsTable() {
       id: s.id || s._id || '',
       firstname: s.firstname || s.firstName || '',
       lastname: s.lastname || s.lastName || '',
+      promotion: s.promotion || '',
     }))
     .filter(s => s.firstname && s.lastname);
 
@@ -312,6 +313,23 @@ function EtudiantsTable() {
                   </TableCell>
                   <TableCell 
                     align="center"
+                    onClick={() => handleSort('promotion')}
+                    sx={{ 
+                      color: '#61dafb', 
+                      fontWeight: 'bold', 
+                      fontSize: '1.1rem',
+                      cursor: 'pointer',
+                      userSelect: 'none',
+                      '&:hover': { backgroundColor: '#383838' }
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      Promotion
+                      <SortIcon column="promotion" />
+                    </div>
+                  </TableCell>
+                  <TableCell 
+                    align="center"
                     sx={{ 
                       color: '#61dafb', 
                       fontWeight: 'bold', 
@@ -326,7 +344,7 @@ function EtudiantsTable() {
                 {paginatedData.length === 0 ? (
                   <TableRow>
                     <TableCell 
-                      colSpan={4} 
+                      colSpan={5} 
                       sx={{ 
                         textAlign: 'center', 
                         color: '#888', 
@@ -354,6 +372,9 @@ function EtudiantsTable() {
                       </TableCell>
                       <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
                         {student.lastname}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {student.promotion || '-'}
                       </TableCell>
                       <TableCell align="center">
                         <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>

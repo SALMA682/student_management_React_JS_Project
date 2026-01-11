@@ -5,6 +5,7 @@ let StudentSchema = Schema({
     id: { type: Number, unique: true },
     firstname: String,
     lastname: String,
+    promotion: String, // Promotion de l'étudiant (L1, L2, M1, etc.)
 });
 
 let student = mongoose.model('Student', StudentSchema);
@@ -12,6 +13,8 @@ let student = mongoose.model('Student', StudentSchema);
 let courseSchema = Schema({
     name: String,
     code: String,
+    ues: [{type: mongoose.Schema.Types.ObjectId, ref: 'UE'}],
+    eliminatoryGrade: { type: Number, default: 30 }, // Note éliminatoire (sous 30/100)
 });
 
 let Course = mongoose.model('Course', courseSchema);
@@ -24,9 +27,44 @@ let gradeSchema = Schema({
 });
 let Grade = mongoose.model('Grade', gradeSchema);
 
+// Schéma pour Unité d'Enseignement (UE)
+let ueSchema = Schema({
+    name: String,
+    code: String,
+    promotion: String, // Promotion concernée (ex: "L1", "L2", "M1", etc.)
+    courses: [{type: mongoose.Schema.Types.ObjectId, ref: 'Course'}], // Matières de l'UE
+    creditPoints: { type: Number, default: 3 }, // Crédits ECTS
+    compensationEnabled: { type: Boolean, default: true }, // Permet la compensation entre matières
+    minAverageForValidation: { type: Number, default: 50 }, // Moyenne minimale pour valider l'UE
+    description: String,
+    createdAt: { type: Date, default: Date.now },
+});
+
+let UE = mongoose.model('UE', ueSchema);
+
+// Schéma pour tracker la validation des UEs par étudiant
+let ueValidationSchema = Schema({
+    student: {type: mongoose.Schema.Types.ObjectId, ref: 'Student'},
+    ue: {type: mongoose.Schema.Types.ObjectId, ref: 'UE'},
+    averageGrade: Number,
+    isValidated: Boolean,
+    hasEliminatoryGrade: Boolean, // True si une note éliminatoire est présente
+    courseGrades: [{
+        course: {type: mongoose.Schema.Types.ObjectId, ref: 'Course'},
+        grade: Number,
+        isEliminatory: Boolean,
+    }],
+    validationDate: Date,
+    createdAt: { type: Date, default: Date.now },
+});
+
+let UEValidation = mongoose.model('UEValidation', ueValidationSchema);
+
 // Exports the modeles
 module.exports = {
     Student: student,
     Course: Course,
     Grade: Grade,
+    UE: UE,
+    UEValidation: UEValidation,
 }

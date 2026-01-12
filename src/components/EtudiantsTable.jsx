@@ -50,7 +50,7 @@ function EtudiantsTable() {
       const studentsData = await studentsRes.json();
       const gradesDataResult = await gradesRes.json();
 
-      console.log('📊 Données étudiants reçues:', studentsData); // ✅ Debug
+      console.log('📊 Données étudiants reçues:', studentsData);
 
       setStudents(Array.isArray(studentsData) ? studentsData : []);
       setGradesData(Array.isArray(gradesDataResult) ? gradesDataResult : []);
@@ -66,16 +66,30 @@ function EtudiantsTable() {
     fetchStudents();
   }, []);
 
-  // --- Map & filter students (GARDER LES DONNÉES COMPLÈTES) ---
+  // --- Get Student Courses with Professor (UNE SEULE DÉFINITION) ---
+  const getStudentCourses = () => {
+    if (!selectedStudent) return [];
+    return gradesData
+      .filter(row => row.student && row.student._id === selectedStudent._id)
+      .map(row => ({ 
+        course: row.course.name, 
+        grade: row.grade, 
+        date: row.date,
+        professor: row.course.professor // ✅ Professeur inclus
+      }))
+      .sort((a, b) => a.course.localeCompare(b.course));
+  };
+
+  // --- Map & filter students ---
   const mappedStudents = students
     .map(s => ({
-      ...s, // ✅ IMPORTANT: Garder toutes les données originales
+      ...s,
       _id: s._id || s.id,
       id: s.id || s._id || '',
       firstname: s.firstname || s.firstName || '',
       lastname: s.lastname || s.lastName || '',
       photo: s.photo || null,
-      address: s.address || { street: '', city: '', postalCode: '', country: '' }
+      address: s.address || { street: '', city: '', zipCode: '', country: '' }
     }))
     .filter(s => s.firstname && s.lastname);
 
@@ -126,7 +140,7 @@ function EtudiantsTable() {
 
   // --- Modal ---
   const handleOpenModal = student => { 
-    console.log('🔍 Étudiant sélectionné pour modal:', student); // ✅ Debug
+    console.log('🔍 Étudiant sélectionné:', student);
     setSelectedStudent(student); 
     setModalOpen(true); 
   };
@@ -154,14 +168,6 @@ function EtudiantsTable() {
         alert('Erreur de connexion : ' + err.message);
       }
     }
-  };
-
-  const getStudentCourses = () => {
-    if (!selectedStudent) return [];
-    return gradesData
-      .filter(row => row.student && row.student._id === selectedStudent._id)
-      .map(row => ({ course: row.course.name, grade: row.grade, date: row.date }))
-      .sort((a, b) => a.course.localeCompare(b.course));
   };
 
   // --- Render ---
@@ -326,7 +332,7 @@ function EtudiantsTable() {
             </Table>
           </TableContainer>
 
-          {/* ✅ MODAL AVEC L'ADRESSE */}
+          {/* ✅ MODAL AVEC L'ADRESSE ET LE PROFESSEUR */}
           <Modal 
             open={modalOpen} 
             onClose={handleCloseModal} 

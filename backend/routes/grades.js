@@ -1,32 +1,29 @@
-// Supprimer une note
-function remove(req, res) {
-  const id = req.params.id;
-  Grade.findByIdAndDelete(id)
-    .then((deleted) => {
-      if (!deleted)
-        return res.status(404).json({ message: "Note non trouvée" });
-      res.json({ message: "Note supprimée", id });
-    })
-    .catch((err) => {
-      res
-        .status(400)
-        .json({ message: "Erreur lors de la suppression", error: err });
-    });
-}
-let { Grade, Student, Course } = require("../model/schemas");
+const { Grade, Student, Course } = require("../model/schemas");
 
+// Get all grades avec cours et professeurs populés
 function getAll(req, res) {
   Grade.find()
-    .populate("student")
-    .populate("course")
+    .populate({
+      path: 'student',
+      select: 'id firstname lastname photo address'
+    })
+    .populate({
+      path: 'course',
+      select: 'name code credits',
+      populate: [
+        { path: 'professor', select: 'firstname lastname email specialization' },
+        { path: 'referentProfessor', select: 'firstname lastname email specialization' }
+      ]
+    })
     .then((grades) => {
       res.send(grades);
     })
     .catch((err) => {
-      res.send(err);
+      res.status(500).send(err);
     });
 }
 
+// Create a new grade
 function create(req, res) {
   let grade = new Grade();
 
@@ -37,20 +34,49 @@ function create(req, res) {
 
   grade
     .save()
-    .then((grade) => {
-      res.json({ message: `grade saved with id ${grade.id}!` });
+    .then((savedGrade) => {
+      // Repopuler pour retourner les données complètes
+      return Grade.findById(savedGrade._id)
+        .populate({
+          path: 'student',
+          select: 'id firstname lastname photo address'
+        })
+        .populate({
+          path: 'course',
+          select: 'name code credits',
+          populate: [
+            { path: 'professor', select: 'firstname lastname email specialization' },
+            { path: 'referentProfessor', select: 'firstname lastname email specialization' }
+          ]
+        });
+    })
+    .then((populatedGrade) => {
+      res.json({ message: `Note sauvegardée avec succès!`, grade: populatedGrade });
     })
     .catch((err) => {
       console.log(err);
-      res.status(400).send("cant post grade ", err.message);
+      res.status(400).json({ message: "Impossible de créer la note", error: err.message });
     });
 }
 
-// Mettre à jour une note
+// Update a grade
 function update(req, res) {
   const id = req.params.id;
   const { grade } = req.body;
+  
   Grade.findByIdAndUpdate(id, { grade }, { new: true })
+    .populate({
+      path: 'student',
+      select: 'id firstname lastname photo address'
+    })
+    .populate({
+      path: 'course',
+      select: 'name code credits',
+      populate: [
+        { path: 'professor', select: 'firstname lastname email specialization' },
+        { path: 'referentProfessor', select: 'firstname lastname email specialization' }
+      ]
+    })
     .then((updated) => {
       if (!updated)
         return res.status(404).json({ message: "Note non trouvée" });
@@ -60,6 +86,23 @@ function update(req, res) {
       res
         .status(400)
         .json({ message: "Erreur lors de la modification", error: err });
+    });
+}
+
+// Delete a grade
+function remove(req, res) {
+  const id = req.params.id;
+  
+  Grade.findByIdAndDelete(id)
+    .then((deleted) => {
+      if (!deleted)
+        return res.status(404).json({ message: "Note non trouvée" });
+      res.json({ message: "Note supprimée", id });
+    })
+    .catch((err) => {
+      res
+        .status(400)
+        .json({ message: "Erreur lors de la suppression", error: err });
     });
 }
 

@@ -15,6 +15,7 @@ import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Divider from '@mui/material/Divider';
+import Chip from '@mui/material/Chip';
 
 const API_BASE_URL = 'http://localhost:8010/api';
 
@@ -73,7 +74,8 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData 
                 backgroundColor: '#2a2a2a', 
                 padding: '16px', 
                 borderRadius: '8px',
-                border: '1px solid #444'
+                border: '1px solid #444',
+                marginBottom: '20px'
               }}>
                 <Typography variant="subtitle1" sx={{ color: '#61dafb', fontWeight: 'bold', marginBottom: '8px' }}>
                   📍 Adresse
@@ -93,9 +95,9 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData 
           </Box>
         )}
 
-        {/* Section Tableau des Notes */}
+        {/* Section Tableau des Notes avec Professeurs */}
         <Typography variant="h6" sx={{ color: '#61dafb', fontWeight: 'bold', marginBottom: '12px' }}>
-          📚 Matières et Notes
+          📚 Matières, Notes et Professeurs
         </Typography>
 
         {Array.isArray(data) && data.length > 0 ? (
@@ -111,6 +113,7 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData 
                       {column.label}
                     </TableCell>
                   ))}
+                  <TableCell style={{ color: '#61dafb', fontWeight: 'bold' }}>👨‍🏫 Professeur</TableCell>
                   {onDeleteNote && <TableCell style={{ color: '#ff5252', fontWeight: 'bold' }}>Action</TableCell>}
                 </TableRow>
               </TableHead>
@@ -125,6 +128,31 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData 
                         }
                       </TableCell>
                     ))}
+                    {/* Colonne Professeur */}
+                    <TableCell style={{ color: '#e0e0e0' }}>
+                      {row.professor ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <Avatar
+                            sx={{ width: 28, height: 28, backgroundColor: '#61dafb', color: '#000', fontSize: '0.75rem' }}
+                          >
+                            {row.professor.firstname && row.professor.lastname && 
+                              `${row.professor.firstname[0]}${row.professor.lastname[0]}`}
+                          </Avatar>
+                          <Box>
+                            <Typography variant="body2" sx={{ color: '#e0e0e0', fontWeight: 600 }}>
+                              {row.professor.firstname} {row.professor.lastname}
+                            </Typography>
+                            {row.professor.email && (
+                              <Typography variant="caption" sx={{ color: '#888' }}>
+                                {row.professor.email}
+                              </Typography>
+                            )}
+                          </Box>
+                        </Box>
+                      ) : (
+                        <Typography variant="body2" sx={{ color: '#888' }}>Non assigné</Typography>
+                      )}
+                    </TableCell>
                     {onDeleteNote && (
                       <TableCell>
                         <Button

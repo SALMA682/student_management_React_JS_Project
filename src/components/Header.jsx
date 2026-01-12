@@ -7,6 +7,7 @@ function Header() {
     { label: 'Notes', path: '/notes' },
     { label: 'Etudiants', path: '/etudiants' },
     { label: 'Matières', path: '/matieres' },
+    { label: 'Professeurs', path: '/professeurs' },
     { label: 'Statistiques', path: '/statistics' },
     { label: 'À propos', path: '/apropos' }
   ];

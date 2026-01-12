@@ -22,7 +22,7 @@ let StudentSchema = new Schema({
         type: String, 
         default: null // ex: /uploads/student-123456.jpg
     },
-    // ✅ NOUVEAU: Champ adresse
+    // ✅ Champ adresse
     address: {
         street: { 
             type: String, 
@@ -32,7 +32,7 @@ let StudentSchema = new Schema({
             type: String, 
             default: '' 
         },
-        postalCode: { 
+        zipCode: { // ✅ Correction: zipCode au lieu de postalCode
             type: String, 
             default: '' 
         },
@@ -46,11 +46,64 @@ let StudentSchema = new Schema({
 let Student = mongoose.model('Student', StudentSchema);
 
 /* =======================
+   PROFESSOR (✅ NOUVEAU)
+======================= */
+let ProfessorSchema = new Schema({
+    firstname: { 
+        type: String, 
+        required: true 
+    },
+    lastname: { 
+        type: String, 
+        required: true 
+    },
+    email: { 
+        type: String, 
+        required: true,
+        unique: true
+    },
+    phone: { 
+        type: String, 
+        default: '' 
+    },
+    specialization: { 
+        type: String, 
+        default: '' 
+    },
+    photo: { 
+        type: String, 
+        default: null 
+    }
+});
+
+let Professor = mongoose.model('Professor', ProfessorSchema);
+
+/* =======================
    COURSE
 ======================= */
 let CourseSchema = new Schema({
-    name: String,
-    code: String
+    name: { 
+        type: String, 
+        required: true 
+    },
+    code: { 
+        type: String, 
+        required: true,
+        unique: true
+    },
+    credits: { 
+        type: Number, 
+        default: 3 
+    },
+    // ✅ Références aux professeurs
+    professor: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: 'Professor' // Professeur qui enseigne le cours
+    },
+    referentProfessor: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: 'Professor' // Professeur référent du cours
+    }
 });
 
 let Course = mongoose.model('Course', CourseSchema);
@@ -61,14 +114,24 @@ let Course = mongoose.model('Course', CourseSchema);
 let GradeSchema = new Schema({
     student: { 
         type: mongoose.Schema.Types.ObjectId, 
-        ref: 'Student' 
+        ref: 'Student',
+        required: true
     },
     course: { 
         type: mongoose.Schema.Types.ObjectId, 
-        ref: 'Course' 
+        ref: 'Course',
+        required: true
     },
-    grade: Number,
-    date: Date
+    grade: { 
+        type: Number,
+        required: true,
+        min: 0,
+        max: 20
+    },
+    date: { 
+        type: Date,
+        default: Date.now
+    }
 });
 
 let Grade = mongoose.model('Grade', GradeSchema);
@@ -78,6 +141,7 @@ let Grade = mongoose.model('Grade', GradeSchema);
 ======================= */
 module.exports = {
     Student,
+    Professor, // ✅ Ajouté
     Course,
     Grade
 };

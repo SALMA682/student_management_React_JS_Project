@@ -196,7 +196,8 @@ function MatieresTable() {
       student: row.student ? `${row.student.firstname} ${row.student.lastname}` : '',
       id: row.student ? row.student.id : '',
       grade: row.grade,
-      date: row.date
+      date: row.date,
+      professor: row.course && row.course.professor ? row.course.professor : null
     }));
   };
 
@@ -325,6 +326,26 @@ function MatieresTable() {
                       fontSize: '1.1rem'
                     }}
                   >
+                    Professeur
+                  </TableCell>
+                  <TableCell 
+                    align="center"
+                    sx={{ 
+                      color: '#61dafb', 
+                      fontWeight: 'bold', 
+                      fontSize: '1.1rem'
+                    }}
+                  >
+                    Professeur référent
+                  </TableCell>
+                  <TableCell 
+                    align="center"
+                    sx={{ 
+                      color: '#61dafb', 
+                      fontWeight: 'bold', 
+                      fontSize: '1.1rem'
+                    }}
+                  >
                     Action
                   </TableCell>
                 </TableRow>
@@ -332,7 +353,7 @@ function MatieresTable() {
               <TableBody>
                 {paginatedData.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} align="center" sx={{ color: '#888', padding: '40px' }}>
+                    <TableCell colSpan={6} align="center" sx={{ color: '#888', padding: '40px' }}>
                       Aucun résultat trouvé
                     </TableCell>
                   </TableRow>
@@ -354,16 +375,26 @@ function MatieresTable() {
                       <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
                         {course.average === '-' ? '-' : course.average.toFixed(2)}
                       </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {course.professor ? `${course.professor.firstname} ${course.professor.lastname}` : '-'}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {course.referentProfessor ? `${course.referentProfessor.firstname} ${course.referentProfessor.lastname}` : '-'}
+                      </TableCell>
                       <TableCell align="center">
-                        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', alignItems: 'center' }}>
                           <Button
                             variant="contained"
-                            size="medium"
+                            size="small"
                             onClick={() => handleOpenModal(course)}
                             sx={{
                               backgroundColor: '#61dafb',
                               color: '#000',
-                              fontWeight: 'bold',
+                              fontWeight: '600',
+                              fontSize: '0.75rem',
+                              padding: '6px 12px',
+                              textTransform: 'uppercase',
+                              minWidth: 'auto',
                               '&:hover': { backgroundColor: '#4aa8cc' },
                             }}
                           >
@@ -371,12 +402,16 @@ function MatieresTable() {
                           </Button>
                           <Button
                             variant="outlined"
-                            size="medium"
+                            size="small"
                             onClick={() => handleEditClick(course)}
                             sx={{
                               borderColor: '#61dafb',
                               color: '#61dafb',
-                              fontWeight: 'bold',
+                              fontWeight: '600',
+                              fontSize: '0.75rem',
+                              padding: '6px 12px',
+                              textTransform: 'uppercase',
+                              minWidth: 'auto',
                               '&:hover': { 
                                 borderColor: '#4aa8cc',
                                 backgroundColor: 'rgba(97, 218, 251, 0.1)'
@@ -387,7 +422,7 @@ function MatieresTable() {
                           </Button>
                           <Button
                             variant="outlined"
-                            size="medium"
+                            size="small"
                             onClick={async () => {
                               if (!course._id && !course.id) return;
                               if (window.confirm('Êtes-vous sûr de vouloir supprimer cette matière ?')) {
@@ -408,7 +443,11 @@ function MatieresTable() {
                             sx={{
                               borderColor: '#ff5252',
                               color: '#ff5252',
-                              fontWeight: 'bold',
+                              fontWeight: '600',
+                              fontSize: '0.75rem',
+                              padding: '6px 12px',
+                              textTransform: 'uppercase',
+                              minWidth: 'auto',
                               '&:hover': { 
                                 borderColor: '#d32f2f',
                                 backgroundColor: 'rgba(255, 82, 82, 0.1)'

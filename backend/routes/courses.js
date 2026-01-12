@@ -1,36 +1,34 @@
-// Supprime une matière
-function remove(req, res) {
-  const id = req.params.id;
-  Course.findByIdAndDelete(id)
-    .then((course) => {
-      if (!course)
-        return res.status(404).json({ message: "Matière non trouvée" });
-      res.json({ message: "Matière supprimée", id });
-    })
-    .catch((err) => {
-      res
-        .status(400)
-        .json({ message: "Erreur lors de la suppression", error: err });
-    });
-}
-let { Course, Student, Grade } = require("../model/schemas");
+const { Course, Student, Grade, Professor } = require("../model/schemas");
 
+// Get all courses with professors populated
 function getAll(req, res) {
   Course.find()
-    .then((classes) => {
-      res.send(classes);
+    .populate('professor', 'firstname lastname email specialization')
+    .populate('referentProfessor', 'firstname lastname email specialization')
+    .then((courses) => {
+      res.send(courses);
     })
     .catch((err) => {
-      res.send(err);
+      res.status(500).send(err);
     });
 }
 
+// Create a new course
 async function create(req, res) {
   try {
-    let course = new Course();
-    course.name = req.body.name;
-    course.code = req.body.code;
+    const { name, code, professor, referentProfessor } = req.body;
+    
+    let course = new Course({
+      name,
+      code,
+      professor, // ✅ Professeur qui enseigne
+      referentProfessor // ✅ Professeur référent
+    });
+
     const savedCourse = await course.save();
+    const populatedCourse = await Course.findById(savedCourse._id)
+      .populate('professor', 'firstname lastname email specialization')
+      .populate('referentProfessor', 'firstname lastname email specialization');
 
     // Générer des notes aléatoires pour chaque étudiant
     const students = await Student.find();
@@ -41,45 +39,82 @@ async function create(req, res) {
         notes.push({
           student: student._id,
           course: savedCourse._id,
-          grade: Math.round((8 + Math.random() * 9) * 4) / 4, // Note réaliste sur 20, arrondie à 0.25
+          grade: Math.round((8 + Math.random() * 9) * 4) / 4,
           date: new Date(),
         });
       }
     });
+
     if (notes.length > 0) {
       await Grade.insertMany(notes);
       console.log(
-        `Généré ${notes.length} notes pour la matière ${savedCourse.name} (${savedCourse._id})`
-      );
-    } else {
-      console.log(
-        `Aucune note générée pour la matière ${savedCourse.name} (${savedCourse._id})`
+        `✅ Généré ${notes.length} notes pour la matière ${savedCourse.name}`
       );
     }
 
-    res.json(savedCourse);
+    res.status(201).json(populatedCourse);
   } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Erreur lors de l'ajout de la matière", error: err });
+    res.status(500).json({ message: "Erreur lors de l'ajout de la matière", error: err });
   }
 }
 
-// Met à jour une matière
-function update(req, res) {
-  const id = req.params.id;
-  const { name, code } = req.body;
-  Course.findByIdAndUpdate(id, { name, code }, { new: true })
-    .then((course) => {
-      if (!course)
-        return res.status(404).json({ message: "Matière non trouvée" });
-      res.json(course);
-    })
-    .catch((err) => {
-      res
-        .status(400)
-        .json({ message: "Erreur lors de la modification", error: err });
-    });
+// Update a course
+async function update(req, res) {
+  try {
+    const id = req.params.id;
+    const { name, code, professor, referentProfessor } = req.body;
+
+    const course = await Course.findByIdAndUpdate(
+      id,
+      { name, code, professor, referentProfessor },
+      { new: true }
+    )
+      .populate('professor', 'firstname lastname email specialization')
+      .populate('referentProfessor', 'firstname lastname email specialization');
+
+    if (!course) {
+      return res.status(404).json({ message: "Matière non trouvée" });
+    }
+
+    res.json(course);
+  } catch (err) {
+    res.status(400).json({ message: "Erreur lors de la modification", error: err });
+  }
 }
 
-module.exports = { getAll, create, update, remove };
+// Delete a course
+async function remove(req, res) {
+  try {
+    const id = req.params.id;
+
+    // Supprimer aussi les notes associées
+    await Grade.deleteMany({ course: id });
+
+    const course = await Course.findByIdAndDelete(id);
+
+    if (!course) {
+      return res.status(404).json({ message: "Matière non trouvée" });
+    }
+
+    res.json({ message: "Matière supprimée", id });
+  } catch (err) {
+    res.status(400).json({ message: "Erreur lors de la suppression", error: err });
+  }
+}
+
+// Get courses taught by a specific professor
+async function getCoursesByProfessor(req, res) {
+  try {
+    const professorId = req.params.professorId;
+    
+    const courses = await Course.find({ professor: professorId })
+      .populate('professor', 'firstname lastname email specialization')
+      .populate('referentProfessor', 'firstname lastname email specialization');
+
+    res.json(courses);
+  } catch (err) {
+    res.status(500).json({ message: "Erreur lors de la récupération des cours", error: err });
+  }
+}
+
+module.exports = { getAll, create, update, remove, getCoursesByProfessor };

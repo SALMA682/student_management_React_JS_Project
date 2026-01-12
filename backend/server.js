@@ -38,46 +38,44 @@ app.use(cors({
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
+// ✅ SERVIR LES FICHIERS STATIQUES (photos) AVEC /api/uploads
+app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // Pour formater le JSON de manière lisible
 app.set("json spaces", 2);
 
 let port = process.env.PORT || 8010;
 
-// les routes API
+// --- Routes API ---
 const prefix = "/api";
 
-app
-  .route(prefix + "/students")
+app.route(prefix + "/students")
   .get(student.getAll)
   .post(student.create);
 
-app
-  .route(prefix + "/students/:id")
+app.route(prefix + "/students/:id")
   .put(student.update)
   .delete(student.remove);
 
-app
-  .route(prefix + "/courses")
+app.route(prefix + "/courses")
   .get(course.getAll)
   .post(course.create);
 
-app
-  .route(prefix + "/courses/:id")
+app.route(prefix + "/courses/:id")
   .put(course.update)
   .delete(course.remove);
 
-app
-  .route(prefix + "/grades")
+app.route(prefix + "/grades")
   .get(grade.getAll)
   .post(grade.create);
-app
-  .route(prefix + "/grades/:id")
+
+app.route(prefix + "/grades/:id")
   .put(grade.update)
   .delete(grade.remove);
 
 app.use(prefix + "/statistics", statistics);
 
-// Route de test
+// --- Route de test ---
 app.get('/', (req, res) => {
   res.json({ 
     message: 'API Student Management is running',
@@ -89,9 +87,9 @@ app.get('/', (req, res) => {
   });
 });
 
-// On démarre le serveur
-app.listen(port, "0.0.0.0", () => {
-  console.log("Serveur démarré sur http://localhost:" + port);
+// --- Démarrage serveur ---
+app.listen(port, () => {
+  console.log(`Serveur démarré sur http://localhost:${port}`);
 });
 
 module.exports = app;

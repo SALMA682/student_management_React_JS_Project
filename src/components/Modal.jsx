@@ -11,15 +11,22 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
+import Avatar from '@mui/material/Avatar';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import Divider from '@mui/material/Divider';
 
-function Modal({ open, onClose, title, data, columns, onDeleteNote }) {
+const API_BASE_URL = 'http://localhost:8010/api';
+
+function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData }) {
   const [deleteIdx, setDeleteIdx] = React.useState(null);
   const [deleting, setDeleting] = React.useState(false);
+
   return (
     <Dialog 
       open={open} 
       onClose={onClose}
-      maxWidth="sm"
+      maxWidth="md"
       fullWidth
       PaperProps={{
         style: {
@@ -28,10 +35,69 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote }) {
         }
       }}
     >
-      <DialogTitle style={{ color: '#61dafb', fontWeight: 'bold' }}>
+      <DialogTitle style={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.5rem' }}>
         {title}
       </DialogTitle>
       <DialogContent>
+        {/* Section Informations Étudiant */}
+        {studentData && (
+          <Box sx={{ marginBottom: '24px' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '20px' }}>
+              <Avatar
+                src={studentData.photo ? `${API_BASE_URL}${studentData.photo}` : ''}
+                alt={`${studentData.firstname} ${studentData.lastname}`}
+                sx={{ 
+                  width: 80, 
+                  height: 80, 
+                  border: '3px solid #61dafb',
+                  fontSize: '2rem'
+                }}
+              >
+                {!studentData.photo && studentData.firstname && studentData.lastname && 
+                  `${studentData.firstname[0]}${studentData.lastname[0]}`}
+              </Avatar>
+              
+              <Box>
+                <Typography variant="h6" sx={{ color: '#61dafb', fontWeight: 'bold' }}>
+                  {studentData.firstname} {studentData.lastname}
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#888' }}>
+                  ID: {studentData.id}
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* Adresse */}
+            {studentData.address && (
+              <Box sx={{ 
+                backgroundColor: '#2a2a2a', 
+                padding: '16px', 
+                borderRadius: '8px',
+                border: '1px solid #444'
+              }}>
+                <Typography variant="subtitle1" sx={{ color: '#61dafb', fontWeight: 'bold', marginBottom: '8px' }}>
+                  📍 Adresse
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#e0e0e0', marginBottom: '4px' }}>
+                  {studentData.address.street || 'Non renseignée'}
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#e0e0e0' }}>
+                  {studentData.address.zipCode && `${studentData.address.zipCode} `}
+                  {studentData.address.city || ''}
+                  {studentData.address.country && `, ${studentData.address.country}`}
+                </Typography>
+              </Box>
+            )}
+
+            <Divider sx={{ marginY: '20px', backgroundColor: '#444' }} />
+          </Box>
+        )}
+
+        {/* Section Tableau des Notes */}
+        <Typography variant="h6" sx={{ color: '#61dafb', fontWeight: 'bold', marginBottom: '12px' }}>
+          📚 Matières et Notes
+        </Typography>
+
         {Array.isArray(data) && data.length > 0 ? (
           <TableContainer component={Paper} style={{ marginTop: '16px', backgroundColor: '#2a2a2a' }}>
             <Table size="small">
@@ -100,13 +166,13 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote }) {
             </Table>
           </TableContainer>
         ) : (
-          <p style={{ color: '#888', marginTop: '16px' }}>Aucune donnée disponible</p>
+          <p style={{ color: '#888', marginTop: '16px' }}>Aucune note disponible</p>
         )}
       </DialogContent>
       <DialogActions>
         <Button 
           onClick={onClose}
-          style={{ color: '#61dafb' }}
+          style={{ color: '#61dafb', fontWeight: 'bold' }}
         >
           Fermer
         </Button>

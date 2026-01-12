@@ -1,32 +1,83 @@
 let mongoose = require('mongoose');
 let Schema = mongoose.Schema;
 
-let StudentSchema = Schema({
-    id: { type: Number, unique: true },
-    firstname: String,
-    lastname: String,
+/* =======================
+   STUDENT
+======================= */
+let StudentSchema = new Schema({
+    id: { 
+        type: Number, 
+        unique: true, 
+        required: true 
+    },
+    firstname: { 
+        type: String, 
+        required: true 
+    },
+    lastname: { 
+        type: String, 
+        required: true 
+    },
+    photo: { 
+        type: String, 
+        default: null // ex: /uploads/student-123456.jpg
+    },
+    // ✅ NOUVEAU: Champ adresse
+    address: {
+        street: { 
+            type: String, 
+            default: '' 
+        },
+        city: { 
+            type: String, 
+            default: '' 
+        },
+        postalCode: { 
+            type: String, 
+            default: '' 
+        },
+        country: { 
+            type: String, 
+            default: '' 
+        }
+    }
 });
 
-let student = mongoose.model('Student', StudentSchema);
+let Student = mongoose.model('Student', StudentSchema);
 
-let courseSchema = Schema({
+/* =======================
+   COURSE
+======================= */
+let CourseSchema = new Schema({
     name: String,
-    code: String,
+    code: String
 });
 
-let Course = mongoose.model('Course', courseSchema);
+let Course = mongoose.model('Course', CourseSchema);
 
-let gradeSchema = Schema({
-    student: {type: mongoose.Schema.Types.ObjectId, ref: 'Student'},
-    course: {type: mongoose.Schema.Types.ObjectId, ref: 'Course'},
+/* =======================
+   GRADE
+======================= */
+let GradeSchema = new Schema({
+    student: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: 'Student' 
+    },
+    course: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: 'Course' 
+    },
     grade: Number,
-    date: Date,
+    date: Date
 });
-let Grade = mongoose.model('Grade', gradeSchema);
 
-// Exports the modeles
+let Grade = mongoose.model('Grade', GradeSchema);
+
+/* =======================
+   EXPORTS
+======================= */
 module.exports = {
-    Student: student,
-    Course: Course,
-    Grade: Grade,
-}
+    Student,
+    Course,
+    Grade
+};

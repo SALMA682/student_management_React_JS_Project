@@ -7,6 +7,7 @@ const FormulaireEtudiant = () => {
     id: '',
     firstname: '',
     lastname: '',
+    promotion: '',
     diploma: ''
   });
   const [courses, setCourses] = useState([]);
@@ -37,6 +38,7 @@ const FormulaireEtudiant = () => {
         id: editStudent.id || '',
         firstname: editStudent.firstname || '',
         lastname: editStudent.lastname || '',
+        promotion: editStudent.promotion || '',
         diploma: editStudent.diploma ? (typeof editStudent.diploma === 'object' ? editStudent.diploma._id : editStudent.diploma) : '',
       });
       setIsEditing(true);
@@ -87,13 +89,21 @@ const FormulaireEtudiant = () => {
   const handleAjouter = async (e) => {
     e.preventDefault();
     // Save the student
+    const data = {
+      id: student.id,
+      firstname: student.firstname,
+      lastname: student.lastname,
+      promotion: student.promotion,
+      grades: grades.filter(g => g.courseId && g.grade !== ''),
+    };
+    
     try {
       const response = await fetch('http://localhost:8010/api/students', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(student),
+        body: JSON.stringify(data),
       });
       if (response.ok) {
         alert('Étudiant ajouté avec succès!');
@@ -101,8 +111,11 @@ const FormulaireEtudiant = () => {
           id: '',
           firstname: '',
           lastname: '',
+          promotion: '',
           diploma: ''
         });
+        setGrades([{courseId: '', grade: ''}]);
+        navigate('/etudiants');
       } else {
         alert('Erreur lors de l\'ajout de l\'étudiant.');
       }
@@ -117,6 +130,7 @@ const FormulaireEtudiant = () => {
       id: student.id,
       firstname: student.firstname,
       lastname: student.lastname,
+      promotion: student.promotion,
       diploma: student.diploma,
       grades: grades.filter(g => g.courseId && g.grade !== ''),
     };
@@ -150,6 +164,7 @@ const FormulaireEtudiant = () => {
       id: '',
       firstname: '',
       lastname: '',
+      promotion: '',
       diploma: ''
     });
     setGrades([{ courseId: '', grade: '' }]);
@@ -199,6 +214,15 @@ const FormulaireEtudiant = () => {
           name="lastname"
           value={student.lastname}
           onChange={handleChange}
+          required
+        />
+        <TextField
+          label="Promotion"
+          variant="outlined"
+          name="promotion"
+          value={student.promotion}
+          onChange={handleChange}
+          placeholder="ex: L1, L2, M1"
           required
         />
 

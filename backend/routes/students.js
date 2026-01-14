@@ -21,11 +21,11 @@ function create(req, res) {
         student.id = req.body.id;
         student.firstname = req.body.firstname;
         student.lastname = req.body.lastname;
+        student.promotion = req.body.promotion;
         student.diploma = req.body.diploma || null;
-
         student.save().then(savedStudent => {
             // Save grades
-            const gradePromises = (req.body.grades || []).map(g => {
+            const gradePromises = req.body.grades.map(g => {
                 let grade = new Grade();
                 grade.student = savedStudent._id;
                 grade.course = g.courseId;
@@ -34,15 +34,15 @@ function create(req, res) {
                 return grade.save();
             });
             Promise.all(gradePromises).then(() => {
-                res.json({ message: `student saved with id ${savedStudent.id}!` });
+                res.json({message: `student saved with id ${savedStudent.id}!`});
             }).catch(err => {
-                res.status(500).json({ error: 'error saving grades', details: err.message });
+                res.status(500).json({error: 'error saving grades', details: err.message});
             });
         }).catch(err => {
-            res.status(500).json({ error: 'cant post student', details: err.message });
+            res.status(500).json({error: 'cant post student', details: err.message});
         });
     }).catch(err => {
-        res.status(500).json({ error: 'error checking id', details: err.message });
+        res.status(500).json({error: 'error checking id', details: err.message});
     });
 }
 
@@ -51,13 +51,14 @@ function update(req, res) {
         id: req.body.id,
         firstname: req.body.firstname,
         lastname: req.body.lastname,
+        promotion: req.body.promotion,
         diploma: req.body.diploma || null
     }, { new: true }).then(updatedStudent => {
         if (!updatedStudent) {
             return res.status(404).json({ error: 'Student not found' });
         }
         // Update grades: first delete existing, then add new
-        Grade.deleteMany({ student: req.params.id }).then(() => {
+        Grade.deleteMany({student: req.params.id}).then(() => {
             const gradePromises = req.body.grades.map(g => {
                 let grade = new Grade();
                 grade.student = req.params.id;
@@ -67,15 +68,15 @@ function update(req, res) {
                 return grade.save();
             });
             Promise.all(gradePromises).then(() => {
-                res.json({ message: `student updated with id ${updatedStudent.id}!` });
+                res.json({message: `student updated with id ${updatedStudent.id}!`});
             }).catch(err => {
-                res.status(500).json({ error: 'error updating grades', details: err.message });
+                res.status(500).json({error: 'error updating grades', details: err.message});
             });
         }).catch(err => {
-            res.status(500).json({ error: 'error deleting old grades', details: err.message });
+            res.status(500).json({error: 'error deleting old grades', details: err.message});
         });
     }).catch(err => {
-        res.status(500).json({ error: 'cant update student', details: err.message });
+        res.status(500).json({error: 'cant update student', details: err.message});
     });
 }
 

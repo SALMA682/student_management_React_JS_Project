@@ -11,23 +11,15 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
-import Avatar from '@mui/material/Avatar';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import Divider from '@mui/material/Divider';
-import Chip from '@mui/material/Chip';
 
-const API_BASE_URL = 'http://localhost:8010/api';
-
-function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData }) {
+function Modal({ open, onClose, title, data, columns, onDeleteNote }) {
   const [deleteIdx, setDeleteIdx] = React.useState(null);
   const [deleting, setDeleting] = React.useState(false);
-
   return (
     <Dialog 
       open={open} 
       onClose={onClose}
-      maxWidth="md"
+      maxWidth="sm"
       fullWidth
       PaperProps={{
         style: {
@@ -36,70 +28,10 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData 
         }
       }}
     >
-      <DialogTitle style={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.5rem' }}>
+      <DialogTitle style={{ color: '#61dafb', fontWeight: 'bold' }}>
         {title}
       </DialogTitle>
       <DialogContent>
-        {/* Section Informations Étudiant */}
-        {studentData && (
-          <Box sx={{ marginBottom: '24px' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '20px' }}>
-              <Avatar
-                src={studentData.photo ? `${API_BASE_URL}${studentData.photo}` : ''}
-                alt={`${studentData.firstname} ${studentData.lastname}`}
-                sx={{ 
-                  width: 80, 
-                  height: 80, 
-                  border: '3px solid #61dafb',
-                  fontSize: '2rem'
-                }}
-              >
-                {!studentData.photo && studentData.firstname && studentData.lastname && 
-                  `${studentData.firstname[0]}${studentData.lastname[0]}`}
-              </Avatar>
-              
-              <Box>
-                <Typography variant="h6" sx={{ color: '#61dafb', fontWeight: 'bold' }}>
-                  {studentData.firstname} {studentData.lastname}
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#888' }}>
-                  ID: {studentData.id}
-                </Typography>
-              </Box>
-            </Box>
-
-            {/* Adresse */}
-            {studentData.address && (
-              <Box sx={{ 
-                backgroundColor: '#2a2a2a', 
-                padding: '16px', 
-                borderRadius: '8px',
-                border: '1px solid #444',
-                marginBottom: '20px'
-              }}>
-                <Typography variant="subtitle1" sx={{ color: '#61dafb', fontWeight: 'bold', marginBottom: '8px' }}>
-                  📍 Adresse
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#e0e0e0', marginBottom: '4px' }}>
-                  {studentData.address.street || 'Non renseignée'}
-                </Typography>
-                <Typography variant="body2" sx={{ color: '#e0e0e0' }}>
-                  {studentData.address.zipCode && `${studentData.address.zipCode} `}
-                  {studentData.address.city || ''}
-                  {studentData.address.country && `, ${studentData.address.country}`}
-                </Typography>
-              </Box>
-            )}
-
-            <Divider sx={{ marginY: '20px', backgroundColor: '#444' }} />
-          </Box>
-        )}
-
-        {/* Section Tableau des Notes avec Professeurs */}
-        <Typography variant="h6" sx={{ color: '#61dafb', fontWeight: 'bold', marginBottom: '12px' }}>
-          📚 Matières, Notes et Professeurs
-        </Typography>
-
         {Array.isArray(data) && data.length > 0 ? (
           <TableContainer component={Paper} style={{ marginTop: '16px', backgroundColor: '#2a2a2a' }}>
             <Table size="small">
@@ -113,7 +45,6 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData 
                       {column.label}
                     </TableCell>
                   ))}
-                  <TableCell style={{ color: '#61dafb', fontWeight: 'bold' }}>👨‍🏫 Professeur</TableCell>
                   {onDeleteNote && <TableCell style={{ color: '#ff5252', fontWeight: 'bold' }}>Action</TableCell>}
                 </TableRow>
               </TableHead>
@@ -128,31 +59,6 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData 
                         }
                       </TableCell>
                     ))}
-                    {/* Colonne Professeur */}
-                    <TableCell style={{ color: '#e0e0e0' }}>
-                      {row.professor ? (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <Avatar
-                            sx={{ width: 28, height: 28, backgroundColor: '#61dafb', color: '#000', fontSize: '0.75rem' }}
-                          >
-                            {row.professor.firstname && row.professor.lastname && 
-                              `${row.professor.firstname[0]}${row.professor.lastname[0]}`}
-                          </Avatar>
-                          <Box>
-                            <Typography variant="body2" sx={{ color: '#e0e0e0', fontWeight: 600 }}>
-                              {row.professor.firstname} {row.professor.lastname}
-                            </Typography>
-                            {row.professor.email && (
-                              <Typography variant="caption" sx={{ color: '#888' }}>
-                                {row.professor.email}
-                              </Typography>
-                            )}
-                          </Box>
-                        </Box>
-                      ) : (
-                        <Typography variant="body2" sx={{ color: '#888' }}>Non assigné</Typography>
-                      )}
-                    </TableCell>
                     {onDeleteNote && (
                       <TableCell>
                         <Button
@@ -194,13 +100,13 @@ function Modal({ open, onClose, title, data, columns, onDeleteNote, studentData 
             </Table>
           </TableContainer>
         ) : (
-          <p style={{ color: '#888', marginTop: '16px' }}>Aucune note disponible</p>
+          <p style={{ color: '#888', marginTop: '16px' }}>Aucune donnée disponible</p>
         )}
       </DialogContent>
       <DialogActions>
         <Button 
           onClick={onClose}
-          style={{ color: '#61dafb', fontWeight: 'bold' }}
+          style={{ color: '#61dafb' }}
         >
           Fermer
         </Button>

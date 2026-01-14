@@ -8,12 +8,17 @@ const uri =
   "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
 
 // Importer les modèles
+<<<<<<< HEAD
 const { Student, Course, Grade, Professor } = require("./model/schemas");
+=======
+const { Student, Course, Grade } = require('./model/schemas');
+>>>>>>> origin/master
 
 // Charger les données du data.json
 const dataPath = path.join(__dirname, "../data.json");
 const gradesData = JSON.parse(fs.readFileSync(dataPath, "utf-8"));
 
+<<<<<<< HEAD
 // Données des professeurs
 const professorsData = [
   {
@@ -124,6 +129,8 @@ const addresses = [
   },
 ];
 
+=======
+>>>>>>> origin/master
 // Extraire les étudiants et cours uniques
 const studentsMap = new Map();
 const coursesMap = new Map();
@@ -135,7 +142,10 @@ gradesData.forEach((entry) => {
       id: studentId,
       firstname: entry.student.firstname,
       lastname: entry.student.lastname,
+<<<<<<< HEAD
       address: addresses[Math.floor(Math.random() * addresses.length)], // ✅ Ajouter une adresse aléatoire
+=======
+>>>>>>> origin/master
     });
   }
 
@@ -154,12 +164,17 @@ const coursesArray = Array.from(coursesMap.values());
 async function seedDatabase() {
   try {
     await mongoose.connect(uri, {});
+<<<<<<< HEAD
     console.log("✅ Connecté à MongoDB");
+=======
+    console.log("Connecté à MongoDB");
+>>>>>>> origin/master
 
     // Vider les collections
     await Student.deleteMany({});
     await Course.deleteMany({});
     await Grade.deleteMany({});
+<<<<<<< HEAD
     await Professor.deleteMany({});
     console.log("🗑️  Collections vidées");
 
@@ -181,6 +196,17 @@ async function seedDatabase() {
 
     const courses = await Course.insertMany(coursesWithProfessors);
     console.log(`✅ ${courses.length} cours ajoutés avec professeurs`);
+=======
+    console.log("Collections vidées");
+
+    // Ajouter les étudiants
+    const students = await Student.insertMany(studentsArray);
+    console.log(`${students.length} étudiants ajoutés`);
+
+    // Ajouter les cours
+    const courses = await Course.insertMany(coursesArray);
+    console.log(`${courses.length} cours ajoutés`);
+>>>>>>> origin/master
 
     // Créer une map pour accéder rapidement aux _id
     const studentById = new Map();
@@ -189,11 +215,16 @@ async function seedDatabase() {
     const courseByName = new Map();
     courses.forEach((c) => courseByName.set(c.name, c));
 
+<<<<<<< HEAD
     // Ajouter les notes (normaliser les notes entre 0 et 20)
+=======
+    // Ajouter les notes
+>>>>>>> origin/master
     const gradesArray = gradesData.map((entry) => {
       const student = studentById.get(entry.student.id);
       const course = courseByName.get(entry.course);
 
+<<<<<<< HEAD
       // Si la note est > 20, on la normalise (probablement une note sur 100)
       let normalizedGrade = entry.grade;
       if (normalizedGrade > 20) {
@@ -209,17 +240,32 @@ async function seedDatabase() {
         student: student._id,
         course: course._id,
         grade: normalizedGrade,
+=======
+      return {
+        student: student._id,
+        course: course._id,
+        grade: entry.grade,
+>>>>>>> origin/master
         date: new Date(entry.date),
       };
     });
 
     const grades = await Grade.insertMany(gradesArray);
+<<<<<<< HEAD
     console.log(`✅ ${grades.length} notes ajoutées`);
 
     console.log("🎉 Base de données peuplée avec succès!");
     process.exit(0);
   } catch (err) {
     console.error("❌ Erreur:", err);
+=======
+    console.log(`${grades.length} notes ajoutées`);
+
+    console.log("✓ Base de données peuplée avec succès!");
+    process.exit(0);
+  } catch (err) {
+    console.error("Erreur:", err);
+>>>>>>> origin/master
     process.exit(1);
   }
 }

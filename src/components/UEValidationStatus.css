@@ -1,0 +1,214 @@
+.validation-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.validation-header {
+  padding-bottom: 20px;
+  border-bottom: 2px solid #007bff;
+  margin-bottom: 30px;
+}
+
+.validation-header h2 {
+  color: #333;
+  margin: 0;
+}
+
+.student-selector {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 5px;
+}
+
+.student-selector label {
+  font-weight: bold;
+  color: #333;
+  white-space: nowrap;
+}
+
+.student-selector select {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.validation-content h3 {
+  color: #333;
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+.validations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 20px;
+}
+
+.validation-card {
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.validation-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.validation-card-header {
+  background-color: #007bff;
+  color: white;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.validation-card-header h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.ue-code {
+  background-color: rgba(255, 255, 255, 0.2);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.validation-card-body {
+  padding: 15px;
+}
+
+.ue-info {
+  margin-bottom: 15px;
+}
+
+.ue-info p {
+  margin: 6px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.validation-result {
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.status-badge.validated {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.status-badge.not-validated {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.grade-info {
+  margin: 10px 0;
+}
+
+.grade-info p {
+  color: #333;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.eliminatory-warning {
+  color: #ff6b6b;
+  font-weight: bold;
+  background-color: #ffe0e0;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.course-details {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
+.course-details strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 13px;
+}
+
+.course-details ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.course-details li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px;
+  margin: 4px 0;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.course-details li.eliminatory {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.course-details .grade {
+  font-weight: bold;
+  color: #007bff;
+}
+
+.course-details .badge {
+  display: inline-block;
+  background-color: #ff6b6b;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  margin-left: 6px;
+  font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .validations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-selector {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .student-selector select {
+    width: 100%;
+  }
+}

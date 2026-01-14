@@ -244,6 +244,7 @@ router.get('/student-report/:studentId', async (req, res) => {
     doc.rect(70, 370, 455, yPosition - 370).stroke();
 
     // Pied de page
+<<<<<<< HEAD
     const totalPages = doc.bufferedPageRange().count;
     for (let i = 0; i < totalPages; i++) {
       doc.switchToPage(i);
@@ -251,6 +252,15 @@ router.get('/student-report/:studentId', async (req, res) => {
          .fillColor('#95a5a6')
          .text(
            `Page ${i + 1} sur ${totalPages} - Généré le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR')}`,
+=======
+    const range = doc.bufferedPageRange();
+    for (let i = 0; i < range.count; i++) {
+      doc.switchToPage(range.start + i);
+      doc.fontSize(9)
+         .fillColor('#95a5a6')
+         .text(
+           `Page ${i + 1} sur ${range.count} - Généré le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR')}`,
+>>>>>>> origin/master
            50,
            770,
            { align: 'center', width: 495 }

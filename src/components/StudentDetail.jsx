@@ -35,13 +35,21 @@ function StudentDetail() {
     fetch('http://localhost:8010/api/students')
       .then(res => res.json())
       .then(data => {
-        // Try to find by _id first, then numeric id
-        const found = data.find(s => s._id === id || s.id == id);
+        console.log('🔍 Recherche étudiant avec ID:', id);
+        console.log('📊 Tous les étudiants:', data.map(s => ({ _id: s._id, id: s.id })));
+        // Try to find by _id first, then numeric id, then string conversion
+        const found = data.find(s => 
+          s._id === id || 
+          s.id == id || 
+          s._id?.toString() === id || 
+          s.id?.toString() === id
+        );
+        console.log('✅ Étudiant trouvé:', found);
         setStudent(found);
         setLoading(false);
       })
       .catch(err => {
-        console.error(err);
+        console.error('❌ Erreur:', err);
         setLoading(false);
       });
   }, [id]);
@@ -73,10 +81,57 @@ function StudentDetail() {
         ← Retour aux étudiants
       </Button>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '30px' }}>
+        <div style={{ flex: 1 }}>
           <h1>{student.firstname} {student.lastname}</h1>
           <p style={{ color: '#aaa', fontSize: '1.1rem' }}>ID Étudiant: {student.id}</p>
+          {student.promotion && <p style={{ color: '#aaa' }}>Promotion: {student.promotion}</p>}
+          
+          <div style={{ marginTop: '20px' }}>
+            <h3 style={{ color: '#61dafb', marginBottom: '10px' }}>Adresse:</h3>
+            {student.address && (student.address.street || student.address.city || student.address.zipCode || student.address.country) ? (
+              <div style={{ color: '#ccc' }}>
+                {student.address.street && <p>{student.address.street}</p>}
+                {(student.address.zipCode || student.address.city) && (
+                  <p>{student.address.zipCode} {student.address.city}</p>
+                )}
+                {student.address.country && <p>{student.address.country}</p>}
+              </div>
+            ) : (
+              <p style={{ color: '#888', fontStyle: 'italic' }}>Aucune adresse renseignée</p>
+            )}
+          </div>
+        </div>
+        
+        <div style={{ minWidth: '200px', textAlign: 'center' }}>
+          {student.photo ? (
+            <img 
+              src={`http://localhost:8010${student.photo}`} 
+              alt={`${student.firstname} ${student.lastname}`}
+              style={{ width: '150px', height: '150px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #61dafb' }}
+            />
+          ) : (
+            <div 
+              style={{ 
+                width: '150px', 
+                height: '150px', 
+                borderRadius: '50%', 
+                backgroundColor: '#61dafb',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '3rem',
+                fontWeight: 'bold',
+                color: '#000',
+                border: '3px solid #61dafb'
+              }}
+            >
+              {student.firstname?.[0]}{student.lastname?.[0]}
+            </div>
+          )}
+          <p style={{ marginTop: '10px', color: '#888', fontSize: '0.9rem' }}>
+            {student.photo ? 'Photo de profil' : 'Aucune photo'}
+          </p>
         </div>
       </div>
 

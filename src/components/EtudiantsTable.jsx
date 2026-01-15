@@ -51,6 +51,7 @@ function EtudiantsTable() {
       const gradesDataResult = await gradesRes.json();
 
       console.log('📊 Données étudiants reçues:', studentsData);
+      console.log('📸 Photos des étudiants:', studentsData.map(s => ({ name: `${s.firstname} ${s.lastname}`, photo: s.photo })));
 
       setStudents(Array.isArray(studentsData) ? studentsData : []);
       setGradesData(Array.isArray(gradesDataResult) ? gradesDataResult : []);
@@ -242,15 +243,54 @@ function EtudiantsTable() {
                     <TableCell colSpan={5} sx={{ textAlign: 'center', color: '#888', padding: '40px', fontSize: '1.1rem' }}>Aucun résultat trouvé</TableCell>
                   </TableRow>
                 ) : (
-                  paginatedData.map(student => (
+                  paginatedData.map(student => {
+                    const photoUrl = student.photo ? `http://localhost:8010${student.photo}` : null;
+                    console.log(`👤 ${student.firstname} ${student.lastname}:`, {
+                      hasPhoto: !!student.photo,
+                      photoPath: student.photo,
+                      fullUrl: photoUrl
+                    });
+                    
+                    return (
                     <TableRow key={student._id} sx={{ borderBottom: '1px solid #444', '&:hover': { backgroundColor: '#383838' } }}>
                       <TableCell align="center">
+                        {student.photo ? (
+                          <img
+                            src={photoUrl}
+                            alt={`${student.firstname} ${student.lastname}`}
+                            style={{
+                              width: '50px',
+                              height: '50px',
+                              borderRadius: '50%',
+                              objectFit: 'cover',
+                              border: '2px solid #61dafb',
+                              display: 'block',
+                              margin: '0 auto'
+                            }}
+                            onError={(e) => {
+                              console.error('❌ Erreur chargement photo pour', student.firstname, student.lastname);
+                              console.error('URL tentée:', photoUrl);
+                              e.target.style.display = 'none';
+                              e.target.nextSibling.style.display = 'flex';
+                            }}
+                            onLoad={() => {
+                              console.log('✅ Photo chargée avec succès:', student.firstname, student.lastname);
+                            }}
+                          />
+                        ) : null}
                         <Avatar
-                          src={student.photo ? `${API_BASE_URL}${student.photo}` : ''}
-                          alt={`${student.firstname} ${student.lastname}`}
-                          sx={{ width: 50, height: 50, margin: '0 auto', border: '2px solid #61dafb' }}
+                          sx={{ 
+                            width: 50, 
+                            height: 50, 
+                            margin: '0 auto', 
+                            border: '2px solid #61dafb',
+                            display: student.photo ? 'none' : 'flex',
+                            backgroundColor: '#61dafb',
+                            color: '#000',
+                            fontWeight: 'bold'
+                          }}
                         >
-                          {!student.photo && `${student.firstname[0]}${student.lastname[0]}`}
+                          {`${student.firstname[0]}${student.lastname[0]}`}
                         </Avatar>
                       </TableCell>
                       <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>{student.id}</TableCell>
@@ -326,7 +366,8 @@ function EtudiantsTable() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))
+                  );
+                  })
                 )}
               </TableBody>
             </Table>

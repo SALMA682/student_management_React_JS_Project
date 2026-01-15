@@ -5,14 +5,10 @@ let path = require("path");
 let student = require("./routes/students");
 let course = require("./routes/courses");
 let grade = require("./routes/grades");
-<<<<<<< HEAD
-let professor = require("./routes/professors"); // ✅ Ajouter cette ligne
-let statistics = require("./routes/statistics");
-=======
+let professor = require("./routes/professors");
 let statistics = require("./routes/statistics");
 let ues = require("./routes/ues");
 let diploma = require("./routes/diplomas");
->>>>>>> origin/master
 let cors = require("cors");
 
 let mongoose = require("mongoose");
@@ -26,91 +22,46 @@ const options = {};
 
 mongoose.connect(uri, options).then(
   () => {
-<<<<<<< HEAD
     console.log("✅ Connexion à la base OK");
   },
   (err) => {
     console.log("❌ Erreur de connexion: ", err);
-=======
-    console.log("Connexion à la base OK");
-  },
-  (err) => {
-    console.log("Erreur de connexion: ", err);
->>>>>>> origin/master
   }
 );
 
 // Configuration CORS
-app.use(cors({
-  origin: 'http://localhost:5173',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  credentials: true,
-  allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization']
-}));
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    credentials: true,
+    allowedHeaders: [
+      "Origin",
+      "X-Requested-With",
+      "Content-Type",
+      "Accept",
+      "Authorization",
+    ],
+  })
+);
 
 // Pour les formulaires
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
-<<<<<<< HEAD
-// ✅ SERVIR LES FICHIERS STATIQUES (photos) AVEC /api/uploads
-app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
+// ✅ SERVIR LES FICHIERS STATIQUES (photos) AVEC /api/uploads ET /uploads
+app.use("/api/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-=======
->>>>>>> origin/master
-// Pour formater le JSON de manière lisible
+// Servir les fichiers HTML de test
+app.use(express.static(__dirname));
+
+// Pour formater le JSON de manière lisible// Pour formater le JSON de manière lisible
 app.set("json spaces", 2);
 
 let port = process.env.PORT || 8010;
 
-<<<<<<< HEAD
 // --- Routes API ---
-const prefix = "/api";
-
-app.route(prefix + "/students")
-  .get(student.getAll)
-  .post(student.create);
-
-app.route(prefix + "/students/:id")
-  .put(student.update)
-  .delete(student.remove);
-
-app.route(prefix + "/courses")
-  .get(course.getAll)
-  .post(course.create);
-
-app.route(prefix + "/courses/:id")
-  .put(course.update)
-  .delete(course.remove);
-
-app.route(prefix + "/grades")
-  .get(grade.getAll)
-  .post(grade.create);
-
-app.route(prefix + "/grades/:id")
-  .put(grade.update)
-  .delete(grade.remove);
-
-// ✅ Routes Professeurs
-app.route(prefix + "/professors")
-  .get(professor.getAll)
-  .post(professor.create);
-
-app.route(prefix + "/professors/:id")
-  .get(professor.getById)
-  .put(professor.update)
-  .delete(professor.remove);
-
-app.route(prefix + "/professors/:id/courses")
-  .get(professor.getCourses);
-
-app.use(prefix + "/statistics", statistics);
-
-// --- Route de test ---
-app.get('/', (req, res) => {
-  res.json({ 
-=======
-// les routes API
 const prefix = "/api";
 
 app
@@ -126,23 +77,57 @@ app
 app
   .route(prefix + "/courses")
   .get(course.getAll)
-  .post(course.upload.single('syllabus'), course.create);
+  .post(course.create);
 
 app
   .route(prefix + "/courses/:id")
-  .put(course.upload.single('syllabus'), course.update)
+  .put(course.update)
   .delete(course.remove);
-
-app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
 
 app
   .route(prefix + "/grades")
   .get(grade.getAll)
   .post(grade.create);
+
 app
   .route(prefix + "/grades/:id")
   .put(grade.update)
   .delete(grade.remove);
+
+// ✅ Routes Professeurs
+app
+  .route(prefix + "/professors")
+  .get(professor.getAll)
+  .post(professor.create);
+
+app
+  .route(prefix + "/professors/:id")
+  .get(professor.getById)
+  .put(professor.update)
+  .delete(professor.remove);
+
+app.route(prefix + "/professors/:id/courses").get(professor.getCourses);
+
+app.use(prefix + "/statistics", statistics);
+
+// --- Route de test ---
+app.get("/", (req, res) => {
+  res.json({ message: "API is running" });
+});
+
+// ❌ SUPPRIMÉ: const prefix = "/api"; (était dupliqué)
+
+app
+  .route(prefix + "/courses")
+  .get(course.getAll)
+  .post(course.upload.single("syllabus"), course.create);
+
+app
+  .route(prefix + "/courses/:id")
+  .put(course.upload.single("syllabus"), course.update)
+  .delete(course.remove);
+
+app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
 
 app.use(prefix + "/statistics", statistics);
 
@@ -157,17 +142,11 @@ app
   .put(ues.update)
   .delete(ues.remove);
 
-app
-  .route(prefix + "/ues/:id/validations")
-  .get(ues.getValidations);
+app.route(prefix + "/ues/:id/validations").get(ues.getValidations);
 
-app
-  .route(prefix + "/ues/promotion/:promotion")
-  .get(ues.getByPromotion);
+app.route(prefix + "/ues/promotion/:promotion").get(ues.getByPromotion);
 
-app
-  .route(prefix + "/validate-ue")
-  .post(ues.validateUEEndpoint);
+app.route(prefix + "/validate-ue").post(ues.validateUEEndpoint);
 
 app
   .route(prefix + "/diplomas")
@@ -182,32 +161,24 @@ app
 app.get(prefix + "/diplomas/student/:studentId", diploma.getStudentValidation);
 
 // Route de test
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.json({
->>>>>>> origin/master
-    message: 'API Student Management is running',
+    message: "API Student Management is running",
     endpoints: {
-      students: prefix + '/students',
-      courses: prefix + '/courses',
-<<<<<<< HEAD
-      grades: prefix + '/grades',
-      professors: prefix + '/professors'
-=======
-      grades: prefix + '/grades'
->>>>>>> origin/master
-    }
+      students: prefix + "/students",
+      courses: prefix + "/courses",
+      grades: prefix + "/grades",
+      professors: prefix + "/professors", // ✅ AJOUTÉ: virgule manquante
+      grades: prefix + "/grades",
+    },
   });
 });
 
-<<<<<<< HEAD
 // --- Démarrage serveur ---
 app.listen(port, () => {
   console.log(`✅ Serveur démarré sur http://localhost:${port}`);
-=======
-// On démarre le serveur
-app.listen(port, "0.0.0.0", () => {
-  console.log("Serveur démarré sur http://localhost:" + port);
->>>>>>> origin/master
-});
+}); // ✅ AJOUTÉ: }); manquant
+
+// ❌ SUPPRIMÉ: app.listen() dupliqué
 
 module.exports = app;

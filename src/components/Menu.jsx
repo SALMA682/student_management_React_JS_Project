@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import NotesTable from "./NotesTable";
 import EtudiantsTable from "./EtudiantsTable";
 import MatieresTable from "./MatieresTable";
+import ProfesseurTable from "./ProfesseurTable";
 import AProposContent from "./AProposContent";
 import Home from "./Home";
 import StudentDetail from "./StudentDetail";
@@ -26,6 +27,7 @@ function Menu() {
         <Route path="/ajouter-etudiant" element={<FormulaireEtudiant />} />
         <Route path="/matieres" element={<MatieresTable />} />
         <Route path="/courses" element={<MatieresTable />} />
+        <Route path="/professeurs" element={<ProfesseurTable />} />
         <Route path="/grades/:id" element={<GradeDetail />} />
         <Route path="/apropos" element={<AProposContent />} />
         <Route path="/statistics" element={<Statistics />} />

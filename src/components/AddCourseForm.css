@@ -11,8 +11,12 @@
 }
 
 .add-course-form input,
+<<<<<<< HEAD
+.add-course-form .MuiInputBase-input {
+=======
 .add-course-form .MuiInputBase-input,
 .add-course-form textarea {
+>>>>>>> origin/master
   background: #222 !important;
   color: #e0e0e0 !important;
   border: 1px solid #61dafb !important;
@@ -23,6 +27,8 @@
   margin-bottom: 18px;
 }
 
+<<<<<<< HEAD
+=======
 /* Style pour le champ de description (textarea) */
 .add-course-form .MuiOutlinedInput-root {
   background: #222 !important;
@@ -159,6 +165,7 @@
 }
 
 /* Boutons */
+>>>>>>> origin/master
 .details-btn {
   background: #61dafb !important;
   color: #222 !important;
@@ -172,6 +179,8 @@
 .details-btn:hover {
   background: #4aa8cc !important;
 }
+<<<<<<< HEAD
+=======
 
 .add-course-form .form-buttons {
   display: flex;
@@ -211,3 +220,4 @@
     min-height: 80px;
   }
 }
+>>>>>>> origin/master

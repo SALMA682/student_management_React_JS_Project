@@ -1,9 +1,9 @@
-let { Course, Student, Grade } = require("../model/schemas");
+const { Course, Student, Grade, Professor } = require("../model/schemas");
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-// Configuration du stockage multer
+// Configuration du stockage multer pour les syllabus
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadDir = './uploads/syllabus/';
@@ -31,24 +31,33 @@ const upload = multer({
   }
 });
 
+// Get all courses with professors and prerequisites populated
 function getAll(req, res) {
   Course.find()
+    .populate('professor', 'firstname lastname email specialization')
+    .populate('referentProfessor', 'firstname lastname email specialization')
     .populate('prerequisites', 'name code')
-    .then((classes) => {
-      res.send(classes);
+    .then((courses) => {
+      res.send(courses);
     })
     .catch((err) => {
-      res.send(err);
+      res.status(500).send(err);
     });
 }
 
+// Create a new course
 async function create(req, res) {
   try {
-    let course = new Course();
-    course.name = req.body.name;
-    course.code = req.body.code;
-    course.description = req.body.description;
+    const { name, code, professor, referentProfessor, description } = req.body;
     
+    let course = new Course({
+      name,
+      code,
+      description,
+      professor, // ✅ Professeur qui enseigne
+      referentProfessor // ✅ Professeur référent
+    });
+
     // Gestion du syllabus uploadé
     if (req.file) {
       course.syllabus = req.file.path;
@@ -62,8 +71,12 @@ async function create(req, res) {
         course.prerequisites = req.body.prerequisites;
       }
     }
-    
+
     const savedCourse = await course.save();
+    const populatedCourse = await Course.findById(savedCourse._id)
+      .populate('professor', 'firstname lastname email specialization')
+      .populate('referentProfessor', 'firstname lastname email specialization')
+      .populate('prerequisites', 'name code');
 
     // Générer des notes aléatoires pour chaque étudiant
     const students = await Student.find();
@@ -79,32 +92,34 @@ async function create(req, res) {
         });
       }
     });
-    
+
     if (notes.length > 0) {
       await Grade.insertMany(notes);
       console.log(
-        `Généré ${notes.length} notes pour la matière ${savedCourse.name} (${savedCourse._id})`
+        `✅ Généré ${notes.length} notes pour la matière ${savedCourse.name}`
       );
     }
 
-    res.json(savedCourse);
+    res.status(201).json(populatedCourse);
   } catch (err) {
-    res
-      .status(500)
-      .json({ message: "Erreur lors de l'ajout de la matière", error: err.message });
+    res.status(500).json({ message: "Erreur lors de l'ajout de la matière", error: err.message });
   }
 }
 
-// Met à jour une matière
+// Update a course
 async function update(req, res) {
   try {
     const id = req.params.id;
+    const { name, code, professor, referentProfessor, description } = req.body;
+
     const updateData = {
-      name: req.body.name,
-      code: req.body.code,
-      description: req.body.description
+      name,
+      code,
+      description,
+      professor,
+      referentProfessor
     };
-    
+
     // Si un nouveau fichier est uploadé
     if (req.file) {
       // Supprimer l'ancien fichier si il existe
@@ -123,43 +138,61 @@ async function update(req, res) {
         updateData.prerequisites = req.body.prerequisites;
       }
     }
-    
+
     const course = await Course.findByIdAndUpdate(id, updateData, { new: true })
+      .populate('professor', 'firstname lastname email specialization')
+      .populate('referentProfessor', 'firstname lastname email specialization')
       .populate('prerequisites', 'name code');
-      
+
     if (!course) {
       return res.status(404).json({ message: "Matière non trouvée" });
     }
-    
+
     res.json(course);
   } catch (err) {
-    res
-      .status(400)
-      .json({ message: "Erreur lors de la modification", error: err.message });
+    res.status(400).json({ message: "Erreur lors de la modification", error: err.message });
   }
 }
 
-// Supprime une matière
+// Delete a course
 async function remove(req, res) {
   try {
     const id = req.params.id;
     const course = await Course.findById(id);
-    
+
     if (!course) {
       return res.status(404).json({ message: "Matière non trouvée" });
     }
-    
+
     // Supprimer le fichier syllabus si il existe
     if (course.syllabus && fs.existsSync(course.syllabus)) {
       fs.unlinkSync(course.syllabus);
     }
-    
+
+    // Supprimer aussi les notes associées
+    await Grade.deleteMany({ course: id });
+
     await Course.findByIdAndDelete(id);
+
     res.json({ message: "Matière supprimée", id });
   } catch (err) {
-    res
-      .status(400)
-      .json({ message: "Erreur lors de la suppression", error: err.message });
+    res.status(400).json({ message: "Erreur lors de la suppression", error: err.message });
+  }
+}
+
+// Get courses taught by a specific professor
+async function getCoursesByProfessor(req, res) {
+  try {
+    const professorId = req.params.professorId;
+    
+    const courses = await Course.find({ professor: professorId })
+      .populate('professor', 'firstname lastname email specialization')
+      .populate('referentProfessor', 'firstname lastname email specialization')
+      .populate('prerequisites', 'name code');
+
+    res.json(courses);
+  } catch (err) {
+    res.status(500).json({ message: "Erreur lors de la récupération des cours", error: err });
   }
 }
 
@@ -183,4 +216,4 @@ async function downloadSyllabus(req, res) {
   }
 }
 
-module.exports = { getAll, create, update, remove, downloadSyllabus, upload };
+module.exports = { getAll, create, update, remove, getCoursesByProfessor, downloadSyllabus, upload };

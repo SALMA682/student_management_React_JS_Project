@@ -13,6 +13,7 @@ import UEsList from "./UEsList";
 import UEValidationStatus from "./UEValidationStatus";
 import DiplomasTable from "./DiplomasTable";
 import AdminDashboard from "./AdminDashboard";
+import Scolarite from "./Scolarite";
 
 function Menu() {
   return (
@@ -20,6 +21,7 @@ function Menu() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
+        <Route path="/scolarite" element={<Scolarite />} />
         <Route path="/students" element={<EtudiantsTable />} />
         <Route path="/students/:id" element={<StudentDetail />} />
         <Route path="/notes" element={<NotesTable />} />

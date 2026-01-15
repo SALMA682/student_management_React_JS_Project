@@ -147,102 +147,101 @@ function AdminDashboard() {
   }
 
   const StatCard = ({ title, count, icon: Icon, color, details, trend }) => (
-    <Card className="stat-card" sx={{ height: '100%', position: 'relative', overflow: 'visible' }}>
-      <CardContent>
-        <Box display="flex" justifyContent="space-between" alignItems="flex-start">
-          <Box flex={1}>
-            <Typography 
-              gutterBottom 
-              variant="subtitle1"
-              sx={{ 
-                textTransform: 'uppercase', 
-                fontSize: '0.95rem', 
-                fontWeight: 700,
-                color: color,
-                letterSpacing: '0.5px'
-              }}
-            >
-              {title}
-            </Typography>
-            <Typography variant="h3" component="div" sx={{ color, fontWeight: 'bold', mb: 1 }}>
-              {count}
-            </Typography>
-            {details && (
-              <Typography variant="body2" sx={{ mt: 1, color: '#666', fontWeight: 500 }}>
-                {details}
-              </Typography>
-            )}
-            {trend && (
-              <Box display="flex" alignItems="center" mt={1}>
-                <TrendingUpIcon sx={{ fontSize: 16, color: '#4caf50', mr: 0.5 }} />
-                <Typography variant="caption" sx={{ color: '#4caf50', fontWeight: 600 }}>
-                  {trend}
-                </Typography>
-              </Box>
-            )}
-          </Box>
-          <Box
-            sx={{
-              backgroundColor: `${color}20`,
-              borderRadius: '16px',
-              padding: '16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: `0 4px 12px ${color}30`
+    <Card sx={{ 
+      height: '100%', 
+      bgcolor: '#2d2d2d',
+      color: 'white',
+      borderRadius: 3,
+      boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+      border: `2px solid ${color}40`,
+      transition: 'all 0.3s ease',
+      '&:hover': {
+        transform: 'translateY(-4px)',
+        boxShadow: `0 8px 24px ${color}40`,
+        border: `2px solid ${color}60`
+      }
+    }}>
+      <CardContent sx={{ p: 3 }}>
+        <Box sx={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'space-between',
+          mb: 3
+        }}>
+          <Typography 
+            variant="h6" 
+            sx={{ 
+              fontWeight: 'bold',
+              color: color,
+              textTransform: 'uppercase',
+              letterSpacing: '0.5px',
+              fontSize: '0.95rem'
             }}
           >
-            <Icon sx={{ fontSize: 40, color }} />
+            {title}
+          </Typography>
+          <Box sx={{
+            bgcolor: `${color}20`,
+            borderRadius: 2,
+            p: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <Icon sx={{ fontSize: 32, color }} />
           </Box>
         </Box>
+        
+        <Typography variant="h3" sx={{ color: 'white', fontWeight: 'bold', mb: 2 }}>
+          {count}
+        </Typography>
+        
+        {details && (
+          <Typography variant="body2" sx={{ color: '#aaa', mb: 1 }}>
+            {details}
+          </Typography>
+        )}
+        
+        {trend && (
+          <Box display="flex" alignItems="center" sx={{ 
+            mt: 2, 
+            pt: 2, 
+            borderTop: '1px solid #444' 
+          }}>
+            <TrendingUpIcon sx={{ fontSize: 18, color: '#4caf50', mr: 0.5 }} />
+            <Typography variant="body2" sx={{ color: '#4caf50', fontWeight: 600 }}>
+              {trend}
+            </Typography>
+          </Box>
+        )}
       </CardContent>
-      <Box 
-        sx={{ 
-          position: 'absolute', 
-          bottom: 0, 
-          left: 0, 
-          right: 0, 
-          height: '4px', 
-          background: `linear-gradient(90deg, ${color} 0%, ${color}80 100%)` 
-        }} 
-      />
     </Card>
   );
 
   return (
-    <Box className="admin-dashboard" p={3}>
+    <Box className="admin-dashboard" sx={{ p: 3, background: 'linear-gradient(135deg, #00897b 0%, #00bcd4 100%)', minHeight: '100vh' }}>
       {/* En-tête avec dégradé */}
       <Box 
         className="dashboard-header"
         sx={{ 
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-          borderRadius: '16px',
-          padding: '32px',
-          marginBottom: '32px',
-          boxShadow: '0 10px 30px rgba(102, 126, 234, 0.3)',
-          color: 'white'
+          background: 'rgba(255, 255, 255, 0.95)',
+          borderRadius: 3,
+          padding: '20px 24px',
+          marginBottom: '24px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
         }}
       >
         <Typography 
-          variant="h3" 
-          gutterBottom 
+          variant="h4" 
           sx={{ 
             fontWeight: 'bold',
-            textShadow: '2px 2px 4px rgba(0,0,0,0.2)',
-            mb: 1
+            color: '#00897b',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1
           }}
         >
           🎯 Dashboard Administrateur
-        </Typography>
-        
-        <Typography 
-          variant="subtitle1" 
-          sx={{ 
-            opacity: 0.95,
-            fontSize: '1.1rem'
-          }}
-        >
-          Vue d'ensemble complète de toutes les entités du système
         </Typography>
       </Box>
 
@@ -301,48 +300,68 @@ function AdminDashboard() {
       <Grid container spacing={2}>
         {/* Étudiants */}
         <Grid item xs={12}>
-          <Card sx={{ boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-            <CardContent sx={{ py: 2 }}>
-              <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1976d2' }}>
-                  👨‍🎓 Étudiants récents
+          <Card sx={{ 
+            bgcolor: '#2d2d2d',
+            color: 'white',
+            borderRadius: 3,
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            border: '2px solid #1976d240'
+          }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1976d2', display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <SchoolIcon /> Étudiants récents
                 </Typography>
                 <Button 
                   size="small" 
                   onClick={() => navigate('/etudiants')}
-                  sx={{ textTransform: 'none' }}
+                  sx={{ 
+                    textTransform: 'none',
+                    color: '#1976d2',
+                    borderColor: '#1976d2',
+                    '&:hover': { bgcolor: '#1976d220' }
+                  }}
+                  variant="outlined"
                 >
                   Voir tout
                 </Button>
               </Box>
-              <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: '8px' }}>
+              <TableContainer sx={{ bgcolor: '#1a1a1a', borderRadius: 2 }}>
                 <Table size="small">
-                  <TableHead sx={{ bgcolor: '#f5f5f5' }}>
-                    <TableRow>
-                      <TableCell><strong>Nom</strong></TableCell>
-                      <TableCell><strong>Email</strong></TableCell>
-                      <TableCell><strong>Statut</strong></TableCell>
-                      <TableCell align="center"><strong>Action</strong></TableCell>
+                  <TableHead>
+                    <TableRow sx={{ bgcolor: '#252525' }}>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Nom</TableCell>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Email</TableCell>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Statut</TableCell>
+                      <TableCell align="center" sx={{ color: '#aaa', fontWeight: 'bold' }}>Action</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {dashboardData.students.recent.length > 0 ? (
                       dashboardData.students.recent.map((student) => (
-                        <TableRow key={student._id} hover sx={{ cursor: 'pointer' }}>
-                          <TableCell>{student.firstName} {student.lastName}</TableCell>
-                          <TableCell>{student.email}</TableCell>
+                        <TableRow key={student._id} hover sx={{ 
+                          cursor: 'pointer',
+                          '&:hover': { bgcolor: '#252525' },
+                          borderBottom: '1px solid #333'
+                        }}>
+                          <TableCell sx={{ color: 'white' }}>{student.firstName} {student.lastName}</TableCell>
+                          <TableCell sx={{ color: '#aaa' }}>{student.email}</TableCell>
                           <TableCell>
                             <Chip
                               label={student.isActive ? 'Actif' : 'Inactif'}
-                              color={student.isActive ? 'success' : 'default'}
                               size="small"
+                              sx={{
+                                bgcolor: student.isActive ? '#4caf5020' : '#99999920',
+                                color: student.isActive ? '#4caf50' : '#999',
+                                border: `1px solid ${student.isActive ? '#4caf50' : '#999'}`
+                              }}
                             />
                           </TableCell>
                           <TableCell align="center">
                             <IconButton 
                               size="small" 
-                              color="primary"
                               onClick={() => navigate(`/etudiants/${student._id}`)}
+                              sx={{ color: '#1976d2' }}
                             >
                               <VisibilityIcon fontSize="small" />
                             </IconButton>
@@ -351,7 +370,7 @@ function AdminDashboard() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={4} align="center">Aucun étudiant</TableCell>
+                        <TableCell colSpan={4} align="center" sx={{ color: '#999' }}>Aucun étudiant</TableCell>
                       </TableRow>
                     )}
                   </TableBody>
@@ -363,39 +382,62 @@ function AdminDashboard() {
 
         {/* Cours */}
         <Grid item xs={12}>
-          <Card sx={{ boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-            <CardContent sx={{ py: 2 }}>
-              <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#2e7d32' }}>
-                  📚 Cours récents
+          <Card sx={{ 
+            bgcolor: '#2d2d2d',
+            color: 'white',
+            borderRadius: 3,
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            border: '2px solid #2e7d3240'
+          }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#2e7d32', display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <MenuBookIcon /> Cours récents
                 </Typography>
                 <Button 
                   size="small" 
                   onClick={() => navigate('/matieres')}
-                  sx={{ textTransform: 'none' }}
+                  sx={{ 
+                    textTransform: 'none',
+                    color: '#2e7d32',
+                    borderColor: '#2e7d32',
+                    '&:hover': { bgcolor: '#2e7d3220' }
+                  }}
+                  variant="outlined"
                 >
                   Voir tout
                 </Button>
               </Box>
-              <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: '8px' }}>
+              <TableContainer sx={{ bgcolor: '#1a1a1a', borderRadius: 2 }}>
                 <Table size="small">
-                  <TableHead sx={{ bgcolor: '#f5f5f5' }}>
-                    <TableRow>
-                      <TableCell><strong>Nom du cours</strong></TableCell>
-                      <TableCell><strong>Professeur</strong></TableCell>
-                      <TableCell><strong>Niveau</strong></TableCell>
+                  <TableHead>
+                    <TableRow sx={{ bgcolor: '#252525' }}>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Nom du cours</TableCell>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Professeur</TableCell>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Niveau</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {dashboardData.courses.recent.length > 0 ? (
                       dashboardData.courses.recent.map((course) => (
-                        <TableRow key={course._id} hover>
-                          <TableCell>{course.name}</TableCell>
-                          <TableCell>
-                            {course.professor?.firstName} {course.professor?.lastName}
+                        <TableRow key={course._id} hover sx={{ 
+                          '&:hover': { bgcolor: '#252525' },
+                          borderBottom: '1px solid #333'
+                        }}>
+                          <TableCell sx={{ color: 'white' }}>{course.name}</TableCell>
+                          <TableCell sx={{ color: '#aaa' }}>
+                            {course.professor?.firstName} {course.professor?.lastName || 'N/A'}
                           </TableCell>
                           <TableCell>
-                            <Chip label={course.level || 'N/A'} size="small" color="primary" variant="outlined" />
+                            <Chip 
+                              label={course.level || 'N/A'} 
+                              size="small" 
+                              sx={{
+                                bgcolor: '#1976d220',
+                                color: '#1976d2',
+                                border: '1px solid #1976d2'
+                              }}
+                            />
                           </TableCell>
                         </TableRow>
                       ))
@@ -413,43 +455,66 @@ function AdminDashboard() {
 
         {/* UEs */}
         <Grid item xs={12}>
-          <Card sx={{ boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-            <CardContent sx={{ py: 2 }}>
-              <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#ed6c02' }}>
-                  🧠 Unités d'Enseignement
+          <Card sx={{ 
+            bgcolor: '#2d2d2d',
+            color: 'white',
+            borderRadius: 3,
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            border: '2px solid #ed6c0240'
+          }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#ed6c02', display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <PsychologyIcon /> Unités d'Enseignement
                 </Typography>
                 <Button 
                   size="small" 
                   onClick={() => navigate('/ues')}
-                  sx={{ textTransform: 'none' }}
+                  sx={{ 
+                    textTransform: 'none',
+                    color: '#ed6c02',
+                    borderColor: '#ed6c02',
+                    '&:hover': { bgcolor: '#ed6c0220' }
+                  }}
+                  variant="outlined"
                 >
                   Voir tout
                 </Button>
               </Box>
-              <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: '8px' }}>
+              <TableContainer sx={{ bgcolor: '#1a1a1a', borderRadius: 2 }}>
                 <Table size="small">
-                  <TableHead sx={{ bgcolor: '#f5f5f5' }}>
-                    <TableRow>
-                      <TableCell><strong>Code</strong></TableCell>
-                      <TableCell><strong>Nom</strong></TableCell>
-                      <TableCell><strong>Crédits</strong></TableCell>
+                  <TableHead>
+                    <TableRow sx={{ bgcolor: '#252525' }}>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Code</TableCell>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Nom</TableCell>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Crédits</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {dashboardData.ues.recent.length > 0 ? (
                       dashboardData.ues.recent.map((ue) => (
-                        <TableRow key={ue._id} hover>
-                          <TableCell><strong>{ue.code}</strong></TableCell>
-                          <TableCell>{ue.name}</TableCell>
+                        <TableRow key={ue._id} hover sx={{ 
+                          '&:hover': { bgcolor: '#252525' },
+                          borderBottom: '1px solid #333'
+                        }}>
+                          <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>{ue.code}</TableCell>
+                          <TableCell sx={{ color: 'white' }}>{ue.name}</TableCell>
                           <TableCell>
-                            <Chip label={`${ue.credits} ECTS`} size="small" color="warning" />
+                            <Chip 
+                              label={`${ue.credits} ECTS`} 
+                              size="small" 
+                              sx={{
+                                bgcolor: '#ed6c0220',
+                                color: '#ed6c02',
+                                border: '1px solid #ed6c02'
+                              }}
+                            />
                           </TableCell>
                         </TableRow>
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={3} align="center">Aucune UE</TableCell>
+                        <TableCell colSpan={3} align="center" sx={{ color: '#999' }}>Aucune UE</TableCell>
                       </TableRow>
                     )}
                   </TableBody>
@@ -461,43 +526,66 @@ function AdminDashboard() {
 
         {/* Diplômes */}
         <Grid item xs={12}>
-          <Card sx={{ boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-            <CardContent sx={{ py: 2 }}>
-              <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
-                <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#9c27b0' }}>
-                  🎓 Diplômes
+          <Card sx={{ 
+            bgcolor: '#2d2d2d',
+            color: 'white',
+            borderRadius: 3,
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+            border: '2px solid #9c27b040'
+          }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#9c27b0', display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <CardMembershipIcon /> Diplômes
                 </Typography>
                 <Button 
                   size="small" 
                   onClick={() => navigate('/diplomas')}
-                  sx={{ textTransform: 'none' }}
+                  sx={{ 
+                    textTransform: 'none',
+                    color: '#9c27b0',
+                    borderColor: '#9c27b0',
+                    '&:hover': { bgcolor: '#9c27b020' }
+                  }}
+                  variant="outlined"
                 >
                   Voir tout
                 </Button>
               </Box>
-              <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: '8px' }}>
+              <TableContainer sx={{ bgcolor: '#1a1a1a', borderRadius: 2 }}>
                 <Table size="small">
-                  <TableHead sx={{ bgcolor: '#f5f5f5' }}>
-                    <TableRow>
-                      <TableCell><strong>Nom</strong></TableCell>
-                      <TableCell><strong>Niveau</strong></TableCell>
-                      <TableCell><strong>UEs requises</strong></TableCell>
+                  <TableHead>
+                    <TableRow sx={{ bgcolor: '#252525' }}>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Nom</TableCell>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>Niveau</TableCell>
+                      <TableCell sx={{ color: '#aaa', fontWeight: 'bold' }}>UEs requises</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
                     {dashboardData.diplomas.recent.length > 0 ? (
                       dashboardData.diplomas.recent.map((diploma) => (
-                        <TableRow key={diploma._id} hover>
-                          <TableCell><strong>{diploma.name}</strong></TableCell>
+                        <TableRow key={diploma._id} hover sx={{ 
+                          '&:hover': { bgcolor: '#252525' },
+                          borderBottom: '1px solid #333'
+                        }}>
+                          <TableCell sx={{ color: 'white', fontWeight: 'bold' }}>{diploma.name}</TableCell>
                           <TableCell>
-                            <Chip label={diploma.level} size="small" color="secondary" />
+                            <Chip 
+                              label={diploma.level} 
+                              size="small" 
+                              sx={{
+                                bgcolor: '#9c27b020',
+                                color: '#9c27b0',
+                                border: '1px solid #9c27b0'
+                              }}
+                            />
                           </TableCell>
-                          <TableCell>{diploma.requiredUEs?.length || 0} UEs</TableCell>
+                          <TableCell sx={{ color: '#aaa' }}>{diploma.requiredUEs?.length || 0} UEs</TableCell>
                         </TableRow>
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={3} align="center">Aucun diplôme</TableCell>
+                        <TableCell colSpan={3} align="center" sx={{ color: '#999' }}>Aucun diplôme</TableCell>
                       </TableRow>
                     )}
                   </TableBody>

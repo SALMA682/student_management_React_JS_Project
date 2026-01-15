@@ -5,6 +5,7 @@ function Header() {
   const menuItems = [
     { label: 'Home', path: '/' },
     { label: 'Dashboard Admin', path: '/admin-dashboard' },
+    { label: 'Scolarité', path: '/scolarite' },
     { label: 'Notes', path: '/notes' },
     { label: 'Etudiants', path: '/etudiants' },
     { label: 'Matières', path: '/matieres' },

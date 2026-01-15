@@ -12,12 +12,14 @@ import Statistics from "./Statistics";
 import UEsList from "./UEsList";
 import UEValidationStatus from "./UEValidationStatus";
 import DiplomasTable from "./DiplomasTable";
+import AdminDashboard from "./AdminDashboard";
 
 function Menu() {
   return (
     <main>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/students" element={<EtudiantsTable />} />
         <Route path="/students/:id" element={<StudentDetail />} />
         <Route path="/notes" element={<NotesTable />} />

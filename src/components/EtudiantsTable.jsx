@@ -1,3 +1,4 @@
+// EtudiantsTable Component - Fixed syntax
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -31,6 +32,7 @@ function EtudiantsTable() {
   const rowsPerPage = 10;
   const navigate = useNavigate();
 
+  // ✅ Fetch data - UN SEUL useEffect
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -40,13 +42,18 @@ function EtudiantsTable() {
           authFetch('/grades')
         ]);
 
+<<<<<<< HEAD
         if (!studentsRes.ok || !gradesRes.ok) {
           throw new Error('Erreur lors du chargement des données');
         }
+=======
+        if (!studentsRes.ok || !gradesRes.ok) throw new Error('Erreur lors du chargement des données');
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
 
         const studentsData = await studentsRes.json();
         const gradesDataResult = await gradesRes.json();
 
+<<<<<<< HEAD
         setStudents(Array.isArray(studentsData) ? studentsData : []);
         setGradesData(Array.isArray(gradesDataResult) ? gradesDataResult : []);
         setError(null);
@@ -61,6 +68,42 @@ function EtudiantsTable() {
     fetchData();
   }, []);
 
+=======
+        console.log('📊 Données étudiants reçues:', studentsData);
+        console.log('📸 Photos des étudiants:', studentsData.map(s => ({
+          name: `${s.firstname} ${s.lastname}`,
+          photo: s.photo
+        })));
+
+        setStudents(Array.isArray(studentsData) ? studentsData : []);
+        setGradesData(Array.isArray(gradesDataResult) ? gradesDataResult : []);
+        setError(null);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  // ✅ Get Student Courses with Professor
+  const getStudentCourses = () => {
+    if (!selectedStudent) return [];
+    return gradesData
+      .filter(row => row.student && row.student._id === selectedStudent._id)
+      .map(row => ({
+        course: row.course.name,
+        grade: row.grade,
+        date: row.date,
+        professor: row.course.professor
+      }))
+      .sort((a, b) => a.course.localeCompare(b.course));
+  };
+
+  // ✅ Map & filter students
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
   const mappedStudents = students
     .map(s => ({
       _id: s._id || s.id,
@@ -70,9 +113,15 @@ function EtudiantsTable() {
     }))
     .filter(s => s.firstname && s.lastname);
 
+<<<<<<< HEAD
   // Fonction de tri
   const handleSort = (key) => {
     setSortConfig((prev) => ({
+=======
+  // ✅ Sorting
+  const handleSort = key => {
+    setSortConfig(prev => ({
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
       key,
       direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
     }));
@@ -94,13 +143,8 @@ function EtudiantsTable() {
       sortableData.sort((a, b) => {
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
-
-        if (aValue < bValue) {
-          return sortConfig.direction === 'asc' ? -1 : 1;
-        }
-        if (aValue > bValue) {
-          return sortConfig.direction === 'asc' ? 1 : -1;
-        }
+        if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+        if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
         return 0;
       });
     }
@@ -121,6 +165,7 @@ function EtudiantsTable() {
   const startIndex = (currentPage - 1) * rowsPerPage;
   const paginatedData = filteredData.slice(startIndex, startIndex + rowsPerPage);
 
+<<<<<<< HEAD
   const handlePageChange = (event, value) => {
     setCurrentPage(value);
   };
@@ -134,14 +179,35 @@ function EtudiantsTable() {
     setModalOpen(true);
   };
 
+=======
+  const handlePageChange = (event, value) => setCurrentPage(value);
+
+  // ✅ Reset page when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
+
+  // ✅ Modal handlers
+  const handleOpenModal = student => {
+    console.log('🔍 Étudiant sélectionné:', student);
+    setSelectedStudent(student);
+    setModalOpen(true);
+  };
+
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
   const handleCloseModal = () => {
     setModalOpen(false);
     setSelectedStudent(null);
   };
 
+<<<<<<< HEAD
   const handleEdit = (student) => {
     navigate('/ajouter-etudiant', { state: { student } });
   };
+=======
+  // ✅ Actions
+  const handleEdit = student => navigate('/ajouter-etudiant', { state: { student } });
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
 
   const handleDelete = async (studentId) => {
     if (window.confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')) {
@@ -158,12 +224,16 @@ function EtudiantsTable() {
           const studentsRes = await authFetch('/students');
           const studentsData = await studentsRes.json();
           setStudents(Array.isArray(studentsData) ? studentsData : []);
-
           alert('Étudiant supprimé avec succès!');
         } else {
+<<<<<<< HEAD
           const errorText = await response.text();
           console.error('🔴 Erreur:', errorText);
           alert('Erreur: ' + errorText);
+=======
+          const text = await response.text();
+          alert('Erreur : ' + text);
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
         }
       } catch (error) {
         console.error('🔴 Erreur catch:', error);
@@ -172,6 +242,7 @@ function EtudiantsTable() {
     }
   };
 
+<<<<<<< HEAD
   const getStudentCourses = () => {
     if (!selectedStudent) return [];
     return gradesData
@@ -184,6 +255,9 @@ function EtudiantsTable() {
       .sort((a, b) => a.course.localeCompare(b.course));
   };
 
+=======
+  // ✅ RENDER
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px' }}>
       {/* Barre de recherche */}
@@ -236,16 +310,13 @@ function EtudiantsTable() {
         </div>
       ) : (
         <>
-          <TableContainer
-            component={Paper}
-            sx={{
-              backgroundColor: '#2d2d2d',
-              boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
-            }}
-          >
+          <TableContainer component={Paper} sx={{ backgroundColor: '#2d2d2d', boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
             <Table>
               <TableHead>
                 <TableRow sx={{ borderBottom: '2px solid #444' }}>
+                  <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
+                    Photo
+                  </TableCell>
                   <TableCell
                     align="center"
                     onClick={() => handleSort('id')}
@@ -259,8 +330,7 @@ function EtudiantsTable() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      ID
-                      <SortIcon column="id" />
+                      ID <SortIcon column="id" />
                     </div>
                   </TableCell>
                   <TableCell
@@ -276,8 +346,7 @@ function EtudiantsTable() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      Prénom
-                      <SortIcon column="firstname" />
+                      Prénom <SortIcon column="firstname" />
                     </div>
                   </TableCell>
                   <TableCell
@@ -293,18 +362,10 @@ function EtudiantsTable() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      Nom
-                      <SortIcon column="lastname" />
+                      Nom <SortIcon column="lastname" />
                     </div>
                   </TableCell>
-                  <TableCell
-                    align="center"
-                    sx={{
-                      color: '#61dafb',
-                      fontWeight: 'bold',
-                      fontSize: '1.1rem'
-                    }}
-                  >
+                  <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
                     Action
                   </TableCell>
                 </TableRow>
@@ -312,19 +373,12 @@ function EtudiantsTable() {
               <TableBody>
                 {paginatedData.length === 0 ? (
                   <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      sx={{
-                        textAlign: 'center',
-                        color: '#888',
-                        padding: '40px',
-                        fontSize: '1.1rem'
-                      }}
-                    >
+                    <TableCell colSpan={5} sx={{ textAlign: 'center', color: '#888', padding: '40px', fontSize: '1.1rem' }}>
                       Aucun résultat trouvé
                     </TableCell>
                   </TableRow>
                 ) : (
+<<<<<<< HEAD
                   paginatedData.map((student) => (
                     <TableRow
                       key={student._id}
@@ -415,6 +469,69 @@ function EtudiantsTable() {
                       </TableCell>
                     </TableRow>
                   ))
+=======
+                  paginatedData.map((student) => {
+                    const photoUrl = student.photo ? `http://localhost:8010${student.photo}` : null;
+                    return (
+                      <TableRow key={student._id} sx={{ borderBottom: '1px solid #444', '&:hover': { backgroundColor: '#383838' } }}>
+                        <TableCell align="center">
+                          {student.photo ? (
+                            <img
+                              src={photoUrl}
+                              alt={`${student.firstname} ${student.lastname}`}
+                              style={{
+                                width: '50px',
+                                height: '50px',
+                                borderRadius: '50%',
+                                objectFit: 'cover',
+                                border: '2px solid #61dafb',
+                                display: 'block',
+                                margin: '0 auto'
+                              }}
+                              onError={(e) => {
+                                e.target.style.display = 'none';
+                                if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
+                              }}
+                            />
+                          ) : null}
+                          <Avatar
+                            sx={{
+                              width: 50,
+                              height: 50,
+                              margin: '0 auto',
+                              border: '2px solid #61dafb',
+                              display: student.photo ? 'none' : 'flex',
+                              backgroundColor: '#61dafb',
+                              color: '#000',
+                              fontWeight: 'bold'
+                            }}
+                          >
+                            {student.firstname && student.lastname ? `${student.firstname[0]}${student.lastname[0]}` : '?'}
+                          </Avatar>
+                        </TableCell>
+                        <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>{student.id}</TableCell>
+                        <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>{student.firstname}</TableCell>
+                        <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>{student.lastname}</TableCell>
+                        <TableCell align="center">
+                          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                            <Button variant="contained" size="medium" onClick={() => handleOpenModal(student)} sx={{ backgroundColor: '#61dafb', color: '#000', fontWeight: 'bold', textTransform: 'uppercase', '&:hover': { backgroundColor: '#4aa8cc' } }}>
+                              Détails
+                            </Button>
+                            <Button variant="outlined" size="medium" onClick={() => window.open(`${window.location.protocol}//${window.location.hostname}:8010/api/statistics/student-report/${student._id}`, '_blank')} sx={{ borderColor: '#4caf50', color: '#4caf50', fontWeight: 'bold', textTransform: 'capitalize', '&:hover': { borderColor: '#388e3c', backgroundColor: 'rgba(76, 175, 80, 0.1)' } }}>
+                              Bulletin
+                            </Button>
+                            <Button variant="outlined" size="medium" onClick={() => handleEdit(student)} sx={{ borderColor: '#61dafb', color: '#61dafb', fontWeight: 'bold', textTransform: 'capitalize', '&:hover': { borderColor: '#4aa8cc', backgroundColor: 'rgba(97, 218, 251, 0.1)' } }}>
+                              Modifier
+                            </Button>
+                            <Button variant="outlined" size="medium" onClick={() => handleDelete(student._id || student.id)} sx={{ borderColor: '#ff5252', color: '#ff5252', fontWeight: 'bold', textTransform: 'capitalize', '&:hover': { borderColor: '#d32f2f', backgroundColor: 'rgba(255, 82, 82, 0.1)' } }}>
+                              Supprimer
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
                 )}
               </TableBody>
             </Table>
@@ -423,12 +540,18 @@ function EtudiantsTable() {
           <Modal
             open={modalOpen}
             onClose={handleCloseModal}
+<<<<<<< HEAD
             title={
               selectedStudent
                 ? `Matières de ${selectedStudent.firstname} ${selectedStudent.lastname}`
                 : 'Détails'
             }
             data={getStudentCourses()}
+=======
+            title={selectedStudent ? `Détails de ${selectedStudent.firstname} ${selectedStudent.lastname}` : 'Détails'}
+            data={getStudentCourses()}
+            studentData={selectedStudent}
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
             columns={[
               { key: 'course', label: 'Matière' },
               { key: 'grade', label: 'Note' },
@@ -438,6 +561,7 @@ function EtudiantsTable() {
 
           {filteredData.length > 0 && (
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '30px' }}>
+<<<<<<< HEAD
               <Pagination
                 count={totalPages}
                 page={currentPage}
@@ -453,6 +577,9 @@ function EtudiantsTable() {
                 }}
                 size="large"
               />
+=======
+              <Pagination count={totalPages} page={currentPage} onChange={handlePageChange} sx={{ '& .MuiPaginationItem-root': { color: '#61dafb' }, '& .Mui-selected': { backgroundColor: '#61dafb !important', color: '#000' } }} size="large" />
+>>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
             </div>
           )}
 

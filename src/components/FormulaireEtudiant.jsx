@@ -1,15 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
+import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel, Avatar } from '@mui/material';
 import { authFetch } from '../utils/api';
+import PhotoCamera from '@mui/icons-material/PhotoCamera';
 
 const FormulaireEtudiant = () => {
   const [student, setStudent] = useState({
     id: '',
     firstname: '',
     lastname: '',
-    diploma: ''
+    email: '',
+    password: '',
+    promotion: '',
+    diploma: '',
+    street: '',
+    city: '',
+    zipCode: '',
+    country: ''
   });
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState(null);
   const [courses, setCourses] = useState([]);
   const [diplomas, setDiplomas] = useState([]);
   const [grades, setGrades] = useState([{ courseId: '', grade: '' }]);
@@ -87,7 +97,25 @@ const FormulaireEtudiant = () => {
 
   const handleAjouter = async (e) => {
     e.preventDefault();
-    // Save the student
+
+    const formData = new FormData();
+    formData.append('id', student.id);
+    formData.append('firstname', student.firstname);
+    formData.append('lastname', student.lastname);
+    formData.append('email', student.email);
+    formData.append('password', student.password);
+    formData.append('promotion', student.promotion);
+    formData.append('diploma', student.diploma);
+    formData.append('street', student.street);
+    formData.append('city', student.city);
+    formData.append('zipCode', student.zipCode);
+    formData.append('country', student.country);
+    formData.append('grades', JSON.stringify(grades.filter(g => g.courseId && g.grade !== '')));
+
+    if (photoFile) {
+      formData.append('photo', photoFile);
+    }
+
     try {
       const response = await authFetch('/students', {
         method: 'POST',
@@ -100,8 +128,19 @@ const FormulaireEtudiant = () => {
           id: '',
           firstname: '',
           lastname: '',
-          diploma: ''
+          email: '',
+          password: '',
+          promotion: '',
+          diploma: '',
+          street: '',
+          city: '',
+          zipCode: '',
+          country: ''
         });
+        setPhotoFile(null);
+        setPhotoPreview(null);
+        setGrades([{ courseId: '', grade: '' }]);
+        navigate('/etudiants');
       } else {
         alert('Erreur lors de l\'ajout de l\'étudiant.');
       }
@@ -112,13 +151,23 @@ const FormulaireEtudiant = () => {
   };
 
   const handleValider = async () => {
-    const data = {
-      id: student.id,
-      firstname: student.firstname,
-      lastname: student.lastname,
-      diploma: student.diploma,
-      grades: grades.filter(g => g.courseId && g.grade !== ''),
-    };
+    const formData = new FormData();
+    formData.append('id', student.id);
+    formData.append('firstname', student.firstname);
+    formData.append('lastname', student.lastname);
+    formData.append('email', student.email);
+    formData.append('password', student.password);
+    formData.append('promotion', student.promotion);
+    formData.append('diploma', student.diploma);
+    formData.append('street', student.street);
+    formData.append('city', student.city);
+    formData.append('zipCode', student.zipCode);
+    formData.append('country', student.country);
+    formData.append('grades', JSON.stringify(grades.filter(g => g.courseId && g.grade !== '')));
+
+    if (photoFile) {
+      formData.append('photo', photoFile);
+    }
 
     try {
       const method = isEditing ? 'PUT' : 'POST';
@@ -197,6 +246,74 @@ const FormulaireEtudiant = () => {
           onChange={handleChange}
           required
         />
+        <TextField
+          label="Email"
+          variant="outlined"
+          name="email"
+          value={student.email}
+          onChange={handleChange}
+          required
+          type="email"
+        />
+        <TextField
+          label="Mot de passe (Temporaire)"
+          variant="outlined"
+          name="password"
+          value={student.password}
+          onChange={handleChange}
+          required={!isEditing} // Requis seulement à la création
+          type="password"
+          helperText={!isEditing ? "Mot de passe temporaire pour la première connexion" : "Laisser vide si inchangé"}
+        />
+        <TextField
+          label="Promotion"
+          variant="outlined"
+          name="promotion"
+          value={student.promotion}
+          onChange={handleChange}
+          placeholder="ex: L1, L2, M1"
+          required
+        />
+
+        {/* Address Section */}
+        <Box sx={{ mt: 2 }}>
+          <Typography variant="h6" sx={{ mb: 1 }}>Adresse</Typography>
+          <TextField
+            label="Rue"
+            variant="outlined"
+            name="street"
+            value={student.street}
+            onChange={handleChange}
+            fullWidth
+            sx={{ mb: 2 }}
+          />
+          <TextField
+            label="Ville"
+            variant="outlined"
+            name="city"
+            value={student.city}
+            onChange={handleChange}
+            fullWidth
+            sx={{ mb: 2 }}
+          />
+          <TextField
+            label="Code Postal"
+            variant="outlined"
+            name="zipCode"
+            value={student.zipCode}
+            onChange={handleChange}
+            fullWidth
+            sx={{ mb: 2 }}
+          />
+          <TextField
+            label="Pays"
+            variant="outlined"
+            name="country"
+            value={student.country}
+            onChange={handleChange}
+            fullWidth
+          />
+        </Box>
 
         <FormControl fullWidth sx={{ mt: 2 }}>
           <InputLabel id="diploma-select-label">Diplôme (Formation)</InputLabel>

@@ -26,7 +26,6 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddMatiereModal from './AddMatiereModal';
 import EditMatiereModal from './EditMatiereModal';
-import Modal from './Modal';
 import { authFetch } from '../utils/api';
 
 function MatieresTable() {

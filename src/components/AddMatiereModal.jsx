@@ -6,8 +6,7 @@ import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
-
-const API_BASE_URL = "http://localhost:8010/api";
+import { authFetch } from '../utils/api';
 
 function AddMatiereModal({ open, onClose, onAdded }) {
   const [nom, setNom] = useState("");
@@ -22,7 +21,7 @@ function AddMatiereModal({ open, onClose, onAdded }) {
   useEffect(() => {
     if (open) {
       // Charger la liste des matières disponibles pour les pré-requis
-      fetch(`${API_BASE_URL}/courses`)
+      authFetch('/courses')
         .then(res => res.json())
         .then(data => setAvailableCourses(data))
         .catch(err => console.error('Erreur lors du chargement des matières:', err));
@@ -47,35 +46,35 @@ function AddMatiereModal({ open, onClose, onAdded }) {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    
+
     try {
       const formData = new FormData();
       formData.append('name', nom);
       formData.append('code', code);
       formData.append('description', description);
       formData.append('prerequisites', JSON.stringify(prerequisites));
-      
+
       if (syllabusFile) {
         formData.append('syllabus', syllabusFile);
       }
 
-      const res = await fetch(`${API_BASE_URL}/courses`, {
+      const res = await authFetch('/courses', {
         method: "POST",
         body: formData
       });
-      
+
       if (!res.ok) {
         const errorData = await res.json();
         throw new Error(errorData.message || "Erreur lors de l'ajout");
       }
-      
+
       // Réinitialiser le formulaire
       setNom("");
       setCode("");
       setDescription("");
       setSyllabusFile(null);
       setPrerequisites([]);
-      
+
       onAdded && onAdded();
       onClose();
     } catch (err) {
@@ -96,10 +95,10 @@ function AddMatiereModal({ open, onClose, onAdded }) {
   };
 
   return (
-    <Dialog 
-      open={open} 
-      onClose={handleClose} 
-      maxWidth="sm" 
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth="sm"
       fullWidth
       PaperProps={{
         sx: {
@@ -108,9 +107,9 @@ function AddMatiereModal({ open, onClose, onAdded }) {
         }
       }}
     >
-      <DialogTitle 
-        sx={{ 
-          color: '#61dafb', 
+      <DialogTitle
+        sx={{
+          color: '#61dafb',
           fontWeight: 'bold',
           fontSize: '1.5rem',
           borderBottom: '2px solid #444',
@@ -119,7 +118,7 @@ function AddMatiereModal({ open, onClose, onAdded }) {
       >
         Ajouter une matière
       </DialogTitle>
-      
+
       <DialogContent sx={{ paddingTop: '24px !important' }}>
         <form onSubmit={handleSubmit} className="add-course-form">
           {/* Nom de la matière */}
@@ -152,6 +151,7 @@ function AddMatiereModal({ open, onClose, onAdded }) {
             variant="outlined"
             placeholder="Ex: MATH101"
             sx={{
+              marginTop: '16px',
               '& .MuiOutlinedInput-root': {
                 '& fieldset': { borderColor: '#61dafb' },
                 '&:hover fieldset': { borderColor: '#4aa8cc' },
@@ -174,6 +174,7 @@ function AddMatiereModal({ open, onClose, onAdded }) {
             variant="outlined"
             placeholder="Décrivez brièvement la matière..."
             sx={{
+              marginTop: '16px',
               '& .MuiOutlinedInput-root': {
                 '& fieldset': { borderColor: '#61dafb' },
                 '&:hover fieldset': { borderColor: '#4aa8cc' },
@@ -186,8 +187,8 @@ function AddMatiereModal({ open, onClose, onAdded }) {
           />
 
           {/* Upload Syllabus */}
-          <div className="file-upload-wrapper">
-            <label className="file-upload-label">
+          <div className="file-upload-wrapper" style={{ marginTop: '16px' }}>
+            <label className="file-upload-label" style={{ display: 'block', marginBottom: '8px', color: '#e0e0e0' }}>
               Syllabus (PDF)
             </label>
             <input
@@ -205,7 +206,7 @@ function AddMatiereModal({ open, onClose, onAdded }) {
               }}
             />
             {syllabusFile && (
-              <div className="file-selected-info">
+              <div className="file-selected-info" style={{ marginTop: '8px', color: '#61dafb', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <PictureAsPdfIcon sx={{ fontSize: 18 }} />
                 <span>Fichier sélectionné : {syllabusFile.name}</span>
               </div>
@@ -213,8 +214,8 @@ function AddMatiereModal({ open, onClose, onAdded }) {
           </div>
 
           {/* Pré-requis */}
-          <div className="prerequisites-wrapper">
-            <label className="prerequisites-label">
+          <div className="prerequisites-wrapper" style={{ marginTop: '16px' }}>
+            <label className="prerequisites-label" style={{ display: 'block', marginBottom: '8px', color: '#e0e0e0' }}>
               Pré-requis (optionnel)
             </label>
             <select
@@ -236,8 +237,8 @@ function AddMatiereModal({ open, onClose, onAdded }) {
               }}
             >
               {availableCourses.map(course => (
-                <option 
-                  key={course._id || course.id} 
+                <option
+                  key={course._id || course.id}
                   value={course._id || course.id}
                   style={{
                     padding: '8px',
@@ -248,14 +249,15 @@ function AddMatiereModal({ open, onClose, onAdded }) {
                 </option>
               ))}
             </select>
-            <p className="prerequisites-hint">
+            <p className="prerequisites-hint" style={{ fontSize: '0.8rem', color: '#888', marginTop: '4px' }}>
               Maintenez Ctrl (ou Cmd sur Mac) pour sélectionner plusieurs matières
             </p>
           </div>
 
           {error && (
-            <div style={{ 
-              color: "#ff5252", 
+            <div style={{
+              marginTop: '16px',
+              color: "#ff5252",
               fontWeight: 500,
               padding: '12px',
               backgroundColor: 'rgba(255, 82, 82, 0.1)',
@@ -269,13 +271,12 @@ function AddMatiereModal({ open, onClose, onAdded }) {
       </DialogContent>
 
       <DialogActions sx={{ padding: '16px 24px', borderTop: '1px solid #444' }}>
-        <Button 
+        <Button
           onClick={handleClose}
-          className="cancel-btn"
-          sx={{ 
+          sx={{
             color: '#888',
             border: '1px solid #888',
-            '&:hover': { 
+            '&:hover': {
               color: '#aaa',
               borderColor: '#aaa',
               backgroundColor: 'rgba(136, 136, 136, 0.1)'
@@ -284,15 +285,14 @@ function AddMatiereModal({ open, onClose, onAdded }) {
         >
           Annuler
         </Button>
-        <Button 
+        <Button
           onClick={handleSubmit}
           disabled={loading || !nom || !code}
-          className="details-btn"
-          sx={{ 
-            background: loading || !nom || !code ? '#444 !important' : '#61dafb !important',
+          sx={{
+            backgroundColor: loading || !nom || !code ? '#444 !important' : '#61dafb !important',
             color: loading || !nom || !code ? '#888 !important' : '#222 !important',
             '&:hover': {
-              background: loading || !nom || !code ? '#444 !important' : '#4aa8cc !important'
+              backgroundColor: loading || !nom || !code ? '#444 !important' : '#4aa8cc !important'
             }
           }}
         >

@@ -15,31 +15,170 @@ import DiplomasTable from "./DiplomasTable";
 import AdminDashboard from "./AdminDashboard";
 import Scolarite from "./Scolarite";
 import StudentDashboard from "./StudentDashboard";
+import LoginPage from "./LoginPage";
+import ProtectedRoute from "./ProtectedRoute";
 
 function Menu() {
   return (
     <main>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/admin-dashboard" element={<AdminDashboard />} />
-        <Route path="/scolarite" element={<Scolarite />} />
-        <Route path="/student-dashboard" element={<StudentDashboard />} />
-        <Route path="/students" element={<EtudiantsTable />} />
-        <Route path="/students/:id" element={<StudentDetail />} />
-        <Route path="/notes" element={<NotesTable />} />
-        <Route path="/notes/:id" element={<GradeDetail />} />
-        <Route path="/etudiants" element={<EtudiantsTable />} />
-        <Route path="/etudiants/:id" element={<StudentDetail />} />
-        <Route path="/ajouter-etudiant" element={<FormulaireEtudiant />} />
-        <Route path="/matieres" element={<MatieresTable />} />
-        <Route path="/courses" element={<MatieresTable />} />
-        <Route path="/professeurs" element={<ProfesseurTable />} />
-        <Route path="/grades/:id" element={<GradeDetail />} />
+        {/* Public Routes */}
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/apropos" element={<AProposContent />} />
-        <Route path="/statistics" element={<Statistics />} />
-        <Route path="/ues" element={<UEsList />} />
-        <Route path="/ues/validation" element={<UEValidationStatus />} />
-        <Route path="/diplomas" element={<DiplomasTable />} />
+
+        {/* Home - Accessible to all authenticated users */}
+        <Route 
+          path="/" 
+          element={
+            <ProtectedRoute>
+              <Home />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* Dashboards */}
+        <Route 
+          path="/admin-dashboard" 
+          element={
+            <ProtectedRoute roles={['ADMIN']}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/scolarite" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
+              <Scolarite />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/student-dashboard" 
+          element={
+            <ProtectedRoute roles={['STUDENT']}>
+              <StudentDashboard />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* Students Routes */}
+        <Route 
+          path="/students" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
+              <EtudiantsTable />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/students/:id" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE', 'TEACHER']}>
+              <StudentDetail />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/ajouter-etudiant" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
+              <FormulaireEtudiant />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* Redirects for old routes */}
+        <Route path="/etudiants" element={<Navigate to="/students" replace />} />
+        <Route path="/etudiants/:id" element={<Navigate to="/students/:id" replace />} />
+
+        {/* Grades/Notes Routes */}
+        <Route 
+          path="/notes" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE', 'TEACHER', 'STUDENT']}>
+              <NotesTable />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/notes/:id" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE', 'TEACHER']}>
+              <GradeDetail />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/grades/:id" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE', 'TEACHER']}>
+              <GradeDetail />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* Courses/Matières Routes */}
+        <Route 
+          path="/matieres" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE', 'TEACHER']}>
+              <MatieresTable />
+            </ProtectedRoute>
+          } 
+        />
+        <Route path="/courses" element={<Navigate to="/matieres" replace />} />
+
+        {/* Professors Route */}
+        <Route 
+          path="/professeurs" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
+              <ProfesseurTable />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* UEs (Unités d'Enseignement) Routes */}
+        <Route 
+          path="/ues" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
+              <UEsList />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/ues/validation" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE', 'STUDENT']}>
+              <UEValidationStatus />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* Statistics Route */}
+        <Route 
+          path="/statistics" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE', 'TEACHER', 'STUDENT']}>
+              <Statistics />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* Diplomas Route */}
+        <Route 
+          path="/diplomas" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE', 'STUDENT']}>
+              <DiplomasTable />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* 404 - Catch all */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>
   );

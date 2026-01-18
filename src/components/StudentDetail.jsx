@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import StudentDiplomaStatus from './StudentDiplomaStatus';
+import { authFetch } from '../utils/api';
 
 function StudentDetail() {
   const { id } = useParams();
@@ -11,28 +12,10 @@ function StudentDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Assuming backend endpoint to fetch student by ID (numeric or _id)
-    // The current backend routes support GET /api/students but return all.
-    // We might need to filter or update backend. 
-    // HACK: Use getAll and find. Better would be GET /api/students/:id
-
-    // Actually server.js has delete/put on /students/:id (using _id).
-    // The link from EtudiantsTable passes the numeric ID or _id? 
-    // EtudiantsTable uses `navigate(\`/etudiants/${student._id || student.id}\`)`.
-    // So we are likely passing the _id (mongo ID).
-
-    // We don't have a GET /api/students/:id in server.js! 
-    // Checking server.js: 
-    // app.route(prefix + "/students/:id").put... .delete...
-    // No GET.
-
-    // I will fetch all and filter for now as a fallback, or better:
-    // I should probably add GET /students/:id to backend, but I'll stick to frontend only changes if possible 
-    // to avoid restarting server context switch if not strictly necessary. 
-    // But fetching all is inefficient.
-    // Let's assume for this step I will fetch all.
-
-    fetch('http://localhost:8010/api/students')
+    // Note: The backend doesn't have GET /api/students/:id
+    // We fetch all students and filter client-side
+    // TODO: Add GET /api/students/:id to backend for efficiency
+    authFetch('/students')
       .then(res => res.json())
       .then(data => {
         console.log('🔍 Recherche étudiant avec ID:', id);

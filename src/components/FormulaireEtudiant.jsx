@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
+import { authFetch } from '../utils/api';
 import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel, Avatar } from '@mui/material';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
 
@@ -27,12 +29,12 @@ const FormulaireEtudiant = () => {
   const location = useLocation();
 
   useEffect(() => {
-    fetch('http://localhost:8010/api/courses')
+    authFetch('/courses')
       .then(res => res.json())
       .then(data => setCourses(Array.isArray(data) ? data : []))
       .catch(err => console.error('Error fetching courses:', err));
 
-    fetch('http://localhost:8010/api/diplomas')
+    authFetch('/diplomas')
       .then(res => res.json())
       .then(data => setDiplomas(Array.isArray(data) ? data : []))
       .catch(err => console.error('Error fetching diplomas:', err));
@@ -57,7 +59,7 @@ const FormulaireEtudiant = () => {
       }
       setIsEditing(true);
       // Fetch grades for the student
-      fetch(`http://localhost:8010/api/grades?student=${editStudent._id}`)
+      authFetch(`/grades?student=${editStudent._id}`)
         .then(res => res.json())
         .then(data => {
           if (Array.isArray(data)) {
@@ -140,7 +142,7 @@ const FormulaireEtudiant = () => {
     }
     
     try {
-      const response = await fetch('http://localhost:8010/api/students', {
+      const response = await authFetch('/students', {
         method: 'POST',
         body: formData,
       });
@@ -149,6 +151,7 @@ const FormulaireEtudiant = () => {
         console.log('✅ Étudiant ajouté:', data);
         console.log('📸 Photo URL:', data.student?.photo);
         alert('Étudiant ajouté avec succès!');
+        // Reset form
         setStudent({
           id: '',
           firstname: '',
@@ -192,8 +195,8 @@ const FormulaireEtudiant = () => {
 
     try {
       const method = isEditing ? 'PUT' : 'POST';
-      const url = isEditing ? `http://localhost:8010/api/students/${location.state.student._id}` : 'http://localhost:8010/api/students';
-      const response = await fetch(url, {
+      const url = isEditing ? `/students/${location.state.student._id}` : '/students';
+      const response = await authFetch(url, {
         method,
         body: formData,
       });
@@ -402,7 +405,7 @@ const FormulaireEtudiant = () => {
                     >
                       <MenuItem value="" disabled sx={{ color: 'white' }}>Choisir une matière</MenuItem>
                       {filteredCourses.map(course => (
-                        <MenuItem key={course._id} value={course._id} sx={{ color: 'white' }}>{course.name}</MenuItem>
+                        <MenuItem key={course._id} value={course._id} sx={{ color: '#000' }}>{course.name}</MenuItem>
                       ))}
                     </Select>
                   </TableCell>
@@ -427,11 +430,21 @@ const FormulaireEtudiant = () => {
         </Box>
 
         <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-          <Button type="submit" variant="contained" color="primary">
-            Ajouter
-          </Button>
+          {/* Suppressed "Ajouter" button if Editing, to avoid confusion. Or keep both?
+              User wants Edit to work. "Valider" handles both.
+              The original code had "Ajouter" doing a POST to /students without ID check sometimes?
+              I'll keep "Ajouter" button but maybe it should be type="button" if we rely on "Valider"?
+              "Ajouter" (submit) triggers handleAjouter.
+              "Valider" triggers handleValider.
+              I'll keep logic as is but cleaned up.
+          */}
+          {!isEditing && (
+            <Button type="submit" variant="contained" color="primary">
+              Ajouter
+            </Button>
+          )}
           <Button variant="outlined" color="secondary" onClick={handleValider}>
-            {isEditing ? 'Modifier' : 'Valider'}
+            {isEditing ? 'Modifier' : 'Valider (Complet)'}
           </Button>
         </Box>
       </Box>

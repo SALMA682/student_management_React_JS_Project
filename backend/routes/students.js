@@ -1,3 +1,32 @@
+let { Student, Grade } = require('../model/schemas');
+let User = require('../model/User');
+
+function getAll(req, res) {
+    Student.find()
+        .populate('diploma')
+        .populate('user', 'email role firstname lastname')
+        .then((students) => {
+            res.send(students);
+        }).catch((err) => {
+            res.send(err);
+        });
+}
+
+function getById(req, res) {
+    Student.findById(req.params.id)
+        .populate('diploma')
+        .populate('user', 'email role firstname lastname')
+        .then((student) => {
+            if (!student) {
+                return res.status(404).json({ error: 'Student not found' });
+            }
+            res.send(student);
+        }).catch((err) => {
+            res.status(500).json({ error: 'Error fetching student', details: err.message });
+        });
+}
+
+
 let { Student, Grade } = require("../model/schemas");
 let multer = require("multer");
 let path = require("path");
@@ -78,6 +107,8 @@ function create(req, res) {
         student.id = req.body.id;
         student.firstname = req.body.firstname;
         student.lastname = req.body.lastname;
+        student.email = req.body.email || null;
+        student.user = req.body.user || null;
         student.promotion = req.body.promotion;
         student.diploma = req.body.diploma || null;
 
@@ -150,6 +181,16 @@ function create(req, res) {
 }
 
 function update(req, res) {
+    Student.findByIdAndUpdate(req.params.id, {
+        id: req.body.id,
+        firstname: req.body.firstname,
+        lastname: req.body.lastname,
+        email: req.body.email || null,
+        user: req.body.user || null,
+        diploma: req.body.diploma || null
+    }, { new: true }).then(updatedStudent => {
+        if (!updatedStudent) {
+            return res.status(404).json({ error: 'Student not found' });
   upload.single("photo")(req, res, function (err) {
     if (err) {
       return res.status(400).json({ error: err.message });
@@ -295,4 +336,4 @@ function remove(req, res) {
     });
 }
 
-module.exports = { getAll, create, update, remove };
+module.exports = { getAll, getById, create, update, remove };

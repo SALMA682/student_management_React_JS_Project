@@ -5,6 +5,8 @@ let StudentSchema = Schema({
     id: { type: Number, unique: true },
     firstname: String,
     lastname: String,
+    email: { type: String, sparse: true, unique: true }, // Optional email, unique if provided
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // OneToOne reference to User
     diploma: { type: mongoose.Schema.Types.ObjectId, ref: 'Diploma' },
 });
 

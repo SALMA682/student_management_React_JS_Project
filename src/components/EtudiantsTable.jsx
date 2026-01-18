@@ -16,8 +16,7 @@ import Alert from '@mui/material/Alert';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import Modal from './Modal';
-
-const API_BASE_URL = 'http://localhost:8010/api';
+import { authFetch } from '../utils/api';
 
 function EtudiantsTable() {
   const [students, setStudents] = useState([]);
@@ -37,8 +36,8 @@ function EtudiantsTable() {
       try {
         setLoading(true);
         const [studentsRes, gradesRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/students`),
-          fetch(`${API_BASE_URL}/grades`)
+          authFetch('/students'),
+          authFetch('/grades')
         ]);
 
         if (!studentsRes.ok || !gradesRes.ok) {
@@ -64,7 +63,7 @@ function EtudiantsTable() {
 
   const mappedStudents = students
     .map(s => ({
-      _id: s._id || s.id, 
+      _id: s._id || s.id,
       id: s.id || s._id || '',
       firstname: s.firstname || s.firstName || '',
       lastname: s.lastname || s.lastName || '',
@@ -95,7 +94,7 @@ function EtudiantsTable() {
       sortableData.sort((a, b) => {
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
-        
+
         if (aValue < bValue) {
           return sortConfig.direction === 'asc' ? -1 : 1;
         }
@@ -145,33 +144,21 @@ function EtudiantsTable() {
   };
 
   const handleDelete = async (studentId) => {
-    console.log('🔴 Tentative suppression ID:', studentId);
-    
     if (window.confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')) {
       try {
-        const url = `${API_BASE_URL}/students/${studentId}`;
-        console.log('🔴 URL:', url);
-        
-        const response = await fetch(url, {
+        const response = await authFetch(`/students/${studentId}`, {
           method: 'DELETE',
           mode: 'cors',
           headers: {
-            'Content-Type': 'application/json',
             'Accept': 'application/json'
           }
         });
-        
-        console.log('🟢 Status:', response.status);
-        console.log('🟢 OK:', response.ok);
-        
+
         if (response.ok) {
-          const result = await response.json();
-          console.log('🟢 Résultat:', result);
-          
-          const studentsRes = await fetch(`${API_BASE_URL}/students`);
+          const studentsRes = await authFetch('/students');
           const studentsData = await studentsRes.json();
           setStudents(Array.isArray(studentsData) ? studentsData : []);
-          
+
           alert('Étudiant supprimé avec succès!');
         } else {
           const errorText = await response.text();
@@ -249,9 +236,9 @@ function EtudiantsTable() {
         </div>
       ) : (
         <>
-          <TableContainer 
-            component={Paper} 
-            sx={{ 
+          <TableContainer
+            component={Paper}
+            sx={{
               backgroundColor: '#2d2d2d',
               boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
             }}
@@ -259,12 +246,12 @@ function EtudiantsTable() {
             <Table>
               <TableHead>
                 <TableRow sx={{ borderBottom: '2px solid #444' }}>
-                  <TableCell 
+                  <TableCell
                     align="center"
                     onClick={() => handleSort('id')}
-                    sx={{ 
-                      color: '#61dafb', 
-                      fontWeight: 'bold', 
+                    sx={{
+                      color: '#61dafb',
+                      fontWeight: 'bold',
                       fontSize: '1.1rem',
                       cursor: 'pointer',
                       userSelect: 'none',
@@ -276,12 +263,12 @@ function EtudiantsTable() {
                       <SortIcon column="id" />
                     </div>
                   </TableCell>
-                  <TableCell 
+                  <TableCell
                     align="center"
                     onClick={() => handleSort('firstname')}
-                    sx={{ 
-                      color: '#61dafb', 
-                      fontWeight: 'bold', 
+                    sx={{
+                      color: '#61dafb',
+                      fontWeight: 'bold',
                       fontSize: '1.1rem',
                       cursor: 'pointer',
                       userSelect: 'none',
@@ -293,12 +280,12 @@ function EtudiantsTable() {
                       <SortIcon column="firstname" />
                     </div>
                   </TableCell>
-                  <TableCell 
+                  <TableCell
                     align="center"
                     onClick={() => handleSort('lastname')}
-                    sx={{ 
-                      color: '#61dafb', 
-                      fontWeight: 'bold', 
+                    sx={{
+                      color: '#61dafb',
+                      fontWeight: 'bold',
                       fontSize: '1.1rem',
                       cursor: 'pointer',
                       userSelect: 'none',
@@ -310,11 +297,11 @@ function EtudiantsTable() {
                       <SortIcon column="lastname" />
                     </div>
                   </TableCell>
-                  <TableCell 
+                  <TableCell
                     align="center"
-                    sx={{ 
-                      color: '#61dafb', 
-                      fontWeight: 'bold', 
+                    sx={{
+                      color: '#61dafb',
+                      fontWeight: 'bold',
                       fontSize: '1.1rem'
                     }}
                   >
@@ -325,11 +312,11 @@ function EtudiantsTable() {
               <TableBody>
                 {paginatedData.length === 0 ? (
                   <TableRow>
-                    <TableCell 
-                      colSpan={4} 
-                      sx={{ 
-                        textAlign: 'center', 
-                        color: '#888', 
+                    <TableCell
+                      colSpan={4}
+                      sx={{
+                        textAlign: 'center',
+                        color: '#888',
                         padding: '40px',
                         fontSize: '1.1rem'
                       }}
@@ -339,9 +326,9 @@ function EtudiantsTable() {
                   </TableRow>
                 ) : (
                   paginatedData.map((student) => (
-                    <TableRow 
+                    <TableRow
                       key={student._id}
-                      sx={{ 
+                      sx={{
                         borderBottom: '1px solid #444',
                         '&:hover': { backgroundColor: '#383838' }
                       }}
@@ -375,14 +362,14 @@ function EtudiantsTable() {
                             variant="outlined"
                             size="medium"
                             onClick={() => {
-                              window.open(`${API_BASE_URL}/statistics/student-report/${student._id}`, '_blank');
+                              window.open(`${window.location.protocol}//${window.location.hostname}:8010/api/statistics/student-report/${student._id}`, '_blank');
                             }}
                             sx={{
                               borderColor: '#4caf50',
                               color: '#4caf50',
                               fontWeight: 'bold',
                               textTransform: 'capitalize',
-                              '&:hover': { 
+                              '&:hover': {
                                 borderColor: '#388e3c',
                                 backgroundColor: 'rgba(76, 175, 80, 0.1)'
                               },
@@ -399,7 +386,7 @@ function EtudiantsTable() {
                               color: '#61dafb',
                               fontWeight: 'bold',
                               textTransform: 'capitalize',
-                              '&:hover': { 
+                              '&:hover': {
                                 borderColor: '#4aa8cc',
                                 backgroundColor: 'rgba(97, 218, 251, 0.1)'
                               },
@@ -416,7 +403,7 @@ function EtudiantsTable() {
                               color: '#ff5252',
                               fontWeight: 'bold',
                               textTransform: 'capitalize',
-                              '&:hover': { 
+                              '&:hover': {
                                 borderColor: '#d32f2f',
                                 backgroundColor: 'rgba(255, 82, 82, 0.1)'
                               },

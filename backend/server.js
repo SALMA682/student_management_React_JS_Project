@@ -7,23 +7,25 @@ let course = require("./routes/courses");
 let grade = require("./routes/grades");
 let statistics = require("./routes/statistics");
 let diploma = require("./routes/diplomas");
+let authRoutes = require("./routes/auth");
+let { verifyToken, checkRole } = require("./middleware/authMiddleware");
+let { validateStudent, validateCourse, validateGrade, validateAuth } = require("./middleware/validation");
 let cors = require("cors");
 
 let mongoose = require("mongoose");
 mongoose.Promise = global.Promise;
 
-const uri =
-  process.env.MONGODB_URI ||
-  "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
+// Direct MongoDB connection
+const uri = "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
 
 const options = {};
 
 mongoose.connect(uri, options).then(
   () => {
-    console.log("Connexion à la base OK");
+    console.log("✅ Connexion à la base OK");
   },
   (err) => {
-    console.log("Erreur de connexion: ", err);
+    console.log("❌ Erreur de connexion: ", err);
   }
 );
 
@@ -47,24 +49,35 @@ let port = process.env.PORT || 8010;
 // les routes API
 const prefix = "/api";
 
+// ✅ PUBLIC AUTH ROUTES - MUST BE FIRST, BEFORE ANY PROTECTION
+app.use(prefix + "/auth", authRoutes);
+
+// ✅ PROTECTED ROUTES - Apply verifyToken to all routes except /auth
+app.use(prefix + "/students", verifyToken);
+app.use(prefix + "/courses", verifyToken);
+app.use(prefix + "/grades", verifyToken);
+app.use(prefix + "/statistics", verifyToken);
+app.use(prefix + "/diplomas", verifyToken);
+
 app
   .route(prefix + "/students")
   .get(student.getAll)
-  .post(student.create);
+  .post(validateStudent, student.create);
 
 app
   .route(prefix + "/students/:id")
-  .put(student.update)
+  .get(student.getById)
+  .put(validateStudent, student.update)
   .delete(student.remove);
 
 app
   .route(prefix + "/courses")
   .get(course.getAll)
-  .post(course.upload.single('syllabus'), course.create);
+  .post(validateCourse, course.upload.single('syllabus'), course.create);
 
 app
   .route(prefix + "/courses/:id")
-  .put(course.upload.single('syllabus'), course.update)
+  .put(validateCourse, course.upload.single('syllabus'), course.update)
   .delete(course.remove);
 
 app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
@@ -72,10 +85,10 @@ app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
 app
   .route(prefix + "/grades")
   .get(grade.getAll)
-  .post(grade.create);
+  .post(validateGrade, grade.create);
 app
   .route(prefix + "/grades/:id")
-  .put(grade.update)
+  .put(validateGrade, grade.update)
   .delete(grade.remove);
 
 app.use(prefix + "/statistics", statistics);
@@ -106,7 +119,9 @@ app.get('/', (req, res) => {
 
 // On démarre le serveur
 app.listen(port, "0.0.0.0", () => {
-  console.log("Serveur démarré sur http://localhost:" + port);
+  console.log("🚀 VERSION: 2026-01-16_16:30");
+  console.log("✅ Serveur démarré sur http://localhost:" + port);
+  console.log("🔗 DB URI: " + uri.substring(0, 20) + "...");
 });
 
 module.exports = app;

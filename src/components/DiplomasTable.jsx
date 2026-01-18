@@ -20,12 +20,7 @@ import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline';
 import Chip from '@mui/material/Chip';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
-
-const API_BASE_URL = "http://localhost:8010/api";
+import { authFetch } from '../utils/api';
 
 function AddEditDiplomaModal({ open, onClose, diploma, onSave }) {
     const [name, setName] = useState('');
@@ -33,7 +28,7 @@ function AddEditDiplomaModal({ open, onClose, diploma, onSave }) {
     const [availableCourses, setAvailableCourses] = useState([]);
 
     useEffect(() => {
-        fetch(`${API_BASE_URL}/courses`)
+        authFetch('/courses')
             .then(res => res.json())
             .then(data => setAvailableCourses(data))
             .catch(err => console.error(err));
@@ -166,7 +161,7 @@ export default function DiplomasTable() {
 
     const fetchDiplomas = async () => {
         try {
-            const res = await fetch(`${API_BASE_URL}/diplomas`);
+            const res = await authFetch('/diplomas');
             const data = await res.json();
             setDiplomas(data);
         } catch (err) {
@@ -181,11 +176,11 @@ export default function DiplomasTable() {
     const handleSave = async (data) => {
         try {
             const method = editingDiploma ? 'PUT' : 'POST';
-            const url = editingDiploma ? `${API_BASE_URL}/diplomas/${editingDiploma._id}` : `${API_BASE_URL}/diplomas`;
+            const url = editingDiploma ? `/diplomas/${editingDiploma._id}` : '/diplomas';
 
-            const res = await fetch(url, {
+            const res = await authFetch(url, {
                 method,
-                headers: { 'Content-Type': 'application/json' },
+                // headers handled by authFetch
                 body: JSON.stringify(data)
             });
 
@@ -206,7 +201,7 @@ export default function DiplomasTable() {
     const handleDelete = async (id) => {
         if (window.confirm('Voulez-vous vraiment supprimer ce diplôme ?')) {
             try {
-                await fetch(`${API_BASE_URL}/diplomas/${id}`, { method: 'DELETE' });
+                await authFetch(`/diplomas/${id}`, { method: 'DELETE' });
                 fetchDiplomas();
             } catch (err) {
                 console.error(err);

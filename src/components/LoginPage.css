@@ -1,0 +1,32 @@
+/* Login Page Specific Styles */
+.login-page-container {
+    position: relative;
+    z-index: 1000;
+    pointer-events: auto;
+}
+
+.login-page-container * {
+    pointer-events: auto;
+}
+
+/* Ensure MUI components are clickable */
+.MuiContainer-root {
+    pointer-events: auto !important;
+}
+
+.MuiPaper-root {
+    pointer-events: auto !important;
+}
+
+.MuiButton-root {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+
+.MuiTextField-root {
+    pointer-events: auto !important;
+}
+
+.MuiInputBase-root {
+    pointer-events: auto !important;
+}

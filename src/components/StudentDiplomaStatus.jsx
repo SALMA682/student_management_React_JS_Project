@@ -17,6 +17,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
+import { authFetch } from '../utils/api';
 
 function StudentDiplomaStatus({ studentId }) {
     const [data, setData] = useState(null);
@@ -30,7 +31,7 @@ function StudentDiplomaStatus({ studentId }) {
         }
 
         setLoading(true);
-        fetch(`http://localhost:8010/api/diplomas/student/${studentId}`)
+        authFetch(`/diplomas/student/${studentId}`)
             .then(res => {
                 if (!res.ok) throw new Error(res.statusText);
                 return res.json();

@@ -1,12 +1,28 @@
 let { Student, Grade } = require('../model/schemas');
+let User = require('../model/User');
 
 function getAll(req, res) {
     Student.find()
         .populate('diploma')
+        .populate('user', 'email role firstname lastname')
         .then((students) => {
             res.send(students);
         }).catch((err) => {
             res.send(err);
+        });
+}
+
+function getById(req, res) {
+    Student.findById(req.params.id)
+        .populate('diploma')
+        .populate('user', 'email role firstname lastname')
+        .then((student) => {
+            if (!student) {
+                return res.status(404).json({ error: 'Student not found' });
+            }
+            res.send(student);
+        }).catch((err) => {
+            res.status(500).json({ error: 'Error fetching student', details: err.message });
         });
 }
 
@@ -21,6 +37,8 @@ function create(req, res) {
         student.id = req.body.id;
         student.firstname = req.body.firstname;
         student.lastname = req.body.lastname;
+        student.email = req.body.email || null;
+        student.user = req.body.user || null;
         student.diploma = req.body.diploma || null;
 
         student.save().then(savedStudent => {
@@ -51,6 +69,8 @@ function update(req, res) {
         id: req.body.id,
         firstname: req.body.firstname,
         lastname: req.body.lastname,
+        email: req.body.email || null,
+        user: req.body.user || null,
         diploma: req.body.diploma || null
     }, { new: true }).then(updatedStudent => {
         if (!updatedStudent) {
@@ -95,4 +115,4 @@ function remove(req, res) {
     });
 }
 
-module.exports = { getAll, create, update, remove };
+module.exports = { getAll, getById, create, update, remove };

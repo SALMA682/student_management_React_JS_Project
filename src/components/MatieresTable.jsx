@@ -27,8 +27,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddMatiereModal from './AddMatiereModal';
 import EditMatiereModal from './EditMatiereModal';
 import Modal from './Modal';
-
-
+import { authFetch } from '../utils/api';
 
 function MatieresTable() {
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -81,8 +80,8 @@ function MatieresTable() {
       setError(null);
       try {
         const [coursesRes, gradesRes] = await Promise.all([
-          fetch('http://localhost:8010/api/courses'),
-          fetch('http://localhost:8010/api/grades'),
+          authFetch('/courses'),
+          authFetch('/grades'),
         ]);
         if (!coursesRes.ok || !gradesRes.ok) throw new Error('Erreur lors du chargement des données');
         const coursesData = await coursesRes.json();
@@ -185,7 +184,7 @@ function MatieresTable() {
     setNotesLoading(true);
     setNotesError(null);
     try {
-      const res = await fetch(`http://localhost:8010/api/grades?course=${encodeURIComponent(course.name)}`);
+      const res = await authFetch(`/grades?course=${encodeURIComponent(course.name)}`);
       if (!res.ok) throw new Error('Erreur lors du chargement des notes');
       const data = await res.json();
       setCourseNotes(data);
@@ -225,13 +224,23 @@ function MatieresTable() {
       return prereq.name || prereq;
     });
   };
-  const downloadSyllabusPDF = (course) => {
+
+  const downloadSyllabusPDF = async (course) => {
     if (course.syllabus) {
-      // Si la matière a un fichier syllabus, on le télécharge via l'API
-      const syllabusUrl = `http://localhost:8010/api/courses/${course._id || course.id}/syllabus`;
-      window.open(syllabusUrl, '_blank');
+      try {
+        const res = await authFetch(`/courses/${course._id || course.id}/syllabus`);
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = window.URL.createObjectURL(blob);
+          window.open(url, '_blank');
+        } else {
+          alert("Erreur lors du téléchargement du syllabus");
+        }
+      } catch (err) {
+        console.error("Erreur téléchargement syllabus:", err);
+        alert("Erreur lors du téléchargement du syllabus");
+      }
     } else {
-      // Sinon on génère un PDF par défaut
       alert('Aucun syllabus disponible pour cette matière');
     }
   };
@@ -497,8 +506,6 @@ function MatieresTable() {
                       </TableCell>
                       <TableCell align="center">
                         <div style={{ display: 'flex', gap: '5px', justifyContent: 'center', flexWrap: 'wrap' }}>
-
-
                           <Tooltip title="Voir les notes">
                             <IconButton
                               size="small"
@@ -532,7 +539,7 @@ function MatieresTable() {
                                 if (!course._id && !course.id) return;
                                 if (window.confirm('Êtes-vous sûr de vouloir supprimer cette matière ?')) {
                                   try {
-                                    const res = await fetch(`http://localhost:8010/api/courses/${course._id || course.id}`, {
+                                    const res = await authFetch(`/courses/${course._id || course.id}`, {
                                       method: 'DELETE',
                                     });
                                     if (!res.ok) throw new Error('Erreur lors de la suppression');

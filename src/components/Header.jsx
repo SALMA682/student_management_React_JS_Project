@@ -1,16 +1,56 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import universityLogo from '../assets/univ.avif';
+import { Button } from '@mui/material';
+import LogoutIcon from '@mui/icons-material/Logout';
 
 function Header() {
-  const menuItems = [
-    { label: 'Home', path: '/' },
-    { label: 'Notes', path: '/notes' },
-    { label: 'Etudiants', path: '/etudiants' },
-    { label: 'Matières', path: '/matieres' },
-    { label: 'Diplômes', path: '/diplomas' },
-    { label: 'Statistiques', path: '/statistics' },
-    { label: 'À propos', path: '/apropos' }
-  ];
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  // Define menu items based on roles
+  const getMenuItems = () => {
+    if (!user) return [];
+
+    const menuByRole = {
+      ADMIN: [
+        { label: 'Home', path: '/' },
+        { label: 'Étudiants', path: '/students' },
+        { label: 'Matières', path: '/matieres' },
+        { label: 'Notes', path: '/notes' },
+        { label: 'Diplômes', path: '/diplomas' },
+        { label: 'Statistiques', path: '/statistics' },
+        { label: 'À propos', path: '/apropos' }
+      ],
+      SCOLARITE: [
+        { label: 'Home', path: '/' },
+        { label: 'Étudiants', path: '/students' },
+        { label: 'Matières', path: '/matieres' },
+        { label: 'Notes', path: '/notes' },
+        { label: 'Statistiques', path: '/statistics' }
+      ],
+      TEACHER: [
+        { label: 'Home', path: '/' },
+        { label: 'Matières', path: '/matieres' },
+        { label: 'Notes', path: '/notes' },
+        { label: 'Statistiques', path: '/statistics' }
+      ],
+      STUDENT: [
+        { label: 'Home', path: '/' },
+        { label: 'Mes Notes', path: '/notes' },
+        { label: 'Statistiques', path: '/statistics' }
+      ]
+    };
+
+    return menuByRole[user.role] || [];
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const menuItems = getMenuItems();
 
   return (
     <header>
@@ -22,7 +62,8 @@ function Header() {
             gap: '20px',
             listStyle: 'none',
             margin: 0,
-            padding: 0
+            padding: 0,
+            alignItems: 'center'
           }}
         >
           {menuItems.map(item => (
@@ -42,6 +83,33 @@ function Header() {
               </NavLink>
             </li>
           ))}
+
+          {/* User info and logout button */}
+          {user && (
+            <>
+              <li style={{ marginLeft: 'auto', color: '#aaa', fontSize: '0.9rem' }}>
+                {user.firstname || user.email} ({user.role})
+              </li>
+              <li>
+                <Button
+                  onClick={handleLogout}
+                  startIcon={<LogoutIcon />}
+                  sx={{
+                    color: '#ff5252',
+                    borderColor: '#ff5252',
+                    '&:hover': {
+                      borderColor: '#d32f2f',
+                      backgroundColor: 'rgba(255, 82, 82, 0.1)'
+                    }
+                  }}
+                  variant="outlined"
+                  size="small"
+                >
+                  Déconnexion
+                </Button>
+              </li>
+            </>
+          )}
         </ul>
       </nav>
 

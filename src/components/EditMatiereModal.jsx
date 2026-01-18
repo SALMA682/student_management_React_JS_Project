@@ -7,8 +7,7 @@ import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-
-const API_BASE_URL = "http://localhost:8010/api";
+import { authFetch } from '../utils/api';
 
 function EditMatiereModal({ open, onClose, matiere, onEdited }) {
   const [name, setName] = useState('');
@@ -28,10 +27,10 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
       setDescription(matiere.description || '');
       setCurrentSyllabus(matiere.syllabus || null);
       setSyllabusFile(null);
-      
+
       // Extraire les IDs des pré-requis
       if (matiere.prerequisites) {
-        const prereqIds = matiere.prerequisites.map(p => 
+        const prereqIds = matiere.prerequisites.map(p =>
           typeof p === 'string' ? p : (p._id || p.id)
         );
         setPrerequisites(prereqIds);
@@ -44,7 +43,7 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
   useEffect(() => {
     if (open) {
       // Charger la liste des matières disponibles pour les pré-requis
-      fetch(`${API_BASE_URL}/courses`)
+      authFetch('/courses')
         .then(res => res.json())
         .then(data => setAvailableCourses(data))
         .catch(err => console.error('Erreur lors du chargement des matières:', err));
@@ -69,28 +68,28 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    
+
     try {
       const formData = new FormData();
       formData.append('name', name);
       formData.append('code', code);
       formData.append('description', description);
       formData.append('prerequisites', JSON.stringify(prerequisites));
-      
+
       if (syllabusFile) {
         formData.append('syllabus', syllabusFile);
       }
 
-      const res = await fetch(`${API_BASE_URL}/courses/${matiere._id || matiere.id}`, {
+      const res = await authFetch(`/courses/${matiere._id || matiere.id}`, {
         method: 'PUT',
         body: formData,
       });
-      
+
       if (!res.ok) {
         const errorData = await res.json();
         throw new Error(errorData.message || 'Erreur lors de la modification');
       }
-      
+
       const updated = await res.json();
       onEdited && onEdited(updated);
       onClose();
@@ -110,10 +109,10 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
   if (!matiere) return null;
 
   return (
-    <Dialog 
-      open={open} 
-      onClose={handleClose} 
-      maxWidth="sm" 
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth="sm"
       fullWidth
       PaperProps={{
         sx: {
@@ -122,9 +121,9 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
         }
       }}
     >
-      <DialogTitle 
-        sx={{ 
-          color: '#61dafb', 
+      <DialogTitle
+        sx={{
+          color: '#61dafb',
           fontWeight: 'bold',
           fontSize: '1.5rem',
           borderBottom: '2px solid #444',
@@ -133,7 +132,7 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
       >
         Modifier la matière
       </DialogTitle>
-      
+
       <DialogContent sx={{ paddingTop: '24px !important' }}>
         <form id="edit-matiere-form" onSubmit={handleEdit} className="add-course-form">
           {/* Nom de la matière */}
@@ -166,6 +165,7 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
             variant="outlined"
             placeholder="Ex: MATH101"
             sx={{
+              marginTop: '16px',
               '& .MuiOutlinedInput-root': {
                 '& fieldset': { borderColor: '#61dafb' },
                 '&:hover fieldset': { borderColor: '#4aa8cc' },
@@ -188,6 +188,7 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
             variant="outlined"
             placeholder="Décrivez brièvement la matière..."
             sx={{
+              marginTop: '16px',
               '& .MuiOutlinedInput-root': {
                 '& fieldset': { borderColor: '#61dafb' },
                 '&:hover fieldset': { borderColor: '#4aa8cc' },
@@ -200,12 +201,12 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
           />
 
           {/* Upload Syllabus */}
-          <div className="file-upload-wrapper">
-            <label className="file-upload-label">
+          <div className="file-upload-wrapper" style={{ marginTop: '16px' }}>
+            <label className="file-upload-label" style={{ display: 'block', marginBottom: '8px', color: '#e0e0e0' }}>
               Syllabus (PDF)
               {currentSyllabus && !syllabusFile && (
-                <span style={{ 
-                  color: '#4caf50', 
+                <span style={{
+                  color: '#4caf50',
                   marginLeft: '8px',
                   fontSize: '0.85rem',
                   display: 'inline-flex',
@@ -232,15 +233,15 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
               }}
             />
             {syllabusFile && (
-              <div className="file-selected-info">
+              <div className="file-selected-info" style={{ marginTop: '8px', color: '#61dafb', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <PictureAsPdfIcon sx={{ fontSize: 18 }} />
                 <span>Nouveau fichier : {syllabusFile.name}</span>
               </div>
             )}
             {!syllabusFile && currentSyllabus && (
-              <div style={{ 
-                color: '#888', 
-                fontSize: '0.85rem', 
+              <div style={{
+                color: '#888',
+                fontSize: '0.85rem',
                 marginTop: '8px',
                 fontStyle: 'italic'
               }}>
@@ -250,8 +251,8 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
           </div>
 
           {/* Pré-requis */}
-          <div className="prerequisites-wrapper">
-            <label className="prerequisites-label">
+          <div className="prerequisites-wrapper" style={{ marginTop: '16px' }}>
+            <label className="prerequisites-label" style={{ display: 'block', marginBottom: '8px', color: '#e0e0e0' }}>
               Pré-requis (optionnel)
             </label>
             <select
@@ -275,8 +276,8 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
               {availableCourses
                 .filter(course => (course._id || course.id) !== (matiere._id || matiere.id))
                 .map(course => (
-                  <option 
-                    key={course._id || course.id} 
+                  <option
+                    key={course._id || course.id}
                     value={course._id || course.id}
                     style={{
                       padding: '8px',
@@ -288,14 +289,15 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
                 ))
               }
             </select>
-            <p className="prerequisites-hint">
+            <p className="prerequisites-hint" style={{ fontSize: '0.8rem', color: '#888', marginTop: '4px' }}>
               Maintenez Ctrl (ou Cmd sur Mac) pour sélectionner plusieurs matières
             </p>
           </div>
 
           {error && (
-            <div style={{ 
-              color: "#ff5252", 
+            <div style={{
+              marginTop: '16px',
+              color: "#ff5252",
               fontWeight: 500,
               padding: '12px',
               backgroundColor: 'rgba(255, 82, 82, 0.1)',
@@ -309,13 +311,12 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
       </DialogContent>
 
       <DialogActions sx={{ padding: '16px 24px', borderTop: '1px solid #444' }}>
-        <Button 
+        <Button
           onClick={handleClose}
-          className="cancel-btn"
-          sx={{ 
+          sx={{
             color: '#888',
             border: '1px solid #888',
-            '&:hover': { 
+            '&:hover': {
               color: '#aaa',
               borderColor: '#aaa',
               backgroundColor: 'rgba(136, 136, 136, 0.1)'
@@ -324,16 +325,15 @@ function EditMatiereModal({ open, onClose, matiere, onEdited }) {
         >
           Annuler
         </Button>
-        <Button 
+        <Button
           type="submit"
           form="edit-matiere-form"
           disabled={loading || !name || !code}
-          className="details-btn"
-          sx={{ 
-            background: loading || !name || !code ? '#444 !important' : '#61dafb !important',
+          sx={{
+            backgroundColor: loading || !name || !code ? '#444 !important' : '#61dafb !important',
             color: loading || !name || !code ? '#888 !important' : '#222 !important',
             '&:hover': {
-              background: loading || !name || !code ? '#444 !important' : '#4aa8cc !important'
+              backgroundColor: loading || !name || !code ? '#444 !important' : '#4aa8cc !important'
             }
           }}
         >

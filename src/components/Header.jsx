@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useState } from 'react';
 import universityLogo from '../assets/univ.avif';
 import { Button } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -53,17 +54,18 @@ function Header() {
   const menuItems = getMenuItems();
 
   return (
-    <header>
+    <header style={{ margin: '1.5rem 0' }}>
       {/* MENU À GAUCHE */}
       <nav>
         <ul
           style={{
             display: 'flex',
-            gap: '20px',
+            gap: '18px',
             listStyle: 'none',
             margin: 0,
             padding: 0,
-            alignItems: 'center'
+            alignItems: 'center',
+            flexWrap: 'wrap'
           }}
         >
           {menuItems.map(item => (
@@ -76,7 +78,9 @@ function Header() {
                   fontWeight: isActive ? 'bold' : '500',
                   color: isActive ? '#61dafb' : '#e0e0e0',
                   borderBottom: isActive ? '2px solid #61dafb' : 'none',
-                  paddingBottom: '4px'
+                  paddingBottom: '4px',
+                  fontSize: '1rem',
+                  whiteSpace: 'nowrap'
                 })}
               >
                 {item.label}
@@ -114,20 +118,21 @@ function Header() {
       </nav>
 
       {/* CONTENU CENTRÉ */}
-      <div className="header-center">
+      <div className="header-center" style={{ marginTop: '1.5rem' }}>
         <img
           src={universityLogo}
           alt="University logo"
           style={{
-            width: '200px',
-            height: '200px',
+            width: '150px',
+            height: '150px',
             objectFit: 'cover',
-            borderRadius: '8px'
+            borderRadius: '8px',
+            marginBottom: '1rem'
           }}
         />
 
-        <h1>Introduction à React</h1>
-        <h2>À la découverte des premières notions de React</h2>
+        <h1 style={{ fontSize: '3.5rem', margin: '0.5rem 0' }}>Introduction à React</h1>
+        <h2 style={{ fontSize: '1.4rem', margin: '0.5rem 0' }}>À la découverte des premières notions de React</h2>
       </div>
     </header>
   );

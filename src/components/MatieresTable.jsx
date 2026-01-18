@@ -24,6 +24,7 @@ import IconButton from '@mui/material/IconButton';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import Modal from './Modal';
 import AddMatiereModal from './AddMatiereModal';
 import EditMatiereModal from './EditMatiereModal';
 import Modal from './Modal';
@@ -210,7 +211,8 @@ function MatieresTable() {
       student: row.student ? `${row.student.firstname} ${row.student.lastname}` : '',
       id: row.student ? row.student.id : '',
       grade: row.grade,
-      date: row.date
+      date: row.date,
+      professor: row.course && row.course.professor ? row.course.professor : null
     }));
   };
 
@@ -244,7 +246,6 @@ function MatieresTable() {
       alert('Aucun syllabus disponible pour cette matière');
     }
   };
-
 
   return (
     <>
@@ -411,6 +412,26 @@ function MatieresTable() {
                       fontSize: '1.1rem'
                     }}
                   >
+                    Professeur
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{
+                      color: '#61dafb',
+                      fontWeight: 'bold',
+                      fontSize: '1.1rem'
+                    }}
+                  >
+                    Professeur référent
+                  </TableCell>
+                  <TableCell
+                    align="center"
+                    sx={{
+                      color: '#61dafb',
+                      fontWeight: 'bold',
+                      fontSize: '1.1rem'
+                    }}
+                  >
                     Action
                   </TableCell>
                 </TableRow>
@@ -418,7 +439,7 @@ function MatieresTable() {
               <TableBody>
                 {paginatedData.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ color: '#888', padding: '40px' }}>
+                    <TableCell colSpan={10} align="center" sx={{ color: '#888', padding: '40px' }}>
                       Aucun résultat trouvé
                     </TableCell>
                   </TableRow>
@@ -503,6 +524,12 @@ function MatieresTable() {
                       </TableCell>
                       <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
                         {course.average === '-' ? '-' : course.average.toFixed(2)}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {course.professor ? `${course.professor.firstname} ${course.professor.lastname}` : '-'}
+                      </TableCell>
+                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                        {course.referentProfessor ? `${course.referentProfessor.firstname} ${course.referentProfessor.lastname}` : '-'}
                       </TableCell>
                       <TableCell align="center">
                         <div style={{ display: 'flex', gap: '5px', justifyContent: 'center', flexWrap: 'wrap' }}>

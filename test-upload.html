@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Upload Photo</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #282c34; color: white; }
+        input, button { margin: 10px 0; padding: 10px; }
+        #result { margin-top: 20px; padding: 20px; background: #1e1e1e; border-radius: 8px; }
+        .success { color: #4caf50; }
+        .error { color: #ff5252; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Upload Photo Étudiant</h1>
+    
+    <form id="testForm">
+        <div><input type="number" id="id" placeholder="ID (ex: 999)" required></div>
+        <div><input type="text" id="firstname" placeholder="Prénom" required></div>
+        <div><input type="text" id="lastname" placeholder="Nom" required></div>
+        <div><input type="text" id="promotion" placeholder="Promotion" required></div>
+        <div><input type="text" id="street" placeholder="Rue"></div>
+        <div><input type="text" id="city" placeholder="Ville"></div>
+        <div><input type="text" id="zipCode" placeholder="Code Postal"></div>
+        <div><input type="text" id="country" placeholder="Pays"></div>
+        <div><input type="file" id="photo" accept="image/*"></div>
+        <button type="submit">Tester Ajout</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('id', document.getElementById('id').value);
+            formData.append('firstname', document.getElementById('firstname').value);
+            formData.append('lastname', document.getElementById('lastname').value);
+            formData.append('promotion', document.getElementById('promotion').value);
+            formData.append('diploma', '');
+            formData.append('street', document.getElementById('street').value);
+            formData.append('city', document.getElementById('city').value);
+            formData.append('zipCode', document.getElementById('zipCode').value);
+            formData.append('country', document.getElementById('country').value);
+            formData.append('grades', '[]');
+            
+            const photoFile = document.getElementById('photo').files[0];
+            if (photoFile) {
+                formData.append('photo', photoFile);
+                console.log('📸 Photo ajoutée:', photoFile.name, photoFile.size, 'bytes');
+            }
+            
+            const result = document.getElementById('result');
+            result.innerHTML = '⏳ Envoi en cours...';
+            
+            try {
+                console.log('🚀 Envoi vers:', 'http://localhost:8010/api/students');
+                console.log('📦 FormData:', Array.from(formData.entries()));
+                
+                const response = await fetch('http://localhost:8010/api/students', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                console.log('✅ Réponse:', data);
+                
+                if (response.ok) {
+                    result.innerHTML = `
+                        <div class="success">
+                            <h3>✅ Succès!</h3>
+                            <p><strong>ID:</strong> ${data.student.id}</p>
+                            <p><strong>Nom:</strong> ${data.student.firstname} ${data.student.lastname}</p>
+                            <p><strong>Photo:</strong> ${data.student.photo || 'Non uploadée'}</p>
+                            <p><strong>Adresse:</strong> ${JSON.stringify(data.student.address)}</p>
+                            ${data.student.photo ? `
+                                <img src="http://localhost:8010${data.student.photo}" 
+                                     style="max-width: 200px; border: 2px solid #4caf50; border-radius: 8px;">
+                            ` : ''}
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `<div class="error">❌ Erreur: ${data.error || data.message}</div>`;
+                }
+            } catch (error) {
+                console.error('❌ Erreur:', error);
+                result.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>

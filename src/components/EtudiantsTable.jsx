@@ -42,33 +42,13 @@ function EtudiantsTable() {
           authFetch('/grades')
         ]);
 
-<<<<<<< HEAD
         if (!studentsRes.ok || !gradesRes.ok) {
           throw new Error('Erreur lors du chargement des données');
         }
-=======
-        if (!studentsRes.ok || !gradesRes.ok) throw new Error('Erreur lors du chargement des données');
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
 
         const studentsData = await studentsRes.json();
         const gradesDataResult = await gradesRes.json();
 
-<<<<<<< HEAD
-        setStudents(Array.isArray(studentsData) ? studentsData : []);
-        setGradesData(Array.isArray(gradesDataResult) ? gradesDataResult : []);
-        setError(null);
-      } catch (err) {
-        setError(err.message);
-        console.error('Erreur API:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-=======
         console.log('📊 Données étudiants reçues:', studentsData);
         console.log('📸 Photos des étudiants:', studentsData.map(s => ({
           name: `${s.firstname} ${s.lastname}`,
@@ -103,7 +83,6 @@ function EtudiantsTable() {
   };
 
   // ✅ Map & filter students
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
   const mappedStudents = students
     .map(s => ({
       _id: s._id || s.id,
@@ -113,15 +92,9 @@ function EtudiantsTable() {
     }))
     .filter(s => s.firstname && s.lastname);
 
-<<<<<<< HEAD
   // Fonction de tri
   const handleSort = (key) => {
     setSortConfig((prev) => ({
-=======
-  // ✅ Sorting
-  const handleSort = key => {
-    setSortConfig(prev => ({
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
       key,
       direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
     }));
@@ -165,21 +138,6 @@ function EtudiantsTable() {
   const startIndex = (currentPage - 1) * rowsPerPage;
   const paginatedData = filteredData.slice(startIndex, startIndex + rowsPerPage);
 
-<<<<<<< HEAD
-  const handlePageChange = (event, value) => {
-    setCurrentPage(value);
-  };
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
-
-  const handleOpenModal = student => {
-    setSelectedStudent(student);
-    setModalOpen(true);
-  };
-
-=======
   const handlePageChange = (event, value) => setCurrentPage(value);
 
   // ✅ Reset page when search changes
@@ -194,20 +152,13 @@ function EtudiantsTable() {
     setModalOpen(true);
   };
 
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
   const handleCloseModal = () => {
     setModalOpen(false);
     setSelectedStudent(null);
   };
 
-<<<<<<< HEAD
-  const handleEdit = (student) => {
-    navigate('/ajouter-etudiant', { state: { student } });
-  };
-=======
   // ✅ Actions
   const handleEdit = student => navigate('/ajouter-etudiant', { state: { student } });
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
 
   const handleDelete = async (studentId) => {
     if (window.confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')) {
@@ -226,14 +177,8 @@ function EtudiantsTable() {
           setStudents(Array.isArray(studentsData) ? studentsData : []);
           alert('Étudiant supprimé avec succès!');
         } else {
-<<<<<<< HEAD
-          const errorText = await response.text();
-          console.error('🔴 Erreur:', errorText);
-          alert('Erreur: ' + errorText);
-=======
           const text = await response.text();
           alert('Erreur : ' + text);
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
         }
       } catch (error) {
         console.error('🔴 Erreur catch:', error);
@@ -242,22 +187,7 @@ function EtudiantsTable() {
     }
   };
 
-<<<<<<< HEAD
-  const getStudentCourses = () => {
-    if (!selectedStudent) return [];
-    return gradesData
-      .filter(row => row.student && row.student._id === selectedStudent._id)
-      .map(row => ({
-        course: row.course.name,
-        grade: row.grade,
-        date: row.date,
-      }))
-      .sort((a, b) => a.course.localeCompare(b.course));
-  };
-
-=======
   // ✅ RENDER
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px' }}>
       {/* Barre de recherche */}
@@ -378,98 +308,6 @@ function EtudiantsTable() {
                     </TableCell>
                   </TableRow>
                 ) : (
-<<<<<<< HEAD
-                  paginatedData.map((student) => (
-                    <TableRow
-                      key={student._id}
-                      sx={{
-                        borderBottom: '1px solid #444',
-                        '&:hover': { backgroundColor: '#383838' }
-                      }}
-                    >
-                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                        {student.id}
-                      </TableCell>
-                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                        {student.firstname}
-                      </TableCell>
-                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                        {student.lastname}
-                      </TableCell>
-                      <TableCell align="center">
-                        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
-                          <Button
-                            variant="contained"
-                            size="medium"
-                            onClick={() => handleOpenModal(student)}
-                            sx={{
-                              backgroundColor: '#61dafb',
-                              color: '#000',
-                              fontWeight: 'bold',
-                              textTransform: 'uppercase',
-                              '&:hover': { backgroundColor: '#4aa8cc' },
-                            }}
-                          >
-                            Détails
-                          </Button>
-                          <Button
-                            variant="outlined"
-                            size="medium"
-                            onClick={() => {
-                              window.open(`${window.location.protocol}//${window.location.hostname}:8010/api/statistics/student-report/${student._id}`, '_blank');
-                            }}
-                            sx={{
-                              borderColor: '#4caf50',
-                              color: '#4caf50',
-                              fontWeight: 'bold',
-                              textTransform: 'capitalize',
-                              '&:hover': {
-                                borderColor: '#388e3c',
-                                backgroundColor: 'rgba(76, 175, 80, 0.1)'
-                              },
-                            }}
-                          >
-                            Bulletin
-                          </Button>
-                          <Button
-                            variant="outlined"
-                            size="medium"
-                            onClick={() => handleEdit(student)}
-                            sx={{
-                              borderColor: '#61dafb',
-                              color: '#61dafb',
-                              fontWeight: 'bold',
-                              textTransform: 'capitalize',
-                              '&:hover': {
-                                borderColor: '#4aa8cc',
-                                backgroundColor: 'rgba(97, 218, 251, 0.1)'
-                              },
-                            }}
-                          >
-                            Modifier
-                          </Button>
-                          <Button
-                            variant="outlined"
-                            size="medium"
-                            onClick={() => handleDelete(student._id || student.id)}
-                            sx={{
-                              borderColor: '#ff5252',
-                              color: '#ff5252',
-                              fontWeight: 'bold',
-                              textTransform: 'capitalize',
-                              '&:hover': {
-                                borderColor: '#d32f2f',
-                                backgroundColor: 'rgba(255, 82, 82, 0.1)'
-                              },
-                            }}
-                          >
-                            Supprimer
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-=======
                   paginatedData.map((student) => {
                     const photoUrl = student.photo ? `http://localhost:8010${student.photo}` : null;
                     return (
@@ -531,7 +369,6 @@ function EtudiantsTable() {
                       </TableRow>
                     );
                   })
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
                 )}
               </TableBody>
             </Table>
@@ -540,18 +377,9 @@ function EtudiantsTable() {
           <Modal
             open={modalOpen}
             onClose={handleCloseModal}
-<<<<<<< HEAD
-            title={
-              selectedStudent
-                ? `Matières de ${selectedStudent.firstname} ${selectedStudent.lastname}`
-                : 'Détails'
-            }
-            data={getStudentCourses()}
-=======
             title={selectedStudent ? `Détails de ${selectedStudent.firstname} ${selectedStudent.lastname}` : 'Détails'}
             data={getStudentCourses()}
             studentData={selectedStudent}
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
             columns={[
               { key: 'course', label: 'Matière' },
               { key: 'grade', label: 'Note' },
@@ -561,25 +389,7 @@ function EtudiantsTable() {
 
           {filteredData.length > 0 && (
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '30px' }}>
-<<<<<<< HEAD
-              <Pagination
-                count={totalPages}
-                page={currentPage}
-                onChange={handlePageChange}
-                sx={{
-                  '& .MuiPaginationItem-root': {
-                    color: '#61dafb',
-                  },
-                  '& .Mui-selected': {
-                    backgroundColor: '#61dafb !important',
-                    color: '#000',
-                  },
-                }}
-                size="large"
-              />
-=======
               <Pagination count={totalPages} page={currentPage} onChange={handlePageChange} sx={{ '& .MuiPaginationItem-root': { color: '#61dafb' }, '& .Mui-selected': { backgroundColor: '#61dafb !important', color: '#000' } }} size="large" />
->>>>>>> e6437af (Redirecting each user to his personnal space and dashboards)
             </div>
           )}
 

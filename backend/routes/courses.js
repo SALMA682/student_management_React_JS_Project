@@ -7,7 +7,6 @@ const fs = require('fs');
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadDir = './uploads/syllabus/';
-    // Créer le dossier s'il n'existe pas
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
@@ -21,7 +20,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // Limite à 10MB
+  limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype === 'application/pdf') {
       cb(null, true);
@@ -45,25 +44,41 @@ function getAll(req, res) {
     });
 }
 
+// ✅ AJOUT: Get a single course by ID
+async function getById(req, res) {
+  try {
+    const course = await Course.findById(req.params.id)
+      .populate('professor', 'firstname lastname email specialization')
+      .populate('referentProfessor', 'firstname lastname email specialization')
+      .populate('prerequisites', 'name code');
+
+    if (!course) {
+      return res.status(404).json({ message: "Matière non trouvée" });
+    }
+
+    res.json(course);
+  } catch (err) {
+    res.status(500).json({ message: "Erreur lors de la récupération de la matière", error: err.message });
+  }
+}
+
 // Create a new course
 async function create(req, res) {
   try {
     const { name, code, professor, referentProfessor, description } = req.body;
-    
+
     let course = new Course({
       name,
       code,
       description,
-      professor, // ✅ Professeur qui enseigne
-      referentProfessor // ✅ Professeur référent
+      professor,
+      referentProfessor
     });
 
-    // Gestion du syllabus uploadé
     if (req.file) {
       course.syllabus = req.file.path;
     }
-    
-    // Gestion des pré-requis
+
     if (req.body.prerequisites) {
       try {
         course.prerequisites = JSON.parse(req.body.prerequisites);
@@ -78,11 +93,9 @@ async function create(req, res) {
       .populate('referentProfessor', 'firstname lastname email specialization')
       .populate('prerequisites', 'name code');
 
-    // Générer des notes aléatoires pour chaque étudiant
     const students = await Student.find();
     const notes = [];
     students.forEach((student) => {
-      // 70% de chances d'avoir une note
       if (Math.random() > 0.3) {
         notes.push({
           student: student._id,
@@ -95,9 +108,7 @@ async function create(req, res) {
 
     if (notes.length > 0) {
       await Grade.insertMany(notes);
-      console.log(
-        `✅ Généré ${notes.length} notes pour la matière ${savedCourse.name}`
-      );
+      console.log(`✅ Généré ${notes.length} notes pour la matière ${savedCourse.name}`);
     }
 
     res.status(201).json(populatedCourse);
@@ -120,17 +131,14 @@ async function update(req, res) {
       referentProfessor
     };
 
-    // Si un nouveau fichier est uploadé
     if (req.file) {
-      // Supprimer l'ancien fichier si il existe
       const oldCourse = await Course.findById(id);
       if (oldCourse && oldCourse.syllabus && fs.existsSync(oldCourse.syllabus)) {
         fs.unlinkSync(oldCourse.syllabus);
       }
       updateData.syllabus = req.file.path;
     }
-    
-    // Gestion des pré-requis
+
     if (req.body.prerequisites) {
       try {
         updateData.prerequisites = JSON.parse(req.body.prerequisites);
@@ -164,14 +172,11 @@ async function remove(req, res) {
       return res.status(404).json({ message: "Matière non trouvée" });
     }
 
-    // Supprimer le fichier syllabus si il existe
     if (course.syllabus && fs.existsSync(course.syllabus)) {
       fs.unlinkSync(course.syllabus);
     }
 
-    // Supprimer aussi les notes associées
     await Grade.deleteMany({ course: id });
-
     await Course.findByIdAndDelete(id);
 
     res.json({ message: "Matière supprimée", id });
@@ -184,7 +189,7 @@ async function remove(req, res) {
 async function getCoursesByProfessor(req, res) {
   try {
     const professorId = req.params.professorId;
-    
+
     const courses = await Course.find({ professor: professorId })
       .populate('professor', 'firstname lastname email specialization')
       .populate('referentProfessor', 'firstname lastname email specialization')
@@ -201,19 +206,29 @@ async function downloadSyllabus(req, res) {
   try {
     const id = req.params.id;
     const course = await Course.findById(id);
-    
+
     if (!course || !course.syllabus) {
       return res.status(404).json({ message: "Syllabus non trouvé" });
     }
-    
+
     if (!fs.existsSync(course.syllabus)) {
       return res.status(404).json({ message: "Fichier syllabus introuvable" });
     }
-    
+
     res.download(course.syllabus, `syllabus_${course.code || course.name}.pdf`);
   } catch (err) {
     res.status(500).json({ message: "Erreur lors du téléchargement", error: err.message });
   }
 }
 
-module.exports = { getAll, create, update, remove, getCoursesByProfessor, downloadSyllabus, upload };
+// ✅ MODIFIÉ: Ajout de getById dans l'export
+module.exports = {
+  getAll,
+  getById,  // ✅ AJOUTÉ
+  create,
+  update,
+  remove,
+  getCoursesByProfessor,
+  downloadSyllabus,
+  upload
+};

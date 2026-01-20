@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Photo Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #282c34;
+            color: white;
+        }
+        .test-box {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #61dafb;
+            border-radius: 8px;
+        }
+        img {
+            max-width: 300px;
+            border: 3px solid #61dafb;
+        }
+        .success { color: #4caf50; }
+        .error { color: #ff5252; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Test d'accès aux photos</h1>
+    
+    <div class="test-box">
+        <h2>Test 1: Via /api/uploads/</h2>
+        <img 
+            id="img1"
+            src="http://localhost:8010/api/uploads/student-1768438543926-619742856.jpg"
+            onload="document.getElementById('status1').className='success'; document.getElementById('status1').textContent='✅ Photo chargée avec succès!'"
+            onerror="document.getElementById('status1').className='error'; document.getElementById('status1').textContent='❌ Erreur de chargement'"
+        >
+        <p id="status1">⏳ Chargement...</p>
+        <p><strong>URL:</strong> http://localhost:8010/api/uploads/student-1768438543926-619742856.jpg</p>
+    </div>
+    
+    <div class="test-box">
+        <h2>Test 2: Via /uploads/</h2>
+        <img 
+            id="img2"
+            src="http://localhost:8010/uploads/student-1768438543926-619742856.jpg"
+            onload="document.getElementById('status2').className='success'; document.getElementById('status2').textContent='✅ Photo chargée avec succès!'"
+            onerror="document.getElementById('status2').className='error'; document.getElementById('status2').textContent='❌ Erreur de chargement'"
+        >
+        <p id="status2">⏳ Chargement...</p>
+        <p><strong>URL:</strong> http://localhost:8010/uploads/student-1768438543926-619742856.jpg</p>
+    </div>
+    
+    <div class="test-box">
+        <h2>📝 Instructions</h2>
+        <ol>
+            <li>Assurez-vous que le serveur backend tourne sur le port 8010</li>
+            <li>Ouvrez cette page: <code>http://localhost:8010/test.html</code></li>
+            <li>Vérifiez quelle URL fonctionne (Test 1 ou Test 2)</li>
+            <li>Ouvrez la console du navigateur (F12) pour voir les erreurs détaillées</li>
+        </ol>
+    </div>
+</body>
+</html>

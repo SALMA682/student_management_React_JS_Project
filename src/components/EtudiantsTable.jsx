@@ -1,6 +1,6 @@
 // EtudiantsTable Component - Fixed syntax
 import * as React from 'react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -14,12 +14,15 @@ import Pagination from '@mui/material/Pagination';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
+import Avatar from '@mui/material/Avatar';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import Modal from './Modal';
 import { authFetch } from '../utils/api';
 
 function EtudiantsTable() {
+  const navigate = useNavigate();
+
   const [students, setStudents] = useState([]);
   const [gradesData, setGradesData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,8 +32,8 @@ function EtudiantsTable() {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
+
   const rowsPerPage = 10;
-  const navigate = useNavigate();
 
   // ✅ Fetch data - UN SEUL useEffect
   useEffect(() => {
@@ -42,12 +45,10 @@ function EtudiantsTable() {
           authFetch('/grades')
         ]);
 
-        if (!studentsRes.ok || !gradesRes.ok) {
-          throw new Error('Erreur lors du chargement des données');
-        }
+      if (!studentsRes.ok || !gradesRes.ok) throw new Error('Erreur lors du chargement des données');
 
-        const studentsData = await studentsRes.json();
-        const gradesDataResult = await gradesRes.json();
+      const studentsData = await studentsRes.json();
+      const gradesDataResult = await gradesRes.json();
 
         console.log('📊 Données étudiants reçues:', studentsData);
         console.log('📸 Photos des étudiants:', studentsData.map(s => ({
@@ -65,7 +66,8 @@ function EtudiantsTable() {
       }
     };
 
-    fetchData();
+  useEffect(() => {
+    fetchStudents();
   }, []);
 
   // ✅ Get Student Courses with Professor
@@ -73,11 +75,11 @@ function EtudiantsTable() {
     if (!selectedStudent) return [];
     return gradesData
       .filter(row => row.student && row.student._id === selectedStudent._id)
-      .map(row => ({
-        course: row.course.name,
-        grade: row.grade,
+      .map(row => ({ 
+        course: row.course.name, 
+        grade: row.grade, 
         date: row.date,
-        professor: row.course.professor
+        professor: row.course.professor // ✅ Professeur inclus
       }))
       .sort((a, b) => a.course.localeCompare(b.course));
   };
@@ -85,35 +87,35 @@ function EtudiantsTable() {
   // ✅ Map & filter students
   const mappedStudents = students
     .map(s => ({
+      ...s,
       _id: s._id || s.id,
       id: s.id || s._id || '',
       firstname: s.firstname || s.firstName || '',
       lastname: s.lastname || s.lastName || '',
+      photo: s.photo || null,
+      address: s.address || { street: '', city: '', zipCode: '', country: '' }
     }))
     .filter(s => s.firstname && s.lastname);
 
-  // Fonction de tri
-  const handleSort = (key) => {
-    setSortConfig((prev) => ({
+  // --- Sorting ---
+  const handleSort = key => {
+    setSortConfig(prev => ({
       key,
-      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
+      direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc'
     }));
   };
 
   const SortIcon = ({ column }) => {
-    if (sortConfig.key !== column) {
-      return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18, marginLeft: 4 }} />;
-    }
+    if (sortConfig.key !== column) return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18, marginLeft: 4 }} />;
     return sortConfig.direction === 'asc'
       ? <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />
       : <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />;
   };
 
-  // Données triées
-  const sortedData = React.useMemo(() => {
-    let sortableData = [...mappedStudents];
+  const sortedData = useMemo(() => {
+    let sortable = [...mappedStudents];
     if (sortConfig.key) {
-      sortableData.sort((a, b) => {
+      sortable.sort((a, b) => {
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
         if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
@@ -121,16 +123,15 @@ function EtudiantsTable() {
         return 0;
       });
     }
-    return sortableData;
+    return sortable;
   }, [mappedStudents, sortConfig]);
 
-  // Données filtrées
   const filteredData = sortedData.filter(student => {
     const searchLower = searchTerm.toLowerCase();
     return (
-      (student.id && student.id.toString().includes(searchLower)) ||
-      (student.firstname && student.firstname.toLowerCase().includes(searchLower)) ||
-      (student.lastname && student.lastname.toLowerCase().includes(searchLower))
+      student.id.toString().includes(searchLower) ||
+      student.firstname.toLowerCase().includes(searchLower) ||
+      student.lastname.toLowerCase().includes(searchLower)
     );
   });
 
@@ -151,10 +152,10 @@ function EtudiantsTable() {
     setSelectedStudent(student);
     setModalOpen(true);
   };
-
-  const handleCloseModal = () => {
-    setModalOpen(false);
-    setSelectedStudent(null);
+  
+  const handleCloseModal = () => { 
+    setModalOpen(false); 
+    setSelectedStudent(null); 
   };
 
   // ✅ Actions
@@ -180,9 +181,8 @@ function EtudiantsTable() {
           const text = await response.text();
           alert('Erreur : ' + text);
         }
-      } catch (error) {
-        console.error('🔴 Erreur catch:', error);
-        alert('Erreur de connexion: ' + error.message);
+      } catch (err) {
+        alert('Erreur de connexion : ' + err.message);
       }
     }
   };
@@ -190,7 +190,7 @@ function EtudiantsTable() {
   // ✅ RENDER
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px' }}>
-      {/* Barre de recherche */}
+      {/* Recherche */}
       <TextField
         fullWidth
         variant="outlined"
@@ -202,15 +202,15 @@ function EtudiantsTable() {
           marginBottom: '20px',
           '& .MuiOutlinedInput-root': {
             color: '#e0e0e0',
-            '& fieldset': { borderColor: 'rgba(97, 218, 251, 0.3)' },
-            '&:hover fieldset': { borderColor: 'rgba(97, 218, 251, 0.5)' },
+            '& fieldset': { borderColor: 'rgba(97,218,251,0.3)' },
+            '&:hover fieldset': { borderColor: 'rgba(97,218,251,0.5)' },
             '&.Mui-focused fieldset': { borderColor: '#61dafb' },
           },
           '& .MuiInputBase-input': { color: '#e0e0e0' },
         }}
       />
 
-      {/* Bouton Ajouter Étudiant */}
+      {/* Ajouter */}
       <div style={{ marginBottom: '20px', textAlign: 'right' }}>
         <Button
           variant="contained"
@@ -227,11 +227,7 @@ function EtudiantsTable() {
         </Button>
       </div>
 
-      {error && (
-        <Alert severity="error" style={{ marginBottom: '20px' }}>
-          Erreur de chargement: {error}
-        </Alert>
-      )}
+      {error && <Alert severity="error" sx={{ marginBottom: '20px' }}>Erreur de chargement : {error}</Alert>}
 
       {loading ? (
         <div style={{ textAlign: 'center', padding: '40px' }}>
@@ -298,6 +294,7 @@ function EtudiantsTable() {
                   <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
                     Action
                   </TableCell>
+                  <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>Action</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -384,18 +381,26 @@ function EtudiantsTable() {
               { key: 'course', label: 'Matière' },
               { key: 'grade', label: 'Note' },
               { key: 'date', label: 'Date' },
-            ]}
+            ]} 
           />
 
           {filteredData.length > 0 && (
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '30px' }}>
-              <Pagination count={totalPages} page={currentPage} onChange={handlePageChange} sx={{ '& .MuiPaginationItem-root': { color: '#61dafb' }, '& .Mui-selected': { backgroundColor: '#61dafb !important', color: '#000' } }} size="large" />
+              <Pagination 
+                count={totalPages} 
+                page={currentPage} 
+                onChange={handlePageChange} 
+                sx={{ 
+                  '& .MuiPaginationItem-root': { color: '#61dafb' }, 
+                  '& .Mui-selected': { backgroundColor: '#61dafb !important', color: '#000' } 
+                }} 
+                size="large" 
+              />
             </div>
           )}
 
           <p style={{ textAlign: 'center', color: '#888', marginTop: '20px', fontSize: '0.95rem' }}>
-            Affichage de {startIndex + 1} à {Math.min(startIndex + rowsPerPage, filteredData.length)} sur{' '}
-            {filteredData.length} résultat(s)
+            Affichage de {startIndex + 1} à {Math.min(startIndex + rowsPerPage, filteredData.length)} sur {filteredData.length} résultat(s)
           </p>
         </>
       )}

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel, Avatar } from '@mui/material';
 import { authFetch } from '../utils/api';
+import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel, Avatar } from '@mui/material';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
 
 const FormulaireEtudiant = () => {
@@ -48,8 +49,16 @@ const FormulaireEtudiant = () => {
         id: editStudent.id || '',
         firstname: editStudent.firstname || '',
         lastname: editStudent.lastname || '',
+        promotion: editStudent.promotion || '',
         diploma: editStudent.diploma ? (typeof editStudent.diploma === 'object' ? editStudent.diploma._id : editStudent.diploma) : '',
+        street: editStudent.address?.street || '',
+        city: editStudent.address?.city || '',
+        zipCode: editStudent.address?.zipCode || '',
+        country: editStudent.address?.country || ''
       });
+      if (editStudent.photo) {
+        setPhotoPreview(`http://localhost:8010${editStudent.photo}`);
+      }
       setIsEditing(true);
       // Fetch grades for the student
       authFetch(`/grades?student=${editStudent._id}`)
@@ -95,6 +104,26 @@ const FormulaireEtudiant = () => {
     }));
   };
 
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Veuillez sélectionner une image valide');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("La taille de l'image ne doit pas dépasser 5MB");
+        return;
+      }
+      setPhotoFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleAjouter = async (e) => {
     e.preventDefault();
 
@@ -119,9 +148,12 @@ const FormulaireEtudiant = () => {
     try {
       const response = await authFetch('/students', {
         method: 'POST',
-        body: JSON.stringify(student),
+        body: formData,
       });
       if (response.ok) {
+        const data = await response.json();
+        console.log('✅ Étudiant ajouté:', data);
+        console.log('📸 Photo URL:', data.student?.photo);
         alert('Étudiant ajouté avec succès!');
         // Reset form
         setStudent({
@@ -174,7 +206,7 @@ const FormulaireEtudiant = () => {
       const url = isEditing ? `/students/${location.state.student._id}` : '/students';
       const response = await authFetch(url, {
         method,
-        body: JSON.stringify(data),
+        body: formData,
       });
       const result = await response.json();
       if (response.ok) {
@@ -195,8 +227,15 @@ const FormulaireEtudiant = () => {
       id: '',
       firstname: '',
       lastname: '',
-      diploma: ''
+      promotion: '',
+      diploma: '',
+      street: '',
+      city: '',
+      zipCode: '',
+      country: ''
     });
+    setPhotoFile(null);
+    setPhotoPreview(null);
     setGrades([{ courseId: '', grade: '' }]);
     // Redirect to Etudiants page
     navigate('/etudiants');
@@ -221,6 +260,32 @@ const FormulaireEtudiant = () => {
         <Typography variant="h4" component="h1" gutterBottom>
           {isEditing ? 'Modifier un Étudiant' : 'Ajouter un Étudiant'}
         </Typography>
+
+        {/* Photo Upload Section */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 2, borderRadius: 2, backgroundColor: '#f5f5f5' }}>
+          <Typography variant="h6">Photo de l'étudiant</Typography>
+          {photoPreview && (
+            <Avatar
+              src={photoPreview}
+              alt="Aperçu de la photo"
+              sx={{ width: 120, height: 120, border: '3px solid #1976d2' }}
+            />
+          )}
+          <Button
+            variant="contained"
+            component="label"
+            startIcon={<PhotoCamera />}
+          >
+            Choisir une photo
+            <input
+              type="file"
+              hidden
+              accept="image/*"
+              onChange={handlePhotoChange}
+            />
+          </Button>
+        </Box>
+
         <TextField
           label="ID"
           variant="outlined"

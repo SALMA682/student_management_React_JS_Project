@@ -2,14 +2,19 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import NotesTable from "./NotesTable";
 import EtudiantsTable from "./EtudiantsTable";
 import MatieresTable from "./MatieresTable";
+import ProfesseurTable from "./ProfesseurTable";
 import AProposContent from "./AProposContent";
 import Home from "./Home";
 import StudentDetail from "./StudentDetail";
 import GradeDetail from "./GradeDetail";
 import FormulaireEtudiant from "./FormulaireEtudiant";
 import Statistics from "./Statistics";
+import UEsList from "./UEsList";
+import UEValidationStatus from "./UEValidationStatus";
 import DiplomasTable from "./DiplomasTable";
-
+import AdminDashboard from "./AdminDashboard";
+import Scolarite from "./Scolarite";
+import StudentDashboard from "./StudentDashboard";
 import LoginPage from "./LoginPage";
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRedirect from "./RoleRedirect";
@@ -19,7 +24,45 @@ function Menu() {
   return (
     <main>
       <Routes>
+        {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/apropos" element={<AProposContent />} />
+
+        {/* Home - Accessible to all authenticated users */}
+        <Route 
+          path="/" 
+          element={
+            <ProtectedRoute>
+              <Home />
+            </ProtectedRoute>
+          } 
+        />
+
+        {/* Dashboards */}
+        <Route 
+          path="/admin-dashboard" 
+          element={
+            <ProtectedRoute roles={['ADMIN']}>
+              <AdminDashboard />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/scolarite" 
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
+              <Scolarite />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/student-dashboard" 
+          element={
+            <ProtectedRoute roles={['STUDENT']}>
+              <StudentDashboard />
+            </ProtectedRoute>
+          } 
+        />
 
         {/* Home - Accessible to all authenticated users */}
         <Route

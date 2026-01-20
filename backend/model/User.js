@@ -32,7 +32,11 @@ const UserSchema = new Schema({
         default: false
     },
     ssoProvider: String,
-    ssoId: String
+    ssoId: String,
+    mustChangePassword: {
+        type: Boolean,
+        default: false
+    }
 }, { timestamps: true });
 
 // ✅ Pre-save hook to hash password

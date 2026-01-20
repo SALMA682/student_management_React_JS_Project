@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
+import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel, Avatar } from '@mui/material';
 import { authFetch } from '../utils/api';
 import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel, Avatar } from '@mui/material';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
@@ -10,6 +10,8 @@ const FormulaireEtudiant = () => {
     id: '',
     firstname: '',
     lastname: '',
+    email: '',
+    password: '',
     promotion: '',
     diploma: '',
     street: '',
@@ -124,11 +126,13 @@ const FormulaireEtudiant = () => {
 
   const handleAjouter = async (e) => {
     e.preventDefault();
-    
+
     const formData = new FormData();
     formData.append('id', student.id);
     formData.append('firstname', student.firstname);
     formData.append('lastname', student.lastname);
+    formData.append('email', student.email);
+    formData.append('password', student.password);
     formData.append('promotion', student.promotion);
     formData.append('diploma', student.diploma);
     formData.append('street', student.street);
@@ -136,11 +140,11 @@ const FormulaireEtudiant = () => {
     formData.append('zipCode', student.zipCode);
     formData.append('country', student.country);
     formData.append('grades', JSON.stringify(grades.filter(g => g.courseId && g.grade !== '')));
-    
+
     if (photoFile) {
       formData.append('photo', photoFile);
     }
-    
+
     try {
       const response = await authFetch('/students', {
         method: 'POST',
@@ -156,6 +160,8 @@ const FormulaireEtudiant = () => {
           id: '',
           firstname: '',
           lastname: '',
+          email: '',
+          password: '',
           promotion: '',
           diploma: '',
           street: '',
@@ -165,7 +171,7 @@ const FormulaireEtudiant = () => {
         });
         setPhotoFile(null);
         setPhotoPreview(null);
-        setGrades([{courseId: '', grade: ''}]);
+        setGrades([{ courseId: '', grade: '' }]);
         navigate('/etudiants');
       } else {
         alert('Erreur lors de l\'ajout de l\'étudiant.');
@@ -181,6 +187,8 @@ const FormulaireEtudiant = () => {
     formData.append('id', student.id);
     formData.append('firstname', student.firstname);
     formData.append('lastname', student.lastname);
+    formData.append('email', student.email);
+    formData.append('password', student.password);
     formData.append('promotion', student.promotion);
     formData.append('diploma', student.diploma);
     formData.append('street', student.street);
@@ -188,7 +196,7 @@ const FormulaireEtudiant = () => {
     formData.append('zipCode', student.zipCode);
     formData.append('country', student.country);
     formData.append('grades', JSON.stringify(grades.filter(g => g.courseId && g.grade !== '')));
-    
+
     if (photoFile) {
       formData.append('photo', photoFile);
     }
@@ -302,6 +310,25 @@ const FormulaireEtudiant = () => {
           value={student.lastname}
           onChange={handleChange}
           required
+        />
+        <TextField
+          label="Email"
+          variant="outlined"
+          name="email"
+          value={student.email}
+          onChange={handleChange}
+          required
+          type="email"
+        />
+        <TextField
+          label="Mot de passe (Temporaire)"
+          variant="outlined"
+          name="password"
+          value={student.password}
+          onChange={handleChange}
+          required={!isEditing} // Requis seulement à la création
+          type="password"
+          helperText={!isEditing ? "Mot de passe temporaire pour la première connexion" : "Laisser vide si inchangé"}
         />
         <TextField
           label="Promotion"

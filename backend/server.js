@@ -17,6 +17,22 @@ let cors = require("cors");
 let mongoose = require("mongoose");
 mongoose.Promise = global.Promise;
 
+// 📝 LOGGING TO FILE SYSTEM
+const fs = require('fs');
+const util = require('util');
+const logFile = fs.createWriteStream(__dirname + '/server.log', { flags: 'a' });
+const logStdout = process.stdout;
+
+console.log = function (d) { //
+  logFile.write(util.format(d) + '\n');
+  logStdout.write(util.format(d) + '\n');
+};
+
+console.error = function (d) { //
+  logFile.write(util.format(d) + '\n');
+  logStdout.write(util.format(d) + '\n');
+};
+
 // Direct MongoDB connection
 const uri = "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
 
@@ -79,14 +95,21 @@ app.use(prefix + "/diplomas", verifyToken);
 app
   .route(prefix + "/students")
   .get(student.getAll)
-  .post(validateStudent, student.create);
+  .post(student.create);
 
 app
   .route(prefix + "/students/:id")
   .get(student.getById)
-  .put(validateStudent, student.update)
+  .put(student.update)
   .delete(student.remove);
 
+app
+  .route(prefix + "/courses")
+  .get(course.getAll)
+  .post(course.upload.single('syllabus'), course.create);
+
+app
+  .route(prefix + "/courses/:id")
 app
   .route(prefix + "/courses")
   .get(course.getAll)
@@ -94,8 +117,11 @@ app
 
 app
   .route(prefix + "/courses/:id")
+  .get(course.getById)
   .put(validateCourse, course.upload.single('syllabus'), course.update)
-  .post(course.create);
+  .delete(course.remove);
+
+app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
 
 app
   .route(prefix + "/courses/:id")

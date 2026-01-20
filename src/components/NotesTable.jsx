@@ -16,6 +16,7 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import Modal from './Modal';
 import AddNoteModal from './AddNoteModal';
 import EditNoteModal from './EditNoteModal';
+import { authFetch } from '../utils/api';
 
 function NotesTable() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -37,22 +38,39 @@ function NotesTable() {
 
   // Chargement initial des données
   React.useEffect(() => {
-    setLoading(true);
-    Promise.all([
-      fetch('http://localhost:8010/api/grades').then(res => res.json()),
-      fetch('http://localhost:8010/api/students').then(res => res.json()),
-      fetch('http://localhost:8010/api/courses').then(res => res.json())
-    ])
-      .then(([grades, students, courses]) => {
-        setNotesData(grades);
-        setStudents(students);
-        setCourses(courses);
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [gradesRes, studentsRes, coursesRes] = await Promise.all([
+          authFetch('/grades'),
+          authFetch('/students'),
+          authFetch('/courses')
+        ]);
+
+        if (!gradesRes.ok || !studentsRes.ok || !coursesRes.ok) {
+          throw new Error('Erreur lors du chargement des données');
+        }
+
+        const grades = await gradesRes.json();
+        const studentsData = await studentsRes.json();
+        const coursesData = await coursesRes.json();
+
+        setNotesData(Array.isArray(grades) ? grades : []);
+        setStudents(Array.isArray(studentsData) ? studentsData : []);
+        setCourses(Array.isArray(coursesData) ? coursesData : []);
+        setError(null);
+      } catch (err) {
+        console.error('Error loading data:', err);
+        setError(err.message || 'Erreur lors du chargement des données');
+        setNotesData([]);
+        setStudents([]);
+        setCourses([]);
+      } finally {
         setLoading(false);
-      })
-      .catch((err) => {
-        setError('Erreur lors du chargement des données');
-        setLoading(false);
-      });
+      }
+    };
+
+    fetchData();
   }, []);
 
   // Données triées
@@ -61,7 +79,7 @@ function NotesTable() {
     if (sortConfig.key) {
       sortableData.sort((a, b) => {
         let aValue, bValue;
-        
+
         if (sortConfig.key === 'course') {
           aValue = (a.course?.name || a.course || '').toLowerCase();
           bValue = (b.course?.name || b.course || '').toLowerCase();
@@ -129,7 +147,7 @@ function NotesTable() {
     if (sortConfig.key !== column) {
       return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18, marginLeft: 4 }} />;
     }
-    return sortConfig.direction === 'asc' 
+    return sortConfig.direction === 'asc'
       ? <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />
       : <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />;
   };
@@ -196,9 +214,9 @@ function NotesTable() {
       </div>
 
       {/* Tableau */}
-      <TableContainer 
-        component={Paper} 
-        sx={{ 
+      <TableContainer
+        component={Paper}
+        sx={{
           backgroundColor: '#2d2d2d',
           boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
         }}
@@ -206,12 +224,12 @@ function NotesTable() {
         <Table>
           <TableHead>
             <TableRow sx={{ borderBottom: '2px solid #444' }}>
-              <TableCell 
+              <TableCell
                 align="center"
                 onClick={() => handleSort('course')}
-                sx={{ 
-                  color: '#61dafb', 
-                  fontWeight: 'bold', 
+                sx={{
+                  color: '#61dafb',
+                  fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
                   userSelect: 'none',
@@ -223,12 +241,12 @@ function NotesTable() {
                   <SortIcon column="course" />
                 </div>
               </TableCell>
-              <TableCell 
+              <TableCell
                 align="center"
                 onClick={() => handleSort('student')}
-                sx={{ 
-                  color: '#61dafb', 
-                  fontWeight: 'bold', 
+                sx={{
+                  color: '#61dafb',
+                  fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
                   userSelect: 'none',
@@ -240,12 +258,12 @@ function NotesTable() {
                   <SortIcon column="student" />
                 </div>
               </TableCell>
-              <TableCell 
+              <TableCell
                 align="center"
                 onClick={() => handleSort('studentId')}
-                sx={{ 
-                  color: '#61dafb', 
-                  fontWeight: 'bold', 
+                sx={{
+                  color: '#61dafb',
+                  fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
                   userSelect: 'none',
@@ -257,12 +275,12 @@ function NotesTable() {
                   <SortIcon column="studentId" />
                 </div>
               </TableCell>
-              <TableCell 
+              <TableCell
                 align="center"
                 onClick={() => handleSort('date')}
-                sx={{ 
-                  color: '#61dafb', 
-                  fontWeight: 'bold', 
+                sx={{
+                  color: '#61dafb',
+                  fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
                   userSelect: 'none',
@@ -274,12 +292,12 @@ function NotesTable() {
                   <SortIcon column="date" />
                 </div>
               </TableCell>
-              <TableCell 
+              <TableCell
                 align="center"
                 onClick={() => handleSort('grade')}
-                sx={{ 
-                  color: '#61dafb', 
-                  fontWeight: 'bold', 
+                sx={{
+                  color: '#61dafb',
+                  fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
                   userSelect: 'none',
@@ -291,11 +309,11 @@ function NotesTable() {
                   <SortIcon column="grade" />
                 </div>
               </TableCell>
-              <TableCell 
+              <TableCell
                 align="center"
-                sx={{ 
-                  color: '#61dafb', 
-                  fontWeight: 'bold', 
+                sx={{
+                  color: '#61dafb',
+                  fontWeight: 'bold',
                   fontSize: '1.1rem'
                 }}
               >
@@ -306,11 +324,11 @@ function NotesTable() {
           <TableBody>
             {paginatedData.length === 0 ? (
               <TableRow>
-                <TableCell 
-                  colSpan={6} 
+                <TableCell
+                  colSpan={6}
                   align="center"
-                  sx={{ 
-                    color: '#888', 
+                  sx={{
+                    color: '#888',
                     padding: '40px',
                     fontSize: '1.1rem'
                   }}
@@ -324,11 +342,11 @@ function NotesTable() {
                 const studentFirst = row.student?.firstName || row.student?.firstname || '';
                 const studentLast = row.student?.lastName || row.student?.lastname || '';
                 const studentId = row.student?.id || '';
-                
+
                 return (
-                  <TableRow 
+                  <TableRow
                     key={row._id || row.unique_id || idx}
-                    sx={{ 
+                    sx={{
                       borderBottom: '1px solid #444',
                       '&:hover': { backgroundColor: '#383838' }
                     }}
@@ -374,7 +392,7 @@ function NotesTable() {
                             borderColor: '#61dafb',
                             color: '#61dafb',
                             fontWeight: 'bold',
-                            '&:hover': { 
+                            '&:hover': {
                               borderColor: '#4aa8cc',
                               backgroundColor: 'rgba(97, 218, 251, 0.1)'
                             },
@@ -393,7 +411,7 @@ function NotesTable() {
                             borderColor: '#ff5252',
                             color: '#ff5252',
                             fontWeight: 'bold',
-                            '&:hover': { 
+                            '&:hover': {
                               borderColor: '#d32f2f',
                               backgroundColor: 'rgba(255, 82, 82, 0.1)'
                             },
@@ -421,10 +439,10 @@ function NotesTable() {
             <h3 style={{ color: '#ff5252', marginBottom: 16 }}>Confirmer la suppression</h3>
             <p style={{ color: '#e0e0e0' }}>Voulez-vous vraiment supprimer cette note ?</p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 16, marginTop: 24 }}>
-              <Button 
-                onClick={() => setDeleteDialogOpen(false)} 
-                sx={{ 
-                  color: '#61dafb', 
+              <Button
+                onClick={() => setDeleteDialogOpen(false)}
+                sx={{
+                  color: '#61dafb',
                   fontWeight: 'bold',
                   '&:hover': { backgroundColor: 'rgba(97, 218, 251, 0.1)' }
                 }}
@@ -447,12 +465,12 @@ function NotesTable() {
                     alert('Erreur lors de la suppression');
                   }
                 }}
-                sx={{ 
-                  background: '#ff5252', 
-                  color: '#fff', 
-                  fontWeight: 'bold', 
-                  px: 3, 
-                  '&:hover': { background: '#d32f2f' } 
+                sx={{
+                  background: '#ff5252',
+                  color: '#fff',
+                  fontWeight: 'bold',
+                  px: 3,
+                  '&:hover': { background: '#d32f2f' }
                 }}
               >
                 Supprimer

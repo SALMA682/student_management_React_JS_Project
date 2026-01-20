@@ -10,8 +10,8 @@ let statistics = require("./routes/statistics");
 let ues = require("./routes/ues");
 let diploma = require("./routes/diplomas");
 let authRoutes = require("./routes/auth");
-let { verifyToken, checkRole } = require("./middleware/authMiddleware");
-let { validateStudent, validateCourse, validateGrade, validateAuth } = require("./middleware/validation");
+let { verifyToken } = require("./middleware/authMiddleware");
+let { validateStudent, validateCourse, validateGrade } = require("./middleware/validation");
 let cors = require("cors");
 
 let mongoose = require("mongoose");
@@ -23,27 +23,25 @@ const util = require('util');
 const logFile = fs.createWriteStream(__dirname + '/server.log', { flags: 'a' });
 const logStdout = process.stdout;
 
-console.log = function (d) { //
+console.log = function (d) {
   logFile.write(util.format(d) + '\n');
   logStdout.write(util.format(d) + '\n');
 };
 
-console.error = function (d) { //
+console.error = function (d) {
   logFile.write(util.format(d) + '\n');
   logStdout.write(util.format(d) + '\n');
 };
 
-// Direct MongoDB connection
+// MongoDB connection
 const uri = "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
 
-const options = {};
-
-mongoose.connect(uri, options).then(
+mongoose.connect(uri).then(
   () => {
     console.log("✅ Connexion à la base OK");
   },
   (err) => {
-    console.log("❌ Erreur de connexion: ", err);
+    console.error("❌ Erreur de connexion:", err);
   }
 );
 
@@ -63,53 +61,47 @@ app.use(
   })
 );
 
-// Pour les formulaires
+// Body parser
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
-// ✅ SERVIR LES FICHIERS STATIQUES (photos) AVEC /api/uploads ET /uploads
+// ✅ Servir les fichiers statiques (photos)
 app.use("/api/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Servir les fichiers HTML de test
-app.use(express.static(__dirname));
-
-// Pour formater le JSON de manière lisible// Pour formater le JSON de manière lisible
+// JSON formatting
 app.set("json spaces", 2);
 
 let port = process.env.PORT || 8010;
 
-// --- Routes API ---
+// --- API Routes ---
 const prefix = "/api";
 
-// ✅ PUBLIC AUTH ROUTES - MUST BE FIRST, BEFORE ANY PROTECTION
+// ✅ PUBLIC AUTH ROUTES
 app.use(prefix + "/auth", authRoutes);
 
-// ✅ PROTECTED ROUTES - Apply verifyToken to all routes except /auth
+// ✅ PROTECTED ROUTES
 app.use(prefix + "/students", verifyToken);
 app.use(prefix + "/courses", verifyToken);
 app.use(prefix + "/grades", verifyToken);
+app.use(prefix + "/professors", verifyToken);
 app.use(prefix + "/statistics", verifyToken);
+app.use(prefix + "/ues", verifyToken);
 app.use(prefix + "/diplomas", verifyToken);
 
+// Students Routes
 app
   .route(prefix + "/students")
   .get(student.getAll)
-  .post(student.create);
+  .post(validateStudent, student.create);
 
 app
   .route(prefix + "/students/:id")
   .get(student.getById)
-  .put(student.update)
+  .put(validateStudent, student.update)
   .delete(student.remove);
 
-app
-  .route(prefix + "/courses")
-  .get(course.getAll)
-  .post(course.upload.single('syllabus'), course.create);
-
-app
-  .route(prefix + "/courses/:id")
+// Courses Routes
 app
   .route(prefix + "/courses")
   .get(course.getAll)
@@ -123,21 +115,18 @@ app
 
 app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
 
-app
-  .route(prefix + "/courses/:id")
-  .put(course.update)
-  .delete(course.remove);
-
+// Grades Routes
 app
   .route(prefix + "/grades")
   .get(grade.getAll)
   .post(validateGrade, grade.create);
+
 app
   .route(prefix + "/grades/:id")
   .put(validateGrade, grade.update)
   .delete(grade.remove);
 
-// ✅ Routes Professeurs
+// Professors Routes
 app
   .route(prefix + "/professors")
   .get(professor.getAll)
@@ -149,31 +138,12 @@ app
   .put(professor.update)
   .delete(professor.remove);
 
-app.route(prefix + "/professors/:id/courses").get(professor.getCourses);
+app.get(prefix + "/professors/:id/courses", professor.getCourses);
 
+// Statistics Routes
 app.use(prefix + "/statistics", statistics);
 
-// --- Route de test ---
-app.get("/", (req, res) => {
-  res.json({ message: "API is running" });
-});
-
-// ❌ SUPPRIMÉ: const prefix = "/api"; (était dupliqué)
-
-app
-  .route(prefix + "/courses")
-  .get(course.getAll)
-  .post(course.upload.single("syllabus"), course.create);
-
-app
-  .route(prefix + "/courses/:id")
-  .put(course.upload.single("syllabus"), course.update)
-  .delete(course.remove);
-
-app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
-
-app.use(prefix + "/statistics", statistics);
-
+// UEs Routes
 app
   .route(prefix + "/ues")
   .get(ues.getAll)
@@ -185,12 +155,11 @@ app
   .put(ues.update)
   .delete(ues.remove);
 
-app.route(prefix + "/ues/:id/validations").get(ues.getValidations);
+app.get(prefix + "/ues/:id/validations", ues.getValidations);
+app.get(prefix + "/ues/promotion/:promotion", ues.getByPromotion);
+app.post(prefix + "/validate-ue", ues.validateUEEndpoint);
 
-app.route(prefix + "/ues/promotion/:promotion").get(ues.getByPromotion);
-
-app.route(prefix + "/validate-ue").post(ues.validateUEEndpoint);
-
+// Diplomas Routes
 app
   .route(prefix + "/diplomas")
   .get(diploma.getAll)
@@ -203,24 +172,29 @@ app
 
 app.get(prefix + "/diplomas/student/:studentId", diploma.getStudentValidation);
 
-// Route de test
+// Root Route
 app.get("/", (req, res) => {
   res.json({
     message: "API Student Management is running",
+    version: "2.0.0",
     endpoints: {
+      auth: prefix + "/auth",
       students: prefix + "/students",
       courses: prefix + "/courses",
       grades: prefix + "/grades",
-      professors: prefix + "/professors", // ✅ AJOUTÉ: virgule manquante
-      grades: prefix + "/grades",
+      professors: prefix + "/professors",
+      statistics: prefix + "/statistics",
+      ues: prefix + "/ues",
+      diplomas: prefix + "/diplomas"
     },
   });
 });
 
-// On démarre le serveur
+// Start server
 app.listen(port, "0.0.0.0", () => {
+  console.log("🚀 VERSION: 2026-01-20_22:00");
   console.log("✅ Serveur démarré sur http://localhost:" + port);
-  console.log("🔗 DB URI: " + uri.substring(0, 20) + "...");
+  console.log("🔗 DB: student_management");
 });
 
 module.exports = app;

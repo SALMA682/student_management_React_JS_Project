@@ -19,6 +19,7 @@ import LoginPage from "./LoginPage";
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRedirect from "./RoleRedirect";
 import TeacherDashboard from "./TeacherDashboard";
+import AuthSuccess from "./AuthSuccess";
 
 function Menu() {
   return (
@@ -27,44 +28,9 @@ function Menu() {
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/apropos" element={<AProposContent />} />
+        <Route path="/auth/success" element={<AuthSuccess />} />
 
-        {/* Home - Accessible to all authenticated users */}
-        <Route 
-          path="/" 
-          element={
-            <ProtectedRoute>
-              <Home />
-            </ProtectedRoute>
-          } 
-        />
-
-        {/* Dashboards */}
-        <Route 
-          path="/admin-dashboard" 
-          element={
-            <ProtectedRoute roles={['ADMIN']}>
-              <AdminDashboard />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/scolarite" 
-          element={
-            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
-              <Scolarite />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/student-dashboard" 
-          element={
-            <ProtectedRoute roles={['STUDENT']}>
-              <StudentDashboard />
-            </ProtectedRoute>
-          } 
-        />
-
-        {/* Home - Accessible to all authenticated users */}
+        {/* Home - Redirects to role-specific dashboard */}
         <Route
           path="/"
           element={

@@ -45,10 +45,10 @@ function EtudiantsTable() {
           authFetch('/grades')
         ]);
 
-      if (!studentsRes.ok || !gradesRes.ok) throw new Error('Erreur lors du chargement des données');
+        if (!studentsRes.ok || !gradesRes.ok) throw new Error('Erreur lors du chargement des données');
 
-      const studentsData = await studentsRes.json();
-      const gradesDataResult = await gradesRes.json();
+        const studentsData = await studentsRes.json();
+        const gradesDataResult = await gradesRes.json();
 
         console.log('📊 Données étudiants reçues:', studentsData);
         console.log('📸 Photos des étudiants:', studentsData.map(s => ({
@@ -66,8 +66,8 @@ function EtudiantsTable() {
       }
     };
 
-  useEffect(() => {
-    fetchStudents();
+
+    fetchData();
   }, []);
 
   // ✅ Get Student Courses with Professor
@@ -75,9 +75,9 @@ function EtudiantsTable() {
     if (!selectedStudent) return [];
     return gradesData
       .filter(row => row.student && row.student._id === selectedStudent._id)
-      .map(row => ({ 
-        course: row.course.name, 
-        grade: row.grade, 
+      .map(row => ({
+        course: row.course.name,
+        grade: row.grade,
         date: row.date,
         professor: row.course.professor // ✅ Professeur inclus
       }))
@@ -152,10 +152,10 @@ function EtudiantsTable() {
     setSelectedStudent(student);
     setModalOpen(true);
   };
-  
-  const handleCloseModal = () => { 
-    setModalOpen(false); 
-    setSelectedStudent(null); 
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setSelectedStudent(null);
   };
 
   // ✅ Actions
@@ -381,20 +381,20 @@ function EtudiantsTable() {
               { key: 'course', label: 'Matière' },
               { key: 'grade', label: 'Note' },
               { key: 'date', label: 'Date' },
-            ]} 
+            ]}
           />
 
           {filteredData.length > 0 && (
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '30px' }}>
-              <Pagination 
-                count={totalPages} 
-                page={currentPage} 
-                onChange={handlePageChange} 
-                sx={{ 
-                  '& .MuiPaginationItem-root': { color: '#61dafb' }, 
-                  '& .Mui-selected': { backgroundColor: '#61dafb !important', color: '#000' } 
-                }} 
-                size="large" 
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={handlePageChange}
+                sx={{
+                  '& .MuiPaginationItem-root': { color: '#61dafb' },
+                  '& .Mui-selected': { backgroundColor: '#61dafb !important', color: '#000' }
+                }}
+                size="large"
               />
             </div>
           )}
@@ -407,5 +407,4 @@ function EtudiantsTable() {
     </div>
   );
 }
-
 export default EtudiantsTable;

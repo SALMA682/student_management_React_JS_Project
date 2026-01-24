@@ -16,29 +16,46 @@ export default function ProfesseursTable() {
   const [professors, setProfessors] = useState([]);
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const token = localStorage.getItem("token");
+
 
   useEffect(() => {
+
     Promise.all([
-      fetch(`${API_BASE_URL}/professors`),
-      fetch(`${API_BASE_URL}/courses`)
+      fetch(`${API_BASE_URL}/professors`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }),
+      fetch(`${API_BASE_URL}/courses`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
     ])
-      .then(([profRes, coursesRes]) => Promise.all([profRes.json(), coursesRes.json()]))
+      .then(async ([profRes, coursesRes]) => {
+        if (!profRes.ok || !coursesRes.ok) {
+          throw new Error("Accès refusé");
+        }
+        return Promise.all([profRes.json(), coursesRes.json()]);
+      })
       .then(([profData, coursesData]) => {
-        console.log('👨‍🏫 Professeurs reçus:', profData);
-        console.log('📚 Cours reçus:', coursesData);
-        setProfessors(profData);
-        setCourses(coursesData);
+        setProfessors(Array.isArray(profData) ? profData : []);
+        setCourses(Array.isArray(coursesData) ? coursesData : []);
         setLoading(false);
       })
       .catch(err => {
-        console.error(err);
+        console.error("Erreur API :", err);
+        setProfessors([]);
+        setCourses([]);
         setLoading(false);
       });
   }, []);
 
+
   // Fonction pour obtenir les matières enseignées par un professeur
   const getProfessorCourses = (profId) => {
-    return courses.filter(course => 
+    return courses.filter(course =>
       course.professor && course.professor._id === profId
     );
   };

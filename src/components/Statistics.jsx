@@ -12,6 +12,7 @@ import {
   Pagination,
   CircularProgress
 } from '@mui/material';
+import { authFetch } from '../utils/api';
 
 function Statistics() {
   const [activeTab, setActiveTab] = useState('general');
@@ -38,10 +39,10 @@ function Statistics() {
       setError(null);
 
       const [avgRes, countRes, coursesRes, studentsRes] = await Promise.all([
-        fetch('http://localhost:8010/api/statistics/average-grades'),
-        fetch('http://localhost:8010/api/statistics/student-count'),
-        fetch('http://localhost:8010/api/statistics/averages-per-course'),
-        fetch('http://localhost:8010/api/statistics/student-rankings')
+        authFetch('/statistics/average-grades'),
+        authFetch('/statistics/student-count'),
+        authFetch('/statistics/averages-per-course'),
+        authFetch('/statistics/student-rankings')
       ]);
 
       if (!avgRes.ok || !countRes.ok || !coursesRes.ok || !studentsRes.ok) {
@@ -148,7 +149,7 @@ function Statistics() {
 
       {/* CONTENU */}
       <Box sx={{ flex: 1, padding: 4, maxWidth: 1200, margin: '0 auto', width: '100%' }}>
-        
+
         {/* Bouton Export CSV */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 3 }}>
           <Button
@@ -175,7 +176,7 @@ function Statistics() {
           <Box sx={{ textAlign: 'center', color: '#ff5252', padding: 4 }}>
             <h3>Erreur de chargement</h3>
             <p>{error}</p>
-            <Button 
+            <Button
               onClick={fetchStats}
               sx={{ color: '#61dafb', marginTop: 2 }}
             >
@@ -187,8 +188,8 @@ function Statistics() {
             {/* STATISTIQUES GÉNÉRALES */}
             {activeTab === 'general' && (
               <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                <Paper sx={{ 
-                  backgroundColor: '#2d2d2d', 
+                <Paper sx={{
+                  backgroundColor: '#2d2d2d',
                   padding: 4,
                   flex: 1,
                   minWidth: 250,
@@ -200,8 +201,8 @@ function Statistics() {
                   </p>
                 </Paper>
 
-                <Paper sx={{ 
-                  backgroundColor: '#2d2d2d', 
+                <Paper sx={{
+                  backgroundColor: '#2d2d2d',
                   padding: 4,
                   flex: 1,
                   minWidth: 250,
@@ -217,9 +218,9 @@ function Statistics() {
 
             {/* STATISTIQUES COURS */}
             {activeTab === 'courses' && (
-              <TableContainer 
-                component={Paper} 
-                sx={{ 
+              <TableContainer
+                component={Paper}
+                sx={{
                   backgroundColor: '#2d2d2d',
                   boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
                 }}
@@ -244,9 +245,9 @@ function Statistics() {
                       </TableRow>
                     ) : (
                       stats.averagesPerCourse.map((c, i) => (
-                        <TableRow 
+                        <TableRow
                           key={i}
-                          sx={{ 
+                          sx={{
                             borderBottom: '1px solid #444',
                             '&:hover': { backgroundColor: '#383838' }
                           }}
@@ -268,9 +269,9 @@ function Statistics() {
             {/* STATISTIQUES ÉTUDIANTS + PAGINATION */}
             {activeTab === 'students' && (
               <>
-                <TableContainer 
-                  component={Paper} 
-                  sx={{ 
+                <TableContainer
+                  component={Paper}
+                  sx={{
                     backgroundColor: '#2d2d2d',
                     boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
                   }}
@@ -298,9 +299,9 @@ function Statistics() {
                         </TableRow>
                       ) : (
                         paginatedStudents.map((s, i) => (
-                          <TableRow 
+                          <TableRow
                             key={i}
-                            sx={{ 
+                            sx={{
                               borderBottom: '1px solid #444',
                               '&:hover': { backgroundColor: '#383838' }
                             }}

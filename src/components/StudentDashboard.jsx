@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Grid,
@@ -8,7 +8,8 @@ import {
   LinearProgress,
   Chip,
   Divider,
-  Avatar
+  Avatar,
+  CircularProgress
 } from '@mui/material';
 import {
   School as SchoolIcon,
@@ -19,65 +20,187 @@ import {
   EmojiEvents as TrophyIcon,
   MenuBook as MenuBookIcon
 } from '@mui/icons-material';
+import { useAuth } from '../context/AuthContext';
+import { authFetch } from '../utils/api';
 
 function StudentDashboard() {
-  // Données statiques pour un étudiant
-  const studentData = {
-    name: "Hiba Hmadad",
-    studentId: "ETU2024001",
-    diploma: "Master MBDS",
-    semester: "Semestre 3",
-    photo: null, // Peut être remplacé par une URL d'image
-    
-    // Moyennes
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [studentData, setStudentData] = useState({
+    name: "",
+    studentId: "",
+    diploma: "",
+    semester: "",
+    photo: null,
     grades: {
-      overall: 14.5,
-      semester: 15.2,
-      byUE: [
-        { name: "Développement Web", grade: 16, credits: 6, validated: true },
-        { name: "Base de Données", grade: 15, credits: 6, validated: true },
-        { name: "Développement Mobile", grade: 14, credits: 6, validated: true },
-        { name: "IA & Machine Learning", grade: 13, credits: 6, validated: true },
-        { name: "Architecture Logicielle", grade: 12, credits: 4, validated: true },
-        { name: "Gestion de Projet", grade: 17, credits: 4, validated: true }
-      ]
+      overall: 0,
+      semester: 0,
+      byUE: []
     },
-    
-    // Progression
     progression: {
       totalCredits: 120,
-      earnedCredits: 96,
+      earnedCredits: 0,
       requiredCredits: 120,
-      uesValidated: 18,
-      uesToValidate: 20,
-      completionRate: 80 // (96/120 * 100)
+      uesValidated: 0,
+      uesToValidate: 0,
+      completionRate: 0
     },
-    
-    // Validation des UE
     ueStatus: {
-      validated: 18,
-      inProgress: 2,
+      validated: 0,
+      inProgress: 0,
       failed: 0,
-      total: 20
+      total: 0
     },
-    
-    // Statistiques du semestre
     semesterStats: {
-      coursesEnrolled: 6,
-      assignmentsPending: 2,
-      assignmentsCompleted: 15,
-      attendance: 92 // pourcentage
+      coursesEnrolled: 0,
+      assignmentsPending: 0,
+      assignmentsCompleted: 0,
+      attendance: 0
+    }
+  });
+
+  useEffect(() => {
+    fetchStudentData();
+  }, []);
+
+  const fetchStudentData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      // Fetch student info, grades, and UE validations
+      const [studentRes, gradesRes, uesRes] = await Promise.all([
+        authFetch(`/students?email=${user.email}`),
+        authFetch('/grades'),
+        authFetch('/ues')
+      ]);
+
+      if (!studentRes.ok || !gradesRes.ok || !uesRes.ok) {
+        throw new Error('Failed to fetch student data');
+      }
+
+      const students = await studentRes.json();
+      const allGrades = await gradesRes.json();
+      const allUEs = await uesRes.json();
+
+      // Find current student
+      const currentStudent = Array.isArray(students)
+        ? students.find(s => s.email === user.email)
+        : students;
+
+      if (!currentStudent) {
+        throw new Error('Student not found');
+      }
+
+      // Filter grades for this student
+      const studentGrades = Array.isArray(allGrades)
+        ? allGrades.filter(g => g.student?._id === currentStudent._id || g.student === currentStudent._id)
+        : [];
+
+      // Calculate overall average
+      const overallAvg = studentGrades.length > 0
+        ? studentGrades.reduce((sum, g) => sum + (g.grade || 0), 0) / studentGrades.length
+        : 0;
+
+      // Group grades by UE
+      const ueGrades = {};
+      studentGrades.forEach(grade => {
+        const courseId = grade.course?._id || grade.course;
+        if (!ueGrades[courseId]) {
+          ueGrades[courseId] = [];
+        }
+        ueGrades[courseId].push(grade.grade || 0);
+      });
+
+      // Calculate UE averages
+      const byUE = allUEs.map(ue => {
+        const ueCourses = ue.courses || [];
+        const ueGradesList = ueCourses.flatMap(courseId =>
+          studentGrades
+            .filter(g => (g.course?._id || g.course) === courseId)
+            .map(g => g.grade || 0)
+        );
+
+        const ueAvg = ueGradesList.length > 0
+          ? ueGradesList.reduce((sum, g) => sum + g, 0) / ueGradesList.length
+          : 0;
+
+        return {
+          name: ue.name,
+          grade: Math.round(ueAvg * 100) / 100,
+          credits: ue.creditPoints || 3,
+          validated: ueAvg >= (ue.minAverageForValidation || 50) / 10
+        };
+      }).filter(ue => ue.grade > 0);
+
+      const validatedUEs = byUE.filter(ue => ue.validated).length;
+      const earnedCredits = byUE.filter(ue => ue.validated).reduce((sum, ue) => sum + ue.credits, 0);
+
+      setStudentData({
+        name: `${currentStudent.firstname || user.firstname} ${currentStudent.lastname || user.lastname}`,
+        studentId: currentStudent.id || "N/A",
+        diploma: currentStudent.diploma?.name || "N/A",
+        semester: currentStudent.promotion || "N/A",
+        photo: currentStudent.photo,
+        grades: {
+          overall: Math.round(overallAvg * 100) / 100,
+          semester: Math.round(overallAvg * 100) / 100,
+          byUE
+        },
+        progression: {
+          totalCredits: 120,
+          earnedCredits,
+          requiredCredits: 120,
+          uesValidated: validatedUEs,
+          uesToValidate: allUEs.length,
+          completionRate: Math.round((earnedCredits / 120) * 100)
+        },
+        ueStatus: {
+          validated: validatedUEs,
+          inProgress: byUE.length - validatedUEs,
+          failed: 0,
+          total: allUEs.length
+        },
+        semesterStats: {
+          coursesEnrolled: byUE.length,
+          assignmentsPending: 0,
+          assignmentsCompleted: studentGrades.length,
+          attendance: 92
+        }
+      });
+    } catch (err) {
+      console.error('Error fetching student data:', err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box p={3}>
+        <Typography color="error">Erreur: {error}</Typography>
+      </Box>
+    );
+  }
+
   return (
-    <Box sx={{ 
-      minHeight: '100vh', 
+    <Box sx={{
+      minHeight: '100vh',
       background: 'linear-gradient(135deg, #00897b 0%, #00bcd4 100%)',
-      p: 3 
+      p: 3
     }}>
       {/* Header avec profil étudiant */}
-      <Box sx={{ 
+      <Box sx={{
         background: 'rgba(255, 255, 255, 0.95)',
         borderRadius: 3,
         p: 3,
@@ -85,10 +208,10 @@ function StudentDashboard() {
         boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          <Avatar 
-            sx={{ 
-              width: 80, 
-              height: 80, 
+          <Avatar
+            sx={{
+              width: 80,
+              height: 80,
               bgcolor: '#00897b',
               fontSize: '2rem',
               fontWeight: 'bold'
@@ -117,10 +240,10 @@ function StudentDashboard() {
 
       <Box sx={{ maxWidth: 1400, margin: '0 auto' }}>
         <Grid container spacing={3}>
-          
+
           {/* Carte Progression */}
           <Grid item xs={12} md={6}>
-            <Card sx={{ 
+            <Card sx={{
               bgcolor: 'white',
               borderRadius: 4,
               boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
@@ -132,18 +255,18 @@ function StudentDashboard() {
                   <Typography variant="h5" sx={{ fontWeight: 'bold', color: '#9c27b0' }}>
                     🎯 Progression du Diplôme
                   </Typography>
-                  <Box sx={{ 
-                    bgcolor: '#9c27b020', 
-                    borderRadius: 3, 
+                  <Box sx={{
+                    bgcolor: '#9c27b020',
+                    borderRadius: 3,
                     p: 1.5,
                     boxShadow: '0 4px 12px rgba(156,39,176,0.3)'
                   }}>
                     <TrendingUpIcon sx={{ fontSize: 40, color: '#9c27b0' }} />
                   </Box>
                 </Box>
-                
+
                 <Divider sx={{ mb: 3, borderColor: '#9c27b040' }} />
-                
+
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                   {/* Taux de complétion */}
                   <Box>
@@ -155,14 +278,14 @@ function StudentDashboard() {
                         {studentData.progression.completionRate}%
                       </Typography>
                     </Box>
-                    <LinearProgress 
-                      variant="determinate" 
+                    <LinearProgress
+                      variant="determinate"
                       value={studentData.progression.completionRate}
-                      sx={{ 
+                      sx={{
                         height: 15,
                         borderRadius: 3,
                         bgcolor: '#9c27b020',
-                        '& .MuiLinearProgress-bar': { 
+                        '& .MuiLinearProgress-bar': {
                           bgcolor: '#9c27b0',
                           borderRadius: 3
                         }
@@ -214,7 +337,7 @@ function StudentDashboard() {
 
           {/* Carte Statistiques du Semestre */}
           <Grid item xs={12} md={6}>
-            <Card sx={{ 
+            <Card sx={{
               bgcolor: 'white',
               borderRadius: 4,
               boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
@@ -226,18 +349,18 @@ function StudentDashboard() {
                   <Typography variant="h5" sx={{ fontWeight: 'bold', color: '#00897b' }}>
                     📊 Semestre en Cours
                   </Typography>
-                  <Box sx={{ 
-                    bgcolor: '#00897b20', 
-                    borderRadius: 3, 
+                  <Box sx={{
+                    bgcolor: '#00897b20',
+                    borderRadius: 3,
                     p: 1.5,
                     boxShadow: '0 4px 12px rgba(0,137,123,0.3)'
                   }}>
                     <SchoolIcon sx={{ fontSize: 40, color: '#00897b' }} />
                   </Box>
                 </Box>
-                
+
                 <Divider sx={{ mb: 3, borderColor: '#00897b40' }} />
-                
+
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                   {/* Moyenne du semestre */}
                   <Box sx={{ bgcolor: '#e0f2f1', borderRadius: 2, p: 2 }}>
@@ -254,14 +377,14 @@ function StudentDashboard() {
                     <Typography variant="body2" sx={{ color: '#666', fontWeight: 600 }}>
                       📚 Cours Inscrits
                     </Typography>
-                    <Chip 
-                      label={studentData.semesterStats.coursesEnrolled} 
-                      sx={{ 
-                        bgcolor: '#00897b', 
-                        color: 'white', 
+                    <Chip
+                      label={studentData.semesterStats.coursesEnrolled}
+                      sx={{
+                        bgcolor: '#00897b',
+                        color: 'white',
                         fontWeight: 'bold',
                         fontSize: '1rem'
-                      }} 
+                      }}
                     />
                   </Box>
 
@@ -300,14 +423,14 @@ function StudentDashboard() {
                         {studentData.semesterStats.attendance}%
                       </Typography>
                     </Box>
-                    <LinearProgress 
-                      variant="determinate" 
+                    <LinearProgress
+                      variant="determinate"
                       value={studentData.semesterStats.attendance}
-                      sx={{ 
+                      sx={{
                         height: 10,
                         borderRadius: 2,
                         bgcolor: '#00897b20',
-                        '& .MuiLinearProgress-bar': { 
+                        '& .MuiLinearProgress-bar': {
                           bgcolor: studentData.semesterStats.attendance >= 80 ? '#4caf50' : '#ff9800',
                           borderRadius: 2
                         }
@@ -327,7 +450,7 @@ function StudentDashboard() {
             <Grid container spacing={2}>
               {/* UE Validées */}
               <Grid item xs={12} sm={6} md={3}>
-                <Card sx={{ 
+                <Card sx={{
                   background: 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)',
                   borderRadius: 3,
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
@@ -346,7 +469,7 @@ function StudentDashboard() {
 
               {/* UE En Cours */}
               <Grid item xs={12} sm={6} md={3}>
-                <Card sx={{ 
+                <Card sx={{
                   background: 'linear-gradient(135deg, #fff9c4 0%, #fff59d 100%)',
                   borderRadius: 3,
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
@@ -365,7 +488,7 @@ function StudentDashboard() {
 
               {/* UE Échouées */}
               <Grid item xs={12} sm={6} md={3}>
-                <Card sx={{ 
+                <Card sx={{
                   background: 'linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%)',
                   borderRadius: 3,
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
@@ -384,7 +507,7 @@ function StudentDashboard() {
 
               {/* Total UE */}
               <Grid item xs={12} sm={6} md={3}>
-                <Card sx={{ 
+                <Card sx={{
                   background: 'linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%)',
                   borderRadius: 3,
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
@@ -408,7 +531,7 @@ function StudentDashboard() {
             <Typography variant="h5" sx={{ color: 'white', fontWeight: 'bold', mb: 2, textShadow: '2px 2px 4px rgba(0,0,0,0.3)' }}>
               📈 Moyennes par UE
             </Typography>
-            <Card sx={{ 
+            <Card sx={{
               bgcolor: 'white',
               borderRadius: 4,
               boxShadow: '0 8px 24px rgba(0,0,0,0.15)'
@@ -417,9 +540,9 @@ function StudentDashboard() {
                 <Grid container spacing={3}>
                   {studentData.grades.byUE.map((ue, index) => (
                     <Grid item xs={12} sm={6} md={4} key={index}>
-                      <Box sx={{ 
-                        bgcolor: '#f5f5f5', 
-                        borderRadius: 2, 
+                      <Box sx={{
+                        bgcolor: '#f5f5f5',
+                        borderRadius: 2,
                         p: 2,
                         border: '2px solid',
                         borderColor: ue.validated ? '#4caf50' : '#ff9800',
@@ -434,33 +557,33 @@ function StudentDashboard() {
                             <CheckCircleIcon sx={{ fontSize: 20, color: '#4caf50' }} />
                           )}
                         </Box>
-                        
+
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                          <Typography variant="h4" sx={{ 
-                            fontWeight: 'bold', 
-                            color: ue.grade >= 10 ? '#4caf50' : '#f44336' 
+                          <Typography variant="h4" sx={{
+                            fontWeight: 'bold',
+                            color: ue.grade >= 10 ? '#4caf50' : '#f44336'
                           }}>
                             {ue.grade}/20
                           </Typography>
-                          <Chip 
-                            label={`${ue.credits} ECTS`} 
+                          <Chip
+                            label={`${ue.credits} ECTS`}
                             size="small"
-                            sx={{ 
-                              bgcolor: '#00897b', 
+                            sx={{
+                              bgcolor: '#00897b',
                               color: 'white',
                               fontWeight: 'bold'
-                            }} 
+                            }}
                           />
                         </Box>
-                        
-                        <LinearProgress 
-                          variant="determinate" 
+
+                        <LinearProgress
+                          variant="determinate"
                           value={(ue.grade / 20) * 100}
-                          sx={{ 
+                          sx={{
                             height: 6,
                             borderRadius: 1,
                             bgcolor: '#e0e0e0',
-                            '& .MuiLinearProgress-bar': { 
+                            '& .MuiLinearProgress-bar': {
                               bgcolor: ue.grade >= 10 ? '#4caf50' : '#f44336',
                               borderRadius: 1
                             }
@@ -481,7 +604,7 @@ function StudentDashboard() {
             </Typography>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={4}>
-                <Card sx={{ 
+                <Card sx={{
                   background: 'linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%)',
                   borderRadius: 3,
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
@@ -500,7 +623,7 @@ function StudentDashboard() {
               </Grid>
 
               <Grid item xs={12} sm={4}>
-                <Card sx={{ 
+                <Card sx={{
                   background: 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)',
                   borderRadius: 3,
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
@@ -519,7 +642,7 @@ function StudentDashboard() {
               </Grid>
 
               <Grid item xs={12} sm={4}>
-                <Card sx={{ 
+                <Card sx={{
                   background: 'linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%)',
                   borderRadius: 3,
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)',

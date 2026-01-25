@@ -211,12 +211,34 @@ async function downloadSyllabus(req, res) {
       return res.status(404).json({ message: "Syllabus non trouvé" });
     }
 
-    if (!fs.existsSync(course.syllabus)) {
-      return res.status(404).json({ message: "Fichier syllabus introuvable" });
+    // Convertir l'URL stockée (/api/uploads/...) en chemin système
+    let filePath;
+    const filename = path.basename(course.syllabus);
+
+    // Essayer le chemin racine uploads (utilisé par le script populate)
+    const rootUploadPath = path.join(__dirname, '..', 'uploads', filename);
+
+    // Essayer le chemin uploads/syllabus (utilisé par l'upload manuel)
+    const syllabusUploadPath = path.join(__dirname, '..', 'uploads', 'syllabus', filename);
+
+    if (fs.existsSync(rootUploadPath)) {
+      filePath = rootUploadPath;
+    } else if (fs.existsSync(syllabusUploadPath)) {
+      filePath = syllabusUploadPath;
+    } else {
+      // Fallback: essayer de l'utiliser tel quel si c'est un chemin absolu (héritage)
+      if (fs.existsSync(course.syllabus)) {
+        filePath = course.syllabus;
+      } else {
+        return res.status(404).json({ message: "Fichier syllabus introuvable sur le serveur" });
+      }
     }
 
-    res.download(course.syllabus, `syllabus_${course.code || course.name}.pdf`);
+    // Déterminer le nom de téléchargement (ajouter .txt si c'est le cas)
+    const ext = path.extname(filePath);
+    res.download(filePath, `syllabus_${course.code || course.name.replace(/[^a-z0-9]/gi, '_')}${ext}`);
   } catch (err) {
+    console.error('Download error:', err);
     res.status(500).json({ message: "Erreur lors du téléchargement", error: err.message });
   }
 }

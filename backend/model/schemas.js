@@ -2,12 +2,12 @@ let mongoose = require("mongoose");
 let Schema = mongoose.Schema;
 
 let StudentSchema = Schema({
-    id: { type: Number, unique: true },
-    firstname: String,
-    lastname: String,
-    email: { type: String, sparse: true, unique: true }, // Optional email, unique if provided
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // OneToOne reference to User
-    diploma: { type: mongoose.Schema.Types.ObjectId, ref: 'Diploma' },
+  id: { type: Number, unique: true },
+  firstname: String,
+  lastname: String,
+  email: { type: String, sparse: true, unique: true }, // Optional email, unique if provided
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // OneToOne reference to User
+  diploma: { type: mongoose.Schema.Types.ObjectId, ref: 'Diploma' },
   promotion: String, // Promotion de l'étudiant (L1, L2, M1, etc.)
   diploma: { type: mongoose.Schema.Types.ObjectId, ref: "Diploma" },
   photo: { type: String, default: null },
@@ -28,6 +28,7 @@ let ProfessorSchema = Schema({
   firstname: { type: String, required: true },
   lastname: { type: String, required: true },
   email: { type: String, required: true, unique: true },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // OneToOne reference to User
   phone: { type: String, default: "" },
   specialization: { type: String, default: "" },
   photo: { type: String, default: null },

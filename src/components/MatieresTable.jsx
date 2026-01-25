@@ -531,7 +531,13 @@ function MatieresTable() {
                         {course.referentProfessor ? `${course.referentProfessor.firstname} ${course.referentProfessor.lastname}` : '-'}
                       </TableCell>
                       <TableCell align="center">
-                        <div style={{ display: 'flex', gap: '5px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                        <div style={{
+                          display: 'flex',
+                          gap: '8px',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          whiteSpace: 'nowrap'
+                        }}>
                           <Tooltip title="Voir les notes">
                             <IconButton
                               size="small"

@@ -294,7 +294,6 @@ function EtudiantsTable() {
                   <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
                     Action
                   </TableCell>
-                  <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>Action</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

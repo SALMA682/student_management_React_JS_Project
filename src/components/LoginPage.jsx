@@ -34,7 +34,7 @@ const LoginPage = () => {
             if (requireOtp) {
                 console.log('Verifying OTP...');
                 await verifyOtp(userId, otpToken);
-                navigate(from, { replace: true });
+                navigate('/', { replace: true });
                 return;
             }
 
@@ -45,7 +45,7 @@ const LoginPage = () => {
                     setRequireOtp(true);
                     setUserId(res.userId);
                 } else {
-                    navigate(from, { replace: true });
+                    navigate('/', { replace: true });
                 }
             } else {
                 console.log('Attempting registration with:', { email, firstname, lastname, role });

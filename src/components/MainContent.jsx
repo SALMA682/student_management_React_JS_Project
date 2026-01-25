@@ -3,10 +3,11 @@ import NotesTable from './NotesTable.jsx';
 import EtudiantsTable from './EtudiantsTable.jsx';
 import MatieresTable from './MatieresTable.jsx';
 import AProposContent from './AProposContent.jsx';
+import AdminDashboard from './AdminDashboard.jsx'; // Add import
 
 function MainContent({ activeMenu }) {
   const [currentTime, setCurrentTime] = useState(new Date());
-  
+
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
@@ -14,8 +15,8 @@ function MainContent({ activeMenu }) {
     return () => clearInterval(timer);
   }, []);
 
-  const jours = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
-  const mois = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  const jours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+  const mois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
   const jour = jours[currentTime.getDay()];
   const moisNom = mois[currentTime.getMonth()];
@@ -25,7 +26,9 @@ function MainContent({ activeMenu }) {
   const seconde = String(currentTime.getSeconds()).padStart(2, '0');
 
   const renderContent = () => {
-    switch(activeMenu) {
+    switch (activeMenu) {
+      case "Home": // Explicit Home case
+        return <AdminDashboard key="dashboard" />;
       case "Notes":
         return <NotesTable key="notes" />;
       case "Etudiants":
@@ -35,7 +38,8 @@ function MainContent({ activeMenu }) {
       case "A propos":
         return <AProposContent key="apropos" />;
       default:
-        return <NotesTable key="notes" />;
+        // Default to Dashboard if unknown, unless strictly controlled
+        return <AdminDashboard key="dashboard" />;
     }
   };
 
@@ -43,8 +47,8 @@ function MainContent({ activeMenu }) {
     <main style={{ padding: '20px' }}>
       {/* Date centrée */}
       <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-        <p style={{ 
-          color: '#888', 
+        <p style={{
+          color: '#888',
           background: 'rgba(97, 218, 251, 0.05)',
           border: '1px solid rgba(97, 218, 251, 0.1)',
           borderRadius: '8px',
@@ -56,7 +60,7 @@ function MainContent({ activeMenu }) {
           Bonjour, on est le {jour}, {moisNom}, {annee} et il est {heure}:{minute}:{seconde}
         </p>
       </div>
-      
+
       {/* Contenu avec animation */}
       {renderContent()}
     </main>

@@ -320,23 +320,18 @@ const FormulaireEtudiant = () => {
           type="email"
         />
         <TextField
-          label="Mot de passe (Temporaire)"
+          label="Mot de passe"
           variant="outlined"
           name="password"
           value={student.password}
           onChange={handleChange}
           required={!isEditing} // Requis seulement à la création
           type="password"
-          helperText={!isEditing ? "Mot de passe temporaire pour la première connexion" : "Laisser vide si inchangé"}
-        />
-        <TextField
-          label="Promotion"
-          variant="outlined"
-          name="promotion"
-          value={student.promotion}
-          onChange={handleChange}
-          placeholder="ex: L1, L2, M1"
-          required
+          helperText={!isEditing ? "Mot de passe requis pour le compte utilisateur" : "Laisser vide si inchangé"}
+          InputLabelProps={{ style: { color: '#aaa' } }}
+          InputProps={{ style: { color: 'white' } }}
+          FormHelperTextProps={{ style: { color: '#aaa' } }}
+          sx={{ '& .MuiOutlinedInput-root': { '& fieldset': { borderColor: '#555' }, '&:hover fieldset': { borderColor: '#777' } } }}
         />
 
         {/* Address Section */}

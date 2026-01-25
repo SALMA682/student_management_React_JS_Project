@@ -20,6 +20,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import RoleRedirect from "./RoleRedirect";
 import TeacherDashboard from "./TeacherDashboard";
 import AuthSuccess from "./AuthSuccess";
+import FormulaireProfesseur from "./FormulaireProfesseur";
 
 function Menu() {
   return (
@@ -147,6 +148,22 @@ function Menu() {
           element={
             <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
               <ProfesseurTable />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ajouter-professeur"
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
+              <FormulaireProfesseur />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/professeurs/:id"
+          element={
+            <ProtectedRoute roles={['ADMIN', 'SCOLARITE']}>
+              <FormulaireProfesseur />
             </ProtectedRoute>
           }
         />

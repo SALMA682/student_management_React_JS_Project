@@ -38,6 +38,7 @@ function UEsList() {
   };
 
   useEffect(() => {
+    document.title = "Unités d'Enseignement - Student Management";
     fetchUEs();
   }, []);
 

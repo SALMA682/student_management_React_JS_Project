@@ -15,6 +15,7 @@ export default function ProfesseursTable() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    document.title = "Gestion des Professeurs - Student Management";
     Promise.all([
       authFetch('/professors'),
       authFetch('/courses')

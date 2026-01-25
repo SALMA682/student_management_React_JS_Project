@@ -3,7 +3,14 @@ const { Grade, Student, Course } = require("../model/schemas");
 // Get all grades avec cours et professeurs populés
 function getAll(req, res) {
   let filter = {};
-  if (req.query.student) filter.student = req.query.student;
+
+  // Si l'utilisateur est un étudiant, on le force à ne voir que ses notes
+  if (req.user && req.user.role === 'STUDENT') {
+    filter.student = req.user.id;
+  } else if (req.query.student) {
+    // Sinon, on permet le filtrage par query param (pour les admins/profs)
+    filter.student = req.query.student;
+  }
 
   Grade.find(filter)
     .populate({
@@ -66,7 +73,7 @@ function create(req, res) {
 function update(req, res) {
   const id = req.params.id;
   const { grade } = req.body;
-  
+
   Grade.findByIdAndUpdate(id, { grade }, { new: true })
     .populate({
       path: 'student',
@@ -95,7 +102,7 @@ function update(req, res) {
 // Delete a grade
 function remove(req, res) {
   const id = req.params.id;
-  
+
   Grade.findByIdAndDelete(id)
     .then((deleted) => {
       if (!deleted)

@@ -19,6 +19,7 @@ function UEValidationStatus() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    document.title = "Validation des UEs - Student Management";
     const fetchData = async () => {
       try {
         const [studentsRes, uesRes] = await Promise.all([

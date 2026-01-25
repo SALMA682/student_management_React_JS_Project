@@ -2,6 +2,9 @@ import React from 'react';
 import { Paper, Typography } from '@mui/material';
 
 function AProposContent() {
+  React.useEffect(() => {
+    document.title = "À Propos - Student Management";
+  }, []);
   return (
     <div className="content-fade-in">
       <Paper sx={{

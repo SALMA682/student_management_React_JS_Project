@@ -170,6 +170,7 @@ export default function DiplomasTable() {
     };
 
     useEffect(() => {
+        document.title = "Gestion des Diplômes - Student Management";
         fetchDiplomas();
     }, []);
 

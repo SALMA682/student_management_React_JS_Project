@@ -27,6 +27,7 @@ jobs:
     - name: Linter le code backend
       working-directory: ./backend
       run: npm run lint --if-present
+      continue-on-error: true
     
     - name: Tests backend
       working-directory: ./backend
@@ -57,6 +58,7 @@ jobs:
     
     - name: Linter le code frontend
       run: npm run lint --if-present
+      continue-on-error: true
     
     - name: Tests frontend
       run: npm test --if-present

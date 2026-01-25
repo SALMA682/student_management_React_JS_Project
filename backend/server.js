@@ -11,30 +11,35 @@ let ues = require("./routes/ues");
 let diploma = require("./routes/diplomas");
 let authRoutes = require("./routes/auth");
 let { verifyToken } = require("./middleware/authMiddleware");
-let { validateStudent, validateCourse, validateGrade } = require("./middleware/validation");
+let {
+  validateStudent,
+  validateCourse,
+  validateGrade,
+} = require("./middleware/validation");
 let cors = require("cors");
 
 let mongoose = require("mongoose");
 mongoose.Promise = global.Promise;
 
 // 📝 LOGGING TO FILE SYSTEM
-const fs = require('fs');
-const util = require('util');
-const logFile = fs.createWriteStream(__dirname + '/server.log', { flags: 'a' });
+const fs = require("fs");
+const util = require("util");
+const logFile = fs.createWriteStream(__dirname + "/server.log", { flags: "a" });
 const logStdout = process.stdout;
 
 console.log = function (d) {
-  logFile.write(util.format(d) + '\n');
-  logStdout.write(util.format(d) + '\n');
+  logFile.write(util.format(d) + "\n");
+  logStdout.write(util.format(d) + "\n");
 };
 
 console.error = function (d) {
-  logFile.write(util.format(d) + '\n');
-  logStdout.write(util.format(d) + '\n');
+  logFile.write(util.format(d) + "\n");
+  logStdout.write(util.format(d) + "\n");
 };
 
 // MongoDB connection
-const uri = "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
+const uri =
+  "mongodb+srv://hibahmadad12_db_user:ydJaQOYZUB6w4WAf@cluster0.xib1r7a.mongodb.net/student_management?retryWrites=true&w=majority";
 
 mongoose.connect(uri).then(
   () => {
@@ -80,14 +85,15 @@ const prefix = "/api";
 // ✅ PUBLIC AUTH ROUTES
 app.use(prefix + "/auth", authRoutes);
 
-// ✅ PROTECTED ROUTES
-app.use(prefix + "/students", verifyToken);
-app.use(prefix + "/courses", verifyToken);
-app.use(prefix + "/grades", verifyToken);
-app.use(prefix + "/professors", verifyToken);
-app.use(prefix + "/statistics", verifyToken);
-app.use(prefix + "/ues", verifyToken);
-app.use(prefix + "/diplomas", verifyToken);
+// ✅ PROTECTED ROUTES (TEMPORAIREMENT DÉSACTIVÉES POUR LE DÉVELOPPEMENT)
+// Décommentez ces lignes pour activer l'authentification JWT
+// app.use(prefix + "/students", verifyToken);
+// app.use(prefix + "/courses", verifyToken);
+// app.use(prefix + "/grades", verifyToken);
+// app.use(prefix + "/professors", verifyToken);
+// app.use(prefix + "/statistics", verifyToken);
+// app.use(prefix + "/ues", verifyToken);
+// app.use(prefix + "/diplomas", verifyToken);
 
 // Students Routes
 app
@@ -105,12 +111,12 @@ app
 app
   .route(prefix + "/courses")
   .get(course.getAll)
-  .post(validateCourse, course.upload.single('syllabus'), course.create);
+  .post(validateCourse, course.upload.single("syllabus"), course.create);
 
 app
   .route(prefix + "/courses/:id")
   .get(course.getById)
-  .put(validateCourse, course.upload.single('syllabus'), course.update)
+  .put(validateCourse, course.upload.single("syllabus"), course.update)
   .delete(course.remove);
 
 app.get(prefix + "/courses/:id/syllabus", course.downloadSyllabus);
@@ -185,7 +191,7 @@ app.get("/", (req, res) => {
       professors: prefix + "/professors",
       statistics: prefix + "/statistics",
       ues: prefix + "/ues",
-      diplomas: prefix + "/diplomas"
+      diplomas: prefix + "/diplomas",
     },
   });
 });

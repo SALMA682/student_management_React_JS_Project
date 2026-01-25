@@ -1,5 +1,14 @@
-import { useState, useEffect } from 'react';
-import './UEValidationStatus.css';
+import React, { useState, useEffect } from 'react';
+import {
+  Box, Grid, Card, CardContent, Typography, Button, Divider,
+  Chip, CircularProgress, Paper, FormControl, InputLabel, Select, MenuItem,
+  List, ListItem, ListItemText, ListItemIcon
+} from '@mui/material';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CancelIcon from '@mui/icons-material/Cancel';
+import PendingIcon from '@mui/icons-material/Pending';
+import WarningIcon from '@mui/icons-material/Warning';
+import { authFetch } from '../utils/api';
 
 function UEValidationStatus() {
   const [students, setStudents] = useState([]);
@@ -9,20 +18,19 @@ function UEValidationStatus() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Récupérer les étudiants et les UEs
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [studentsRes, uesRes] = await Promise.all([
-          fetch('http://localhost:8010/api/students'),
-          fetch('http://localhost:8010/api/ues'),
+          authFetch('/students'),
+          authFetch('/ues'),
         ]);
 
         const studentsData = await studentsRes.json();
         const uesData = await uesRes.json();
 
-        setStudents(studentsData);
-        setUes(uesData);
+        setStudents(Array.isArray(studentsData) ? studentsData : []);
+        setUes(Array.isArray(uesData) ? uesData : []);
       } catch (err) {
         setError('Erreur lors du chargement des données');
         console.error(err);
@@ -32,24 +40,22 @@ function UEValidationStatus() {
     fetchData();
   }, []);
 
-  // Charger les validations quand l'étudiant change
-  const handleStudentSelect = async (student) => {
+  const handleStudentSelect = async (studentId) => {
+    const student = students.find(s => s._id === studentId);
+    if (!student) return;
+
     setSelectedStudent(student);
     setLoading(true);
     try {
-      // Charger les validations de l'étudiant pour toutes les UEs
       const validationPromises = ues.map(ue =>
-        fetch('http://localhost:8010/api/validate-ue', {
+        authFetch('/validate-ue', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             studentId: student._id,
             ueId: ue._id,
           }),
         })
-        .then(res => res.ok ? res.json() : null)
+          .then(res => res.ok ? res.json() : null)
       );
 
       const results = await Promise.all(validationPromises);
@@ -63,114 +69,136 @@ function UEValidationStatus() {
   };
 
   const getValidationStatus = (ueId) => {
-    const validation = validations.find(v => v.ue._id === ueId);
-    return validation;
+    return validations.find(v => v.ue._id === ueId);
   };
 
   return (
-    <div className="validation-container">
-      <div className="validation-header">
-        <h2>Statut de Validation des UEs</h2>
-      </div>
+    <Box sx={{ p: 4, bgcolor: 'background.default', minHeight: '100vh' }}>
 
-      {error && <div className="error-message">{error}</div>}
+      {/* Header */}
+      <Paper sx={{ p: 3, mb: 4, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', boxShadow: 2 }}>
+        <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'primary.main', mb: 3 }}>
+          Statut de Validation des UEs
+        </Typography>
 
-      <div className="student-selector">
-        <label htmlFor="student-select">Sélectionner un étudiant:</label>
-        <select
-          id="student-select"
-          value={selectedStudent?._id || ''}
-          onChange={(e) => {
-            const student = students.find(s => s._id === e.target.value);
-            if (student) {
-              handleStudentSelect(student);
-            }
-          }}
-        >
-          <option value="">-- Choisir un étudiant --</option>
-          {students.map(student => (
-            <option key={student._id} value={student._id}>
-              {student.firstname} {student.lastname} (ID: {student.id})
-            </option>
-          ))}
-        </select>
-      </div>
+        <Box sx={{ maxWidth: 500 }}>
+          <FormControl fullWidth>
+            <InputLabel>Sélectionner un étudiant</InputLabel>
+            <Select
+              value={selectedStudent?._id || ''}
+              label="Sélectionner un étudiant"
+              onChange={(e) => handleStudentSelect(e.target.value)}
+            >
+              <MenuItem value="" disabled>-- Choisir un étudiant --</MenuItem>
+              {students.map(student => (
+                <MenuItem key={student._id} value={student._id}>
+                  {student.firstname} {student.lastname} (ID: {student.id})
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Box>
+      </Paper>
+
+      {error && <Paper sx={{ p: 2, mb: 3, bgcolor: '#fdecea', color: '#611a15' }}>{error}</Paper>}
 
       {selectedStudent && (
-        <div className="validation-content">
-          <h3>Résultats pour: {selectedStudent.firstname} {selectedStudent.lastname}</h3>
+        <Box sx={{ mt: 4 }}>
+          <Typography variant="h5" sx={{ mb: 3, fontWeight: 600 }}>
+            Résultats pour: {selectedStudent.firstname} {selectedStudent.lastname}
+          </Typography>
 
-          {ues.length === 0 ? (
-            <p className="no-data">Aucune UE trouvée</p>
+          {loading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress /></Box>
+          ) : ues.length === 0 ? (
+            <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 10 }}>Aucune UE trouvée</Typography>
           ) : (
-            <div className="validations-grid">
+            <Grid container spacing={3}>
               {ues.map(ue => {
                 const validation = getValidationStatus(ue._id);
                 return (
-                  <div key={ue._id} className="validation-card">
-                    <div className="validation-card-header">
-                      <h4>{ue.name}</h4>
-                      <span className="ue-code">{ue.code}</span>
-                    </div>
+                  <Grid item xs={12} md={6} key={ue._id}>
+                    <Card sx={{
+                      borderRadius: 3, bgcolor: 'background.paper', border: '1px solid',
+                      borderColor: validation?.isValidated ? 'success.main' : 'divider',
+                      boxShadow: 2
+                    }}>
+                      <CardContent>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                          <Typography variant="h6" sx={{ fontWeight: 'bold' }}>{ue.name}</Typography>
+                          <Chip label={ue.code} size="small" />
+                        </Box>
 
-                    <div className="validation-card-body">
-                      <div className="ue-info">
-                        <p><strong>Promotion:</strong> {ue.promotion}</p>
-                        <p><strong>Crédits:</strong> {ue.creditPoints} ECTS</p>
-                        <p><strong>Moyenne minimale:</strong> {ue.minAverageForValidation}/100</p>
-                      </div>
+                        <Grid container spacing={2} sx={{ mb: 2 }}>
+                          <Grid item xs={4}>
+                            <Typography variant="caption" color="text.secondary">Promotion</Typography>
+                            <Typography variant="body2">{ue.promotion}</Typography>
+                          </Grid>
+                          <Grid item xs={4}>
+                            <Typography variant="caption" color="text.secondary">Crédits</Typography>
+                            <Typography variant="body2">{ue.creditPoints} ECTS</Typography>
+                          </Grid>
+                          <Grid item xs={4}>
+                            <Typography variant="caption" color="text.secondary">Moyenne min.</Typography>
+                            <Typography variant="body2">{ue.minAverageForValidation}/100</Typography>
+                          </Grid>
+                        </Grid>
 
-                      {validation ? (
-                        <div className="validation-result">
-                          <div className={`status-badge ${validation.isValidated ? 'validated' : 'not-validated'}`}>
-                            {validation.isValidated ? '✓ Validée' : '✗ Non validée'}
-                          </div>
+                        <Divider sx={{ my: 2 }} />
 
-                          <div className="grade-info">
-                            <p><strong>Moyenne:</strong> {validation.averageGrade}/100</p>
+                        {validation ? (
+                          <Box>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                              {validation.isValidated ?
+                                <CheckCircleIcon color="success" /> :
+                                <CancelIcon color="error" />
+                              }
+                              <Typography sx={{ fontWeight: 'bold', color: validation.isValidated ? 'success.main' : 'error.main' }}>
+                                {validation.isValidated ? 'Validée' : 'Non Validée'}
+                              </Typography>
+                              <Typography sx={{ ml: 'auto', fontWeight: 'bold' }}>
+                                Moyenne: {validation.averageGrade}/100
+                              </Typography>
+                            </Box>
+
                             {validation.hasEliminatoryGrade && (
-                              <p className="eliminatory-warning">
-                                ⚠ Note éliminatoire détectée
-                              </p>
+                              <Box sx={{ bgcolor: 'error.main', color: 'white', p: 1, borderRadius: 1, display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                                <WarningIcon fontSize="small" />
+                                <Typography variant="caption" sx={{ fontWeight: 'bold' }}>Note éliminatoire détectée</Typography>
+                              </Box>
                             )}
-                          </div>
 
-                          {validation.courseGrades && validation.courseGrades.length > 0 && (
-                            <div className="course-details">
-                              <strong>Notes par matière:</strong>
-                              <ul>
-                                {validation.courseGrades.map((cg, idx) => {
-                                  const courseName = typeof cg.course === 'object' 
-                                    ? (cg.course?.name || cg.course?.code || 'Matière') 
-                                    : 'Matière';
-                                  return (
-                                    <li key={idx} className={cg.isEliminatory ? 'eliminatory' : ''}>
-                                      <span>{courseName}</span>
-                                      <span className="grade">
-                                        {cg.grade}/100
-                                        {cg.isEliminatory && <span className="badge">Éliminatoire</span>}
-                                      </span>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="no-validation">
-                          <p>Pas de notes enregistrées</p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                            <List size="small" dense sx={{ bgcolor: 'action.hover', borderRadius: 2 }}>
+                              {validation.courseGrades?.map((cg, idx) => (
+                                <ListItem key={idx} divider={idx < validation.courseGrades.length - 1}>
+                                  <ListItemText
+                                    primary={cg.course?.name || cg.course?.code || 'Matière'}
+                                    sx={{ '& .MuiTypography-root': { fontWeight: cg.isEliminatory ? 'bold' : 400, color: cg.isEliminatory ? 'error.main' : 'inherit' } }}
+                                  />
+                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <Typography variant="body2" sx={{ fontWeight: 'bold' }}>{cg.grade}/100</Typography>
+                                    {cg.isEliminatory && <Chip label="ÉLİM." size="small" color="error" />}
+                                  </Box>
+                                </ListItem>
+                              ))}
+                            </List>
+                          </Box>
+                        ) : (
+                          <Box sx={{ py: 2, textAlign: 'center', bgcolor: 'action.hover', borderRadius: 2 }}>
+                            <PendingIcon color="disabled" sx={{ fontSize: 40, mb: 1 }} />
+                            <Typography variant="body2" color="text.secondary">Pas de notes enregistrées</Typography>
+                          </Box>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </Grid>
                 );
               })}
-            </div>
+            </Grid>
           )}
-        </div>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }
 

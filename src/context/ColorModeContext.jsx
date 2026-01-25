@@ -5,7 +5,7 @@ import { getTheme } from '../theme/theme';
 export const ColorModeContext = createContext({ toggleColorMode: () => { } });
 
 export const ColorModeProvider = ({ children }) => {
-    const [mode, setMode] = useState('light');
+    const [mode, setMode] = useState('dark');
 
     const colorMode = useMemo(
         () => ({

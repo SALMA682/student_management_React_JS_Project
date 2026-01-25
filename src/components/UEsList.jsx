@@ -1,25 +1,33 @@
-import { useState, useEffect } from 'react';
-import './UEsList.css';
+import React, { useState, useEffect } from 'react';
+import {
+  Box, Grid, Card, CardContent, Typography, Button, Divider,
+  Chip, CircularProgress, Paper, FormControl, InputLabel, Select, MenuItem,
+  IconButton, CardActions
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import PsychologyIcon from '@mui/icons-material/Psychology';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import AddUEModal from './AddUEModal';
 import EditUEModal from './EditUEModal';
+import { authFetch } from '../utils/api';
 
 function UEsList() {
   const [ues, setUes] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedUE, setSelectedUE] = useState(null);
-  const [filteredUes, setFilteredUes] = useState([]);
   const [promotionFilter, setPromotionFilter] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Récupérer les UEs
   const fetchUEs = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8010/api/ues');
+      const response = await authFetch('/ues');
       const data = await response.json();
-      setUes(data);
+      setUes(Array.isArray(data) ? data : []);
       setError('');
     } catch (err) {
       setError('Erreur lors de la récupération des UEs');
@@ -29,165 +37,138 @@ function UEsList() {
     }
   };
 
-  // Charger les UEs au montage
   useEffect(() => {
     fetchUEs();
   }, []);
 
-  // Filtrer les UEs par promotion
-  useEffect(() => {
-    if (promotionFilter) {
-      setFilteredUes(ues.filter(ue => ue.promotion === promotionFilter));
-    } else {
-      setFilteredUes(ues);
-    }
-  }, [ues, promotionFilter]);
+  const filteredUes = promotionFilter
+    ? ues.filter(ue => ue.promotion === promotionFilter)
+    : ues;
 
-  // Supprimer une UE
   const handleDelete = async (id) => {
     if (window.confirm('Êtes-vous sûr de vouloir supprimer cette UE ?')) {
       try {
-        const response = await fetch(`http://localhost:8010/api/ues/${id}`, {
-          method: 'DELETE',
-        });
+        const response = await authFetch(`/ues/${id}`, { method: 'DELETE' });
         if (response.ok) {
           fetchUEs();
-          setError('');
         }
       } catch (err) {
         setError('Erreur lors de la suppression');
-        console.error(err);
       }
     }
   };
 
-  // Ouvrir modal d'édition
   const handleEdit = (ue) => {
     setSelectedUE(ue);
     setShowEditModal(true);
   };
 
-  // Gérer l'ajout d'une UE
-  const handleUEAdded = () => {
-    setShowAddModal(false);
-    fetchUEs();
-  };
-
-  // Gérer la modification d'une UE
-  const handleUEUpdated = () => {
-    setShowEditModal(false);
-    setSelectedUE(null);
-    fetchUEs();
-  };
-
-  // Obtenir la liste des promotions uniques
-  const promotions = [...new Set(ues.map(ue => ue.promotion))].sort();
+  const promotions = [...new Set(ues.map(ue => ue.promotion))].filter(Boolean).sort();
 
   return (
-    <div className="ues-container">
-      <div className="ues-header">
-        <h2>Gestion des Unités d'Enseignement (UE)</h2>
-        <button 
-          className="btn-add" 
+    <Box sx={{ p: 4, bgcolor: 'background.default', minHeight: '100vh' }}>
+
+      {/* Header */}
+      <Paper sx={{ p: 3, mb: 4, borderRadius: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <PsychologyIcon sx={{ fontSize: 40, color: 'primary.main' }} />
+          <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'text.primary' }}>
+            Unités d'Enseignement (UE)
+          </Typography>
+        </Box>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
           onClick={() => setShowAddModal(true)}
+          sx={{ borderRadius: 2, textTransform: 'none', px: 3 }}
         >
-          + Ajouter une UE
-        </button>
-      </div>
+          Ajouter une UE
+        </Button>
+      </Paper>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <Paper sx={{ p: 2, mb: 3, bgcolor: '#fdecea', color: '#611a15', border: '1px solid #f5c6cb' }}>{error}</Paper>}
 
-      {/* Filtre par promotion */}
-      {promotions.length > 0 && (
-        <div className="filter-section">
-          <label htmlFor="promotion-filter">Filtrer par promotion:</label>
-          <select
-            id="promotion-filter"
+      {/* filters */}
+      <Box sx={{ mb: 4, display: 'flex', gap: 2, alignItems: 'center' }}>
+        <FormControl sx={{ minWidth: 250 }}>
+          <InputLabel>Filtrer par promotion</InputLabel>
+          <Select
             value={promotionFilter}
+            label="Filtrer par promotion"
             onChange={(e) => setPromotionFilter(e.target.value)}
+            size="small"
           >
-            <option value="">Toutes les promotions</option>
+            <option value=""><em>Toutes les promotions</em></option>
             {promotions.map(promo => (
-              <option key={promo} value={promo}>{promo}</option>
+              <MenuItem key={promo} value={promo}>{promo}</MenuItem>
             ))}
-          </select>
-        </div>
-      )}
+          </Select>
+        </FormControl>
+        {promotionFilter && <Button onClick={() => setPromotionFilter('')}>Réinitialiser</Button>}
+      </Box>
 
       {loading ? (
-        <div className="loading">Chargement...</div>
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress /></Box>
       ) : filteredUes.length === 0 ? (
-        <div className="no-data">Aucune UE trouvée</div>
+        <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 10 }}>Aucune UE trouvée</Typography>
       ) : (
-        <div className="ues-grid">
+        <Grid container spacing={3}>
           {filteredUes.map(ue => (
-            <div key={ue._id} className="ue-card">
-              <div className="ue-header-card">
-                <h3>{ue.name}</h3>
-                <span className="ue-code">{ue.code}</span>
-              </div>
-              
-              <div className="ue-body">
-                <p><strong>Promotion:</strong> {ue.promotion}</p>
-                <p><strong>Crédits:</strong> {ue.creditPoints} ECTS</p>
-                <p><strong>Moyenne minimale:</strong> {ue.minAverageForValidation}/100</p>
-                <p><strong>Matières:</strong> {ue.courses?.length || 0}</p>
-                
-                {ue.courses && ue.courses.length > 0 && (
-                  <div className="courses-list">
-                    <strong>Matières:</strong>
-                    <ul>
-                      {ue.courses.map(course => (
-                        <li key={course._id}>{course.name}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+            <Grid item xs={12} md={6} lg={4} key={ue._id}>
+              <Card sx={{
+                height: '100%', display: 'flex', flexDirection: 'column', borderRadius: 3,
+                bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
+                transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-4px)', boxShadow: 4 }
+              }}>
+                <Box sx={{ p: 2, bgcolor: 'primary.main', color: 'primary.contrastText', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 'bold' }}>{ue.name}</Typography>
+                  <Chip label={ue.code} size="small" sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'white', fontWeight: 'bold' }} />
+                </Box>
 
-                {ue.description && (
-                  <p className="description"><strong>Description:</strong> {ue.description}</p>
-                )}
+                <CardContent sx={{ flexGrow: 1 }}>
+                  <Grid container spacing={2}>
+                    <Grid item xs={6}>
+                      <Typography variant="caption" color="text.secondary">Promotion</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{ue.promotion}</Typography>
+                    </Grid>
+                    <Grid item xs={6}>
+                      <Typography variant="caption" color="text.secondary">Crédits ECTS</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{ue.creditPoints}</Typography>
+                    </Grid>
+                  </Grid>
 
-                <div className="compensation-info">
-                  <strong>Compensation:</strong> {ue.compensationEnabled ? '✓ Activée' : '✗ Désactivée'}
-                </div>
-              </div>
+                  <Divider sx={{ my: 2 }} />
 
-              <div className="ue-footer">
-                <button 
-                  className="btn-edit"
-                  onClick={() => handleEdit(ue)}
-                >
-                  Modifier
-                </button>
-                <button 
-                  className="btn-delete"
-                  onClick={() => handleDelete(ue._id)}
-                >
-                  Supprimer
-                </button>
-              </div>
-            </div>
+                  <Typography variant="subtitle2" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <MenuBookIcon fontSize="small" /> Matières ({ue.courses?.length || 0})
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    {ue.courses?.map(course => (
+                      <Chip key={course._id} label={course.name} size="small" variant="outlined" />
+                    ))}
+                  </Box>
+
+                  {ue.description && (
+                    <Typography variant="body2" sx={{ mt: 2, fontStyle: 'italic', color: 'text.secondary' }}>
+                      {ue.description}
+                    </Typography>
+                  )}
+                </CardContent>
+
+                <Divider />
+                <CardActions sx={{ justifyContent: 'flex-end', p: 1.5, gap: 1 }}>
+                  <Button size="small" startIcon={<EditIcon />} onClick={() => handleEdit(ue)}>Modifier</Button>
+                  <Button size="small" startIcon={<DeleteIcon />} color="error" onClick={() => handleDelete(ue._id)}>Supprimer</Button>
+                </CardActions>
+              </Card>
+            </Grid>
           ))}
-        </div>
+        </Grid>
       )}
 
-      {/* Modals */}
-      {showAddModal && (
-        <AddUEModal 
-          onClose={() => setShowAddModal(false)}
-          onUEAdded={handleUEAdded}
-        />
-      )}
-
-      {showEditModal && selectedUE && (
-        <EditUEModal 
-          ue={selectedUE}
-          onClose={() => setShowEditModal(false)}
-          onUEUpdated={handleUEUpdated}
-        />
-      )}
-    </div>
+      {showAddModal && <AddUEModal onClose={() => setShowAddModal(false)} onUEAdded={fetchUEs} />}
+      {showEditModal && selectedUE && <EditUEModal ue={selectedUE} onClose={() => setShowEditModal(false)} onUEUpdated={fetchUEs} />}
+    </Box>
   );
 }
 

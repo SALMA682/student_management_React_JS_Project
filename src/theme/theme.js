@@ -26,8 +26,8 @@ export const getTheme = (mode) => createTheme({
                     main: '#ce93d8',
                 },
                 background: {
-                    default: '#121212',
-                    paper: '#1e1e1e',
+                    default: '#000000',
+                    paper: '#121212',
                 },
             }),
     },

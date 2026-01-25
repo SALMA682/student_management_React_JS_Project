@@ -1,6 +1,41 @@
-import { Brightness4 as DarkModeIcon, Brightness7 as LightModeIcon } from '@mui/icons-material';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  IconButton,
+  Drawer,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  ListItemButton,
+  Divider,
+  Avatar,
+  Box,
+  Typography,
+  Button,
+  Switch,
+  FormControlLabel,
+  useTheme
+} from '@mui/material';
+import {
+  Menu as MenuIcon,
+  Home as HomeIcon,
+  School as SchoolIcon,
+  MenuBook as MenuBookIcon,
+  Person as PersonIcon,
+  Grade as GradeIcon,
+  CardMembership as CardMembershipIcon,
+  Assessment as AssessmentIcon,
+  Info as InfoIcon,
+  Logout as LogoutIcon,
+  ChevronLeft as ChevronLeftIcon,
+  Dashboard as DashboardIcon,
+  Brightness4 as DarkModeIcon,
+  Brightness7 as LightModeIcon
+} from '@mui/icons-material';
+import { useAuth } from '../context/AuthContext';
 import { useColorMode } from '../context/ColorModeContext';
-import { useTheme, Switch, FormControlLabel } from '@mui/material';
+import universityLogo from '../assets/univ.avif';
 
 function Header() {
   const { user, logout } = useAuth();
@@ -81,7 +116,7 @@ function Header() {
   // Si pas d'utilisateur, afficher seulement le logo
   if (!user) {
     return (
-      <header style={{ margin: '1.5rem 0' }}>
+      <Box component="header" sx={{ py: 4, bgcolor: 'background.paper', borderBottom: '1px solid', borderColor: 'divider' }}>
         <div className="header-center" style={{ textAlign: 'center' }}>
           <img
             src={universityLogo}
@@ -94,14 +129,14 @@ function Header() {
               marginBottom: '1rem'
             }}
           />
-          <h1 style={{ fontSize: '3.5rem', margin: '0.5rem 0', color: '#e0e0e0' }}>
+          <h1 style={{ fontSize: '3.5rem', margin: '0.5rem 0', color: theme.palette.text.primary }}>
             Introduction à React
           </h1>
-          <h2 style={{ fontSize: '1.4rem', margin: '0.5rem 0', color: '#aaa' }}>
+          <h2 style={{ fontSize: '1.4rem', margin: '0.5rem 0', color: theme.palette.text.secondary }}>
             À la découverte des premières notions de React
           </h2>
         </div>
-      </header>
+      </Box>
     );
   }
 
@@ -115,16 +150,17 @@ function Header() {
           top: 16,
           left: 16,
           zIndex: 1300,
-          bgcolor: 'rgba(255, 255, 255, 0.9)',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+          bgcolor: 'background.paper',
+          color: 'primary.main',
+          boxShadow: 3,
           '&:hover': {
-            bgcolor: 'white',
+            bgcolor: 'action.hover',
             transform: 'scale(1.1)'
           },
           transition: 'all 0.3s ease'
         }}
       >
-        <MenuIcon sx={{ color: '#61dafb' }} />
+        <MenuIcon />
       </IconButton>
 
       {/* Sidebar Drawer */}
@@ -135,9 +171,9 @@ function Header() {
         sx={{
           '& .MuiDrawer-paper': {
             width: 280,
-            bgcolor: '#1a1a1a',
-            color: 'white',
-            boxShadow: '4px 0 20px rgba(0,0,0,0.5)'
+            bgcolor: 'background.paper',
+            color: 'text.primary',
+            boxShadow: 8
           }
         }}
       >
@@ -151,36 +187,57 @@ function Header() {
           <IconButton
             onClick={toggleSidebar}
             sx={{
-              color: '#61dafb',
-              '&:hover': { bgcolor: '#252525' }
+              color: 'primary.main',
+              '&:hover': { bgcolor: 'action.hover' }
             }}
           >
             <ChevronLeftIcon />
           </IconButton>
         </Box>
 
-        {/* User Profile Section */}
+        {/* User Profile Section with role-based background */}
         <Box sx={{
           p: 3,
-          background: 'linear-gradient(135deg, #61dafb 0%, #4aa8cc 100%)',
-          borderBottom: '1px solid #333'
+          background: (theme) => {
+            const roleColors = {
+              'ADMIN': theme.palette.primary.main,
+              'STUDENT': '#9c27b0', // Purple
+              'TEACHER': '#2e7d32', // Green
+              'SCOLARITE': '#00bcd4', // Cyan
+              'USER': '#757575' // Gray
+            };
+            const baseColor = roleColors[user?.role] || theme.palette.primary.main;
+            return `linear-gradient(135deg, ${baseColor} 0%, ${theme.palette.mode === 'dark' ? '#121212' : '#f5f5f5'} 100%)`;
+          },
+          borderBottom: '1px solid',
+          borderColor: 'divider'
         }}>
           <Box display="flex" alignItems="center" gap={2}>
             <Avatar sx={{
               width: 56,
               height: 56,
-              bgcolor: '#fff',
-              color: '#61dafb',
+              bgcolor: 'background.paper',
+              color: (theme) => {
+                const roleColors = {
+                  'ADMIN': theme.palette.primary.main,
+                  'STUDENT': '#9c27b0',
+                  'TEACHER': '#2e7d32',
+                  'SCOLARITE': '#00bcd4'
+                };
+                return roleColors[user?.role] || theme.palette.primary.main;
+              },
               fontWeight: 'bold',
-              fontSize: '1.5rem'
+              fontSize: '1.5rem',
+              border: '2px solid',
+              borderColor: 'white'
             }}>
               {user?.firstname?.[0] || user?.email?.[0] || 'U'}
             </Avatar>
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'white' }}>
-                {user?.firstname || user?.email || 'Utilisateur'}
+              <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'white', textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>
+                {user?.firstname || user?.email?.split('@')[0] || 'Utilisateur'}
               </Typography>
-              <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.8)' }}>
+              <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.9)', fontWeight: 500 }}>
                 {user?.role || 'USER'}
               </Typography>
             </Box>
@@ -197,13 +254,13 @@ function Header() {
                   py: 1.5,
                   px: 3,
                   '&:hover': {
-                    bgcolor: '#252525',
-                    borderLeft: '4px solid #61dafb'
+                    bgcolor: 'action.hover',
+                    borderLeft: (theme) => `4px solid ${theme.palette.primary.main}`
                   },
                   transition: 'all 0.3s ease'
                 }}
               >
-                <ListItemIcon sx={{ color: '#61dafb', minWidth: 40 }}>
+                <ListItemIcon sx={{ color: 'primary.main', minWidth: 40 }}>
                   {iconMap[item.label] || <HomeIcon />}
                 </ListItemIcon>
                 <ListItemText
@@ -235,7 +292,7 @@ function Header() {
               />
             }
             label={
-              <Typography variant="body2" sx={{ color: 'white', ml: 1 }}>
+              <Typography variant="body2" sx={{ color: 'text.primary', ml: 1 }}>
                 {theme.palette.mode === 'dark' ? 'Mode Sombre' : 'Mode Clair'}
               </Typography>
             }
@@ -271,7 +328,14 @@ function Header() {
       </Drawer>
 
       {/* Header Content - Logo and Title */}
-      <header style={{ margin: '1.5rem 0', marginTop: '80px' }}>
+      <Box component="header" sx={{
+        py: 4,
+        px: 2,
+        bgcolor: 'background.paper',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
+        boxShadow: 2
+      }}>
         <div className="header-center" style={{ textAlign: 'center' }}>
           <img
             src={universityLogo}
@@ -284,14 +348,14 @@ function Header() {
               marginBottom: '1rem'
             }}
           />
-          <h1 style={{ fontSize: '3.5rem', margin: '0.5rem 0', color: '#e0e0e0' }}>
+          <h1 style={{ fontSize: '3.5rem', margin: '0.5rem 0', color: theme.palette.text.primary }}>
             Introduction à React
           </h1>
-          <h2 style={{ fontSize: '1.4rem', margin: '0.5rem 0', color: '#aaa' }}>
+          <h2 style={{ fontSize: '1.4rem', margin: '0.5rem 0', color: theme.palette.text.secondary }}>
             À la découverte des premières notions de React
           </h2>
         </div>
-      </header>
+      </Box>
     </>
   );
 }

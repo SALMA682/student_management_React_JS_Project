@@ -1,19 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-    Box,
-    TextField,
-    Button,
-    Typography,
-    Container,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    Avatar
+    Box, TextField, Button, Typography, Container, Dialog, DialogTitle,
+    DialogContent, DialogActions, Avatar, Paper, Grid, Divider, IconButton
 } from '@mui/material';
 import { authFetch } from '../utils/api';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
+import SaveIcon from '@mui/icons-material/Save';
 
 const FormulaireProfesseur = () => {
     const [professor, setProfessor] = useState({
@@ -38,7 +31,7 @@ const FormulaireProfesseur = () => {
                 firstname: editProf.firstname || '',
                 lastname: editProf.lastname || '',
                 email: editProf.email || '',
-                password: '', // Password is not fetched
+                password: '',
                 phone: editProf.phone || '',
                 specialization: editProf.specialization || ''
             });
@@ -60,14 +53,6 @@ const FormulaireProfesseur = () => {
     const handlePhotoChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            if (!file.type.startsWith('image/')) {
-                alert('Veuillez sélectionner une image valide');
-                return;
-            }
-            if (file.size > 5 * 1024 * 1024) {
-                alert("La taille de l'image ne doit pas dépasser 5MB");
-                return;
-            }
             setPhotoFile(file);
             const reader = new FileReader();
             reader.onloadend = () => {
@@ -81,17 +66,10 @@ const FormulaireProfesseur = () => {
         e.preventDefault();
 
         const formData = new FormData();
-        formData.append('firstname', professor.firstname);
-        formData.append('lastname', professor.lastname);
-        formData.append('email', professor.email);
-
-        // Only append password if it's provided (required for new, optional for edit)
-        if (professor.password) {
-            formData.append('password', professor.password);
-        }
-
-        formData.append('phone', professor.phone);
-        formData.append('specialization', professor.specialization);
+        Object.keys(professor).forEach(key => {
+            if (key === 'password' && !professor[key] && isEditing) return;
+            formData.append(key, professor[key]);
+        });
 
         if (photoFile) {
             formData.append('photo', photoFile);
@@ -100,9 +78,8 @@ const FormulaireProfesseur = () => {
         try {
             const method = isEditing ? 'PUT' : 'POST';
             const url = isEditing ? `/professors/${location.state.professor._id}` : '/professors';
-
             const response = await authFetch(url, {
-                method: method,
+                method,
                 body: formData,
             });
 
@@ -110,11 +87,11 @@ const FormulaireProfesseur = () => {
                 setOpenDialog(true);
             } else {
                 const data = await response.json();
-                alert('Erreur: ' + (data.message || data.error || 'Une erreur est survenue'));
+                alert('Erreur: ' + (data.message || data.error));
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Erreur lors de l\'enregistrement du professeur.');
+            alert('Erreur lors de l\'enregistrement.');
         }
     };
 
@@ -124,147 +101,78 @@ const FormulaireProfesseur = () => {
     };
 
     return (
-        <Container maxWidth="sm">
-            <Box
-                component="form"
-                onSubmit={handleSubmit}
-                sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 2,
-                    padding: 3,
-                    borderRadius: 2,
-                    boxShadow: 3,
-                    marginTop: 4,
-                    backgroundColor: '#2d2d2d',
-                    color: 'white'
-                }}
-            >
-                <Typography variant="h4" component="h1" gutterBottom sx={{ color: '#61dafb' }}>
-                    {isEditing ? 'Modifier un Professeur' : 'Ajouter un Professeur'}
+        <Container maxWidth="sm" sx={{ py: 4 }}>
+            <Paper sx={{ p: 4, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', boxShadow: 3 }}>
+                <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold', color: 'primary.main' }}>
+                    {isEditing ? '📝 Modifier le Professeur' : '👨‍🏫 Ajouter un Professeur'}
                 </Typography>
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 2, borderRadius: 2, backgroundColor: '#383838' }}>
-                    <Typography variant="h6" sx={{ color: 'white' }}>Photo du professeur</Typography>
-                    {photoPreview && (
-                        <Avatar
-                            src={photoPreview}
-                            alt="Aperçu de la photo"
-                            sx={{ width: 120, height: 120, border: '3px solid #61dafb' }}
-                        />
-                    )}
-                    <Button
-                        variant="contained"
-                        component="label"
-                        startIcon={<PhotoCamera />}
-                        sx={{ backgroundColor: '#61dafb', color: '#000', '&:hover': { backgroundColor: '#4aa8cc' } }}
-                    >
-                        Choisir une photo
-                        <input
-                            type="file"
-                            hidden
-                            accept="image/*"
-                            onChange={handlePhotoChange}
-                        />
-                    </Button>
+                <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {/* Photo Section */}
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, p: 3, bgcolor: 'background.default', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                        <Typography variant="h6" color="text.secondary">Photo de profil</Typography>
+                        <Box sx={{ position: 'relative' }}>
+                            <Avatar
+                                src={photoPreview}
+                                sx={{ width: 150, height: 150, border: '4px solid', borderColor: 'primary.main', boxShadow: 2 }}
+                            >
+                                {professor.firstname?.[0]}{professor.lastname?.[0]}
+                            </Avatar>
+                            <IconButton
+                                component="label"
+                                sx={{
+                                    position: 'absolute', bottom: 0, right: 0,
+                                    bgcolor: 'primary.main', color: 'white',
+                                    '&:hover': { bgcolor: 'primary.dark' }
+                                }}
+                            >
+                                <input type="file" hidden accept="image/*" onChange={handlePhotoChange} />
+                                <PhotoCamera />
+                            </IconButton>
+                        </Box>
+                    </Box>
+
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6}>
+                            <TextField label="Prénom" name="firstname" value={professor.firstname} onChange={handleChange} required fullWidth />
+                        </Grid>
+                        <Grid item xs={12} sm={6}>
+                            <TextField label="Nom" name="lastname" value={professor.lastname} onChange={handleChange} required fullWidth />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField label="Email" name="email" value={professor.email} onChange={handleChange} required fullWidth type="email" />
+                        </Grid>
+                        <Grid item xs={12}>
+                            <TextField
+                                label="Mot de passe" name="password" value={professor.password} onChange={handleChange}
+                                required={!isEditing} fullWidth type="password"
+                                helperText={isEditing ? "Laisser vide si inchangé" : "Requis pour le compte"}
+                            />
+                        </Grid>
+                        <Grid item xs={12} sm={6}>
+                            <TextField label="Téléphone" name="phone" value={professor.phone} onChange={handleChange} fullWidth />
+                        </Grid>
+                        <Grid item xs={12} sm={6}>
+                            <TextField label="Spécialité" name="specialization" value={professor.specialization} onChange={handleChange} fullWidth />
+                        </Grid>
+                    </Grid>
+
+                    <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end', mt: 2 }}>
+                        <Button variant="outlined" onClick={() => navigate('/professeurs')}>Annuler</Button>
+                        <Button type="submit" variant="contained" startIcon={<SaveIcon />}>
+                            {isEditing ? 'Enregistrer' : 'Créer le professeur'}
+                        </Button>
+                    </Box>
                 </Box>
+            </Paper>
 
-                <TextField
-                    label="Prénom"
-                    variant="outlined"
-                    name="firstname"
-                    value={professor.firstname}
-                    onChange={handleChange}
-                    required
-                    InputLabelProps={{ style: { color: '#aaa' } }}
-                    InputProps={{ style: { color: 'white' } }}
-                    sx={{ '& .MuiOutlinedInput-root': { '& fieldset': { borderColor: '#555' }, '&:hover fieldset': { borderColor: '#777' } } }}
-                />
-                <TextField
-                    label="Nom"
-                    variant="outlined"
-                    name="lastname"
-                    value={professor.lastname}
-                    onChange={handleChange}
-                    required
-                    InputLabelProps={{ style: { color: '#aaa' } }}
-                    InputProps={{ style: { color: 'white' } }}
-                    sx={{ '& .MuiOutlinedInput-root': { '& fieldset': { borderColor: '#555' }, '&:hover fieldset': { borderColor: '#777' } } }}
-                />
-                <TextField
-                    label="Email"
-                    variant="outlined"
-                    name="email"
-                    value={professor.email}
-                    onChange={handleChange}
-                    required
-                    type="email"
-                    InputLabelProps={{ style: { color: '#aaa' } }}
-                    InputProps={{ style: { color: 'white' } }}
-                    sx={{ '& .MuiOutlinedInput-root': { '& fieldset': { borderColor: '#555' }, '&:hover fieldset': { borderColor: '#777' } } }}
-                />
-                <TextField
-                    label="Mot de passe"
-                    variant="outlined"
-                    name="password"
-                    value={professor.password}
-                    onChange={handleChange}
-                    required={!isEditing}
-                    type="password"
-                    helperText={isEditing ? "Laisser vide si inchangé" : "Requis pour la connexion"}
-                    InputLabelProps={{ style: { color: '#aaa' } }}
-                    InputProps={{ style: { color: 'white' } }}
-                    FormHelperTextProps={{ style: { color: '#aaa' } }}
-                    sx={{ '& .MuiOutlinedInput-root': { '& fieldset': { borderColor: '#555' }, '&:hover fieldset': { borderColor: '#777' } } }}
-                />
-                <TextField
-                    label="Téléphone"
-                    variant="outlined"
-                    name="phone"
-                    value={professor.phone}
-                    onChange={handleChange}
-                    InputLabelProps={{ style: { color: '#aaa' } }}
-                    InputProps={{ style: { color: 'white' } }}
-                    sx={{ '& .MuiOutlinedInput-root': { '& fieldset': { borderColor: '#555' }, '&:hover fieldset': { borderColor: '#777' } } }}
-                />
-                <TextField
-                    label="Spécialité"
-                    variant="outlined"
-                    name="specialization"
-                    value={professor.specialization}
-                    onChange={handleChange}
-                    InputLabelProps={{ style: { color: '#aaa' } }}
-                    InputProps={{ style: { color: 'white' } }}
-                    sx={{ '& .MuiOutlinedInput-root': { '& fieldset': { borderColor: '#555' }, '&:hover fieldset': { borderColor: '#777' } } }}
-                />
-
-                <Box sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'flex-end' }}>
-                    <Button
-                        variant="outlined"
-                        onClick={() => navigate('/professeurs')}
-                        sx={{ color: '#aaa', borderColor: '#aaa', '&:hover': { borderColor: '#fff', color: '#fff' } }}
-                    >
-                        Annuler
-                    </Button>
-                    <Button
-                        type="submit"
-                        variant="contained"
-                        sx={{ backgroundColor: '#61dafb', color: '#000', fontWeight: 'bold', '&:hover': { backgroundColor: '#4aa8cc' } }}
-                    >
-                        {isEditing ? 'Modifier' : 'Ajouter'}
-                    </Button>
-                </Box>
-            </Box>
-
-            <Dialog open={openDialog} onClose={handleCloseDialog}>
-                <DialogTitle>Confirmation</DialogTitle>
+            <Dialog open={openDialog} onClose={handleCloseDialog} PaperProps={{ sx: { bgcolor: 'background.paper', borderRadius: 3 } }}>
+                <DialogTitle sx={{ color: 'primary.main', fontWeight: 'bold' }}>Confirmation</DialogTitle>
                 <DialogContent>
-                    <Typography>Professeur {isEditing ? 'modifié' : 'ajouté'} avec succès!</Typography>
+                    <Typography sx={{ color: 'text.primary' }}>Le professeur a été {isEditing ? 'mis à jour' : 'créé'} avec succès.</Typography>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleCloseDialog} color="primary">
-                        OK
-                    </Button>
+                    <Button onClick={handleCloseDialog} variant="contained">OK</Button>
                 </DialogActions>
             </Dialog>
         </Container>

@@ -196,16 +196,16 @@ function StudentDashboard() {
   return (
     <Box sx={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #00897b 0%, #00bcd4 100%)',
+      bgcolor: 'background.default',
       p: 3
     }}>
       {/* Header avec profil étudiant */}
       <Box sx={{
-        background: 'rgba(255, 255, 255, 0.95)',
+        bgcolor: 'background.paper',
         borderRadius: 3,
         p: 3,
         mb: 3,
-        boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+        boxShadow: 2
       }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
           <Avatar
@@ -223,15 +223,15 @@ function StudentDashboard() {
             <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#00897b' }}>
               {studentData.name}
             </Typography>
-            <Typography variant="body1" sx={{ color: '#666', mt: 0.5 }}>
+            <Typography variant="body1" sx={{ color: 'text.secondary', mt: 0.5 }}>
               {studentData.studentId} • {studentData.diploma} • {studentData.semester}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'right' }}>
-            <Typography variant="caption" sx={{ color: '#999', textTransform: 'uppercase', letterSpacing: 1 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1 }}>
               Moyenne Générale
             </Typography>
-            <Typography variant="h3" sx={{ color: '#00897b', fontWeight: 'bold' }}>
+            <Typography variant="h3" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
               {studentData.grades.overall}/20
             </Typography>
           </Box>
@@ -244,9 +244,9 @@ function StudentDashboard() {
           {/* Carte Progression */}
           <Grid item xs={12} md={6}>
             <Card sx={{
-              bgcolor: 'white',
+              bgcolor: 'background.paper',
               borderRadius: 4,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+              boxShadow: 3,
               border: '3px solid #9c27b0',
               height: '100%'
             }}>
@@ -271,10 +271,10 @@ function StudentDashboard() {
                   {/* Taux de complétion */}
                   <Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                      <Typography variant="h6" sx={{ color: '#333', fontWeight: 600 }}>
+                      <Typography variant="h6" sx={{ color: 'text.primary', fontWeight: 600 }}>
                         Taux de Complétion
                       </Typography>
-                      <Typography variant="h4" sx={{ color: '#9c27b0', fontWeight: 'bold' }}>
+                      <Typography variant="h4" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
                         {studentData.progression.completionRate}%
                       </Typography>
                     </Box>
@@ -294,8 +294,8 @@ function StudentDashboard() {
                   </Box>
 
                   {/* Crédits */}
-                  <Box sx={{ bgcolor: '#f5f5f5', borderRadius: 2, p: 2 }}>
-                    <Typography variant="body2" sx={{ color: '#666', fontWeight: 600, mb: 2 }}>
+                  <Box sx={{ bgcolor: 'background.default', borderRadius: 2, p: 2, border: '1px solid', borderColor: 'divider' }}>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, mb: 2 }}>
                       Crédits ECTS
                     </Typography>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -338,9 +338,9 @@ function StudentDashboard() {
           {/* Carte Statistiques du Semestre */}
           <Grid item xs={12} md={6}>
             <Card sx={{
-              bgcolor: 'white',
+              bgcolor: 'background.paper',
               borderRadius: 4,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+              boxShadow: 3,
               border: '3px solid #00897b',
               height: '100%'
             }}>
@@ -363,18 +363,18 @@ function StudentDashboard() {
 
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                   {/* Moyenne du semestre */}
-                  <Box sx={{ bgcolor: '#e0f2f1', borderRadius: 2, p: 2 }}>
-                    <Typography variant="caption" sx={{ color: '#666', textTransform: 'uppercase', letterSpacing: 1 }}>
+                  <Box sx={{ bgcolor: 'background.default', borderRadius: 2, p: 2, border: '1px solid', borderColor: 'divider' }}>
+                    <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 1 }}>
                       Moyenne du Semestre
                     </Typography>
-                    <Typography variant="h3" sx={{ color: '#00897b', fontWeight: 'bold', my: 1 }}>
+                    <Typography variant="h3" sx={{ color: 'primary.main', fontWeight: 'bold', my: 1 }}>
                       {studentData.grades.semester}/20
                     </Typography>
                   </Box>
 
                   {/* Cours inscrits */}
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: '#f5f5f5', borderRadius: 2, p: 2 }}>
-                    <Typography variant="body2" sx={{ color: '#666', fontWeight: 600 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', bgcolor: 'action.hover', borderRadius: 2, p: 2 }}>
+                    <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
                       📚 Cours Inscrits
                     </Typography>
                     <Chip
@@ -532,25 +532,25 @@ function StudentDashboard() {
               📈 Moyennes par UE
             </Typography>
             <Card sx={{
-              bgcolor: 'white',
+              bgcolor: 'background.paper',
               borderRadius: 4,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.15)'
+              boxShadow: 3
             }}>
               <CardContent sx={{ p: 3 }}>
                 <Grid container spacing={3}>
                   {studentData.grades.byUE.map((ue, index) => (
                     <Grid item xs={12} sm={6} md={4} key={index}>
                       <Box sx={{
-                        bgcolor: '#f5f5f5',
+                        bgcolor: 'background.default',
                         borderRadius: 2,
                         p: 2,
                         border: '2px solid',
-                        borderColor: ue.validated ? '#4caf50' : '#ff9800',
+                        borderColor: ue.validated ? 'success.main' : 'warning.main',
                         transition: 'transform 0.2s',
                         '&:hover': { transform: 'translateY(-4px)' }
                       }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                          <Typography variant="body2" sx={{ fontWeight: 'bold', color: '#333' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 'bold', color: 'text.primary' }}>
                             {ue.name}
                           </Typography>
                           {ue.validated && (

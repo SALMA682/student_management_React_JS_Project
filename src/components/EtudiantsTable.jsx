@@ -108,8 +108,8 @@ function EtudiantsTable() {
   const SortIcon = ({ column }) => {
     if (sortConfig.key !== column) return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18, marginLeft: 4 }} />;
     return sortConfig.direction === 'asc'
-      ? <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />
-      : <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />;
+      ? <ArrowUpwardIcon sx={{ fontSize: 18, color: 'primary.main', marginLeft: 0.5 }} />
+      : <ArrowDownwardIcon sx={{ fontSize: 18, color: 'primary.main', marginLeft: 0.5 }} />;
   };
 
   const sortedData = useMemo(() => {
@@ -201,12 +201,12 @@ function EtudiantsTable() {
         sx={{
           marginBottom: '20px',
           '& .MuiOutlinedInput-root': {
-            color: '#e0e0e0',
-            '& fieldset': { borderColor: 'rgba(97,218,251,0.3)' },
-            '&:hover fieldset': { borderColor: 'rgba(97,218,251,0.5)' },
-            '&.Mui-focused fieldset': { borderColor: '#61dafb' },
+            color: 'text.primary',
+            '& fieldset': { borderColor: 'primary.main', opacity: 0.3 },
+            '&:hover fieldset': { borderColor: 'primary.main', opacity: 0.6 },
+            '&.Mui-focused fieldset': { borderColor: 'primary.main' },
           },
-          '& .MuiInputBase-input': { color: '#e0e0e0' },
+          '& .MuiInputBase-input': { color: 'text.primary' },
         }}
       />
 
@@ -236,23 +236,22 @@ function EtudiantsTable() {
         </div>
       ) : (
         <>
-          <TableContainer component={Paper} sx={{ backgroundColor: '#2d2d2d', boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+          <TableContainer component={Paper} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
             <Table>
               <TableHead>
-                <TableRow sx={{ borderBottom: '2px solid #444' }}>
-                  <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
+                <TableRow sx={{ borderBottom: '2px solid', borderColor: 'divider' }}>
+                  <TableCell align="center" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
                     Photo
                   </TableCell>
                   <TableCell
                     align="center"
                     onClick={() => handleSort('id')}
                     sx={{
-                      color: '#61dafb',
+                      color: 'primary.main',
                       fontWeight: 'bold',
-                      fontSize: '1.1rem',
                       cursor: 'pointer',
                       userSelect: 'none',
-                      '&:hover': { backgroundColor: '#383838' }
+                      '&:hover': { bgcolor: 'action.hover' }
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -307,7 +306,7 @@ function EtudiantsTable() {
                   paginatedData.map((student) => {
                     const photoUrl = student.photo ? `http://localhost:8010${student.photo}` : null;
                     return (
-                      <TableRow key={student._id} sx={{ borderBottom: '1px solid #444', '&:hover': { backgroundColor: '#383838' } }}>
+                      <TableRow key={student._id} sx={{ borderBottom: '1px solid', borderColor: 'divider', '&:hover': { bgcolor: 'action.hover' } }}>
                         <TableCell align="center">
                           {student.photo ? (
                             <img
@@ -343,9 +342,9 @@ function EtudiantsTable() {
                             {student.firstname && student.lastname ? `${student.firstname[0]}${student.lastname[0]}` : '?'}
                           </Avatar>
                         </TableCell>
-                        <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>{student.id}</TableCell>
-                        <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>{student.firstname}</TableCell>
-                        <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>{student.lastname}</TableCell>
+                        <TableCell align="center" sx={{ color: 'text.primary' }}>{student.id}</TableCell>
+                        <TableCell align="center" sx={{ color: 'text.primary' }}>{student.firstname}</TableCell>
+                        <TableCell align="center" sx={{ color: 'text.primary' }}>{student.lastname}</TableCell>
                         <TableCell align="center">
                           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
                             <Button variant="contained" size="medium" onClick={() => handleOpenModal(student)} sx={{ backgroundColor: '#61dafb', color: '#000', fontWeight: 'bold', textTransform: 'uppercase', '&:hover': { backgroundColor: '#4aa8cc' } }}>

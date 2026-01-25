@@ -148,8 +148,8 @@ function NotesTable() {
       return <ArrowUpwardIcon style={{ opacity: 0.3, fontSize: 18, marginLeft: 4 }} />;
     }
     return sortConfig.direction === 'asc'
-      ? <ArrowUpwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />
-      : <ArrowDownwardIcon style={{ fontSize: 18, color: '#61dafb', marginLeft: 4 }} />;
+      ? <ArrowUpwardIcon sx={{ fontSize: 18, color: 'primary.main', marginLeft: 0.5 }} />
+      : <ArrowDownwardIcon sx={{ fontSize: 18, color: 'primary.main', marginLeft: 0.5 }} />;
   };
 
   const handleOpenModal = (student) => {
@@ -165,7 +165,7 @@ function NotesTable() {
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: '40px' }}>
-        <CircularProgress sx={{ color: '#61dafb' }} />
+        <CircularProgress />
         <p style={{ color: '#888', marginTop: '10px' }}>Chargement...</p>
       </div>
     );
@@ -187,12 +187,12 @@ function NotesTable() {
         sx={{
           marginBottom: '20px',
           '& .MuiOutlinedInput-root': {
-            color: '#e0e0e0',
-            '& fieldset': { borderColor: 'rgba(97, 218, 251, 0.3)' },
-            '&:hover fieldset': { borderColor: 'rgba(97, 218, 251, 0.5)' },
-            '&.Mui-focused fieldset': { borderColor: '#61dafb' },
+            color: 'text.primary',
+            '& fieldset': { borderColor: 'primary.main', opacity: 0.3 },
+            '&:hover fieldset': { borderColor: 'primary.main', opacity: 0.5 },
+            '&.Mui-focused fieldset': { borderColor: 'primary.main' },
           },
-          '& .MuiInputBase-input': { color: '#e0e0e0' },
+          '& .MuiInputBase-input': { color: 'text.primary' },
         }}
       />
 
@@ -202,11 +202,11 @@ function NotesTable() {
           variant="contained"
           onClick={() => setAddNoteOpen(true)}
           sx={{
-            backgroundColor: '#61dafb',
-            color: '#000',
+            bgcolor: 'primary.main',
+            color: 'primary.contrastText',
             fontWeight: 'bold',
             padding: '10px 24px',
-            '&:hover': { backgroundColor: '#4aa8cc' },
+            '&:hover': { bgcolor: 'primary.dark' },
           }}
         >
           + Ajouter une note
@@ -217,18 +217,19 @@ function NotesTable() {
       <TableContainer
         component={Paper}
         sx={{
-          backgroundColor: '#2d2d2d',
-          boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
+          bgcolor: 'background.paper',
+          border: '1px solid',
+          borderColor: 'divider'
         }}
       >
         <Table>
           <TableHead>
-            <TableRow sx={{ borderBottom: '2px solid #444' }}>
+            <TableRow sx={{ borderBottom: '2px solid', borderColor: 'divider' }}>
               <TableCell
                 align="center"
                 onClick={() => handleSort('course')}
                 sx={{
-                  color: '#61dafb',
+                  color: 'primary.main',
                   fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
@@ -245,7 +246,7 @@ function NotesTable() {
                 align="center"
                 onClick={() => handleSort('student')}
                 sx={{
-                  color: '#61dafb',
+                  color: 'primary.main',
                   fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
@@ -262,7 +263,7 @@ function NotesTable() {
                 align="center"
                 onClick={() => handleSort('studentId')}
                 sx={{
-                  color: '#61dafb',
+                  color: 'primary.main',
                   fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
@@ -279,7 +280,7 @@ function NotesTable() {
                 align="center"
                 onClick={() => handleSort('date')}
                 sx={{
-                  color: '#61dafb',
+                  color: 'primary.main',
                   fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
@@ -296,7 +297,7 @@ function NotesTable() {
                 align="center"
                 onClick={() => handleSort('grade')}
                 sx={{
-                  color: '#61dafb',
+                  color: 'primary.main',
                   fontWeight: 'bold',
                   fontSize: '1.1rem',
                   cursor: 'pointer',
@@ -312,7 +313,7 @@ function NotesTable() {
               <TableCell
                 align="center"
                 sx={{
-                  color: '#61dafb',
+                  color: 'primary.main',
                   fontWeight: 'bold',
                   fontSize: '1.1rem'
                 }}
@@ -347,23 +348,24 @@ function NotesTable() {
                   <TableRow
                     key={row._id || row.unique_id || idx}
                     sx={{
-                      borderBottom: '1px solid #444',
-                      '&:hover': { backgroundColor: '#383838' }
+                      borderBottom: '1px solid',
+                      borderColor: 'divider',
+                      '&:hover': { bgcolor: 'action.hover' }
                     }}
                   >
-                    <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                    <TableCell align="center" sx={{ color: 'text.primary' }}>
                       {courseName}
                     </TableCell>
-                    <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                    <TableCell align="center" sx={{ color: 'text.primary' }}>
                       {studentFirst} {studentLast}
                     </TableCell>
-                    <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                    <TableCell align="center" sx={{ color: 'text.primary' }}>
                       {studentId}
                     </TableCell>
-                    <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                    <TableCell align="center" sx={{ color: 'text.primary' }}>
                       {row.date ? new Date(row.date).toLocaleDateString('fr-FR') : ''}
                     </TableCell>
-                    <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                    <TableCell align="center" sx={{ color: 'text.primary' }}>
                       {row.grade ?? ''}
                     </TableCell>
                     <TableCell align="center">
@@ -442,7 +444,7 @@ function NotesTable() {
               <Button
                 onClick={() => setDeleteDialogOpen(false)}
                 sx={{
-                  color: '#61dafb',
+                  color: 'primary.main',
                   fontWeight: 'bold',
                   '&:hover': { backgroundColor: 'rgba(97, 218, 251, 0.1)' }
                 }}

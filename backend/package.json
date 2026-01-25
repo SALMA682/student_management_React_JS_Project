@@ -7,7 +7,7 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "cross-env NODE_ENV=test jest --detectOpenHandles --forceExit",
     "start": "node server.js",
     "seed:users": "node seedUsers.js"
   },
@@ -35,5 +35,10 @@
     "passport-twitter": "^0.1.5",
     "pdfkit": "^0.17.2",
     "speakeasy": "^2.0.0"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "jest": "^30.2.0",
+    "supertest": "^7.2.2"
   }
 }

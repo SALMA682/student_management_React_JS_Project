@@ -2,19 +2,38 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import LoginPage from '../LoginPage';
-import { AuthProvider } from '../../context/AuthContext';
+import { AuthContext } from '../../context/AuthContext';
+import { ColorModeProvider } from '../../context/ColorModeContext';
 
-// Mock the AuthContext values
-const mockLogin = vi.fn();
-const mockRegister = vi.fn();
+// Mock the navigate function
+const mockedUsedNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+    const actual = await vi.importActual('react-router-dom');
+    return {
+        ...actual,
+        useNavigate: () => mockedUsedNavigate,
+    };
+});
 
 // Mock Component wrapper
-const renderWithAuth = (component) => {
+const renderWithProviders = (component) => {
+    const mockLogin = vi.fn();
+    const mockRegister = vi.fn();
+    const mockVerifyOtp = vi.fn();
+
     return render(
         <BrowserRouter>
-            <AuthProvider value={{ login: mockLogin, register: mockRegister, loading: false }}>
-                {component}
-            </AuthProvider>
+            <AuthContext.Provider value={{
+                login: mockLogin,
+                register: mockRegister,
+                verifyOtp: mockVerifyOtp,
+                loading: false,
+                user: null
+            }}>
+                <ColorModeProvider>
+                    {component}
+                </ColorModeProvider>
+            </AuthContext.Provider>
         </BrowserRouter>
     );
 };
@@ -22,18 +41,18 @@ const renderWithAuth = (component) => {
 // Start tests
 describe('LoginPage Component', () => {
     it('renders login form by default', () => {
-        renderWithAuth(<LoginPage />);
-        expect(screen.getByText('Connexion')).toBeInTheDocument();
-        expect(screen.getByLabelText('Email')).toBeInTheDocument();
-        expect(screen.getByLabelText('Mot de passe')).toBeInTheDocument();
-        expect(screen.getByText('Se connecter')).toBeInTheDocument();
+        renderWithProviders(<LoginPage />);
+        expect(screen.getByText(/Connexion/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Mot de passe/i)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Se connecter/i })).toBeInTheDocument();
     });
 
     it('switches to registration form', () => {
-        renderWithAuth(<LoginPage />);
-        const switchButton = screen.getByText("Pas de compte ? S'inscrire");
+        renderWithProviders(<LoginPage />);
+        const switchButton = screen.getByText(/Pas de compte/i);
         fireEvent.click(switchButton);
-        expect(screen.getByText('Inscription')).toBeInTheDocument();
-        expect(screen.getByLabelText('Prénom')).toBeInTheDocument();
+        expect(screen.getByText(/Inscription/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Prénom/i)).toBeInTheDocument();
     });
 });

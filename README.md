@@ -116,11 +116,11 @@ Interfaces dédiées pour l'administration des Étudiants, Professeurs et Matiè
 - **Mot de passe** : `prof1234`
 
 ## Scolarité
-- **Email** : [scolarite@gmail.com]`
+- **Email** : [scolarite1@gmail.com]`
 - **Mot de passe** : `scolarite1234`
 ---
 ## Diagramme de classe UML 
 
-![alt text](DiagrammeUML\StudentManagementUML.png)
+- **DiagrammeUML/StudentManagementUML.png**
 
 *Projet développé dans le cadre du cursus académique - 2026.*

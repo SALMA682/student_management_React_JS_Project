@@ -4,7 +4,7 @@
 ## Contributors
 - Ighirouaiour Salma
 - Hmadad Hiba
-- Amadiaz Jaafar
+- Amadiaz
 
 # Projet – Gestion académique (React / Node)
 

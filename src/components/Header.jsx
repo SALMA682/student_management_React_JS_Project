@@ -1,40 +1,13 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  IconButton,
-  Drawer,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  ListItemButton,
-  Divider,
-  Avatar,
-  Box,
-  Typography,
-  Button
-} from '@mui/material';
-import {
-  Menu as MenuIcon,
-  Home as HomeIcon,
-  School as SchoolIcon,
-  MenuBook as MenuBookIcon,
-  Person as PersonIcon,
-  Grade as GradeIcon,
-  CardMembership as CardMembershipIcon,
-  Assessment as AssessmentIcon,
-  Info as InfoIcon,
-  Logout as LogoutIcon,
-  ChevronLeft as ChevronLeftIcon,
-  Dashboard as DashboardIcon
-} from '@mui/icons-material';
-import { useAuth } from '../context/AuthContext';
-import universityLogo from '../assets/univ.avif';
+import { Brightness4 as DarkModeIcon, Brightness7 as LightModeIcon } from '@mui/icons-material';
+import { useColorMode } from '../context/ColorModeContext';
+import { useTheme, Switch, FormControlLabel } from '@mui/material';
 
 function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const colorMode = useColorMode();
+  const theme = useTheme();
 
   // Icons mapping
   const iconMap = {
@@ -248,6 +221,27 @@ function Header() {
         </List>
 
         <Divider sx={{ borderColor: '#333' }} />
+
+        {/* Theme Toggle */}
+        <Box sx={{ px: 2, py: 1 }}>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={theme.palette.mode === 'dark'}
+                onChange={colorMode.toggleColorMode}
+                color="primary"
+                icon={<LightModeIcon sx={{ fontSize: 20 }} />}
+                checkedIcon={<DarkModeIcon sx={{ fontSize: 20 }} />}
+              />
+            }
+            label={
+              <Typography variant="body2" sx={{ color: 'white', ml: 1 }}>
+                {theme.palette.mode === 'dark' ? 'Mode Sombre' : 'Mode Clair'}
+              </Typography>
+            }
+            sx={{ m: 0, width: '100%', justifyContent: 'flex-start' }}
+          />
+        </Box>
 
         {/* Logout Button */}
         <Box sx={{ p: 2 }}>

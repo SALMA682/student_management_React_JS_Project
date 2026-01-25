@@ -78,6 +78,7 @@ function MatieresTable() {
     const fetchData = async () => {
       setLoading(true);
       setError(null);
+      document.title = "Gestion des Matières - Student Management";
       try {
         const [coursesRes, gradesRes] = await Promise.all([
           authFetch('/courses'),

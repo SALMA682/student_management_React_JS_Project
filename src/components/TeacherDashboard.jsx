@@ -30,6 +30,7 @@ function TeacherDashboard() {
     });
 
     useEffect(() => {
+        document.title = "Espace Enseignant - Student Management";
         fetchTeacherStats();
     }, []);
 

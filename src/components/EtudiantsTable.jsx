@@ -38,6 +38,7 @@ function EtudiantsTable() {
   // ✅ Fetch data - UN SEUL useEffect
   useEffect(() => {
     const fetchData = async () => {
+      document.title = "Gestion des Étudiants - Student Management";
       try {
         setLoading(true);
         const [studentsRes, gradesRes] = await Promise.all([

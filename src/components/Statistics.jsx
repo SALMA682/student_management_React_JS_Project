@@ -35,6 +35,7 @@ function Statistics() {
   const rowsPerPage = 5;
 
   useEffect(() => {
+    document.title = "Statistiques - Student Management";
     fetchStats();
   }, []);
 

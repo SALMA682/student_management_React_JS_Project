@@ -27,6 +27,10 @@ const LoginPage = () => {
     const theme = useTheme();
     const from = location.state?.from?.pathname || '/';
 
+    React.useEffect(() => {
+        document.title = "Connexion - Student Management";
+    }, []);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         console.log('Form submitted', { isLogin, email, password, firstname, lastname, role });

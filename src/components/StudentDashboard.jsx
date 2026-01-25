@@ -61,6 +61,7 @@ function StudentDashboard() {
   });
 
   useEffect(() => {
+    document.title = "Mon Espace Étudiant - Student Management";
     fetchStudentData();
   }, []);
 

@@ -65,6 +65,7 @@ function AdminDashboard() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    document.title = "Tableau de Bord Admin - Student Management";
     fetchDashboardData();
   }, []);
 

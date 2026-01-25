@@ -17,8 +17,12 @@ import Modal from './Modal';
 import AddNoteModal from './AddNoteModal';
 import EditNoteModal from './EditNoteModal';
 import { authFetch } from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 function NotesTable() {
+  const { user } = useAuth();
+  const isStudent = user?.role === 'STUDENT';
+
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [noteToDelete, setNoteToDelete] = useState(null);
   const [editNoteOpen, setEditNoteOpen] = useState(false);
@@ -39,6 +43,7 @@ function NotesTable() {
   // Chargement initial des données
   React.useEffect(() => {
     const fetchData = async () => {
+      document.title = "Gestion des Notes - Student Management";
       try {
         setLoading(true);
         const [gradesRes, studentsRes, coursesRes] = await Promise.all([
@@ -196,22 +201,24 @@ function NotesTable() {
         }}
       />
 
-      {/* Bouton Ajouter */}
-      <div style={{ marginBottom: '20px', textAlign: 'right' }}>
-        <Button
-          variant="contained"
-          onClick={() => setAddNoteOpen(true)}
-          sx={{
-            bgcolor: 'primary.main',
-            color: 'primary.contrastText',
-            fontWeight: 'bold',
-            padding: '10px 24px',
-            '&:hover': { bgcolor: 'primary.dark' },
-          }}
-        >
-          + Ajouter une note
-        </Button>
-      </div>
+      {/* Bouton Ajouter - Masqué pour les étudiants */}
+      {!isStudent && (
+        <div style={{ marginBottom: '20px', textAlign: 'right' }}>
+          <Button
+            variant="contained"
+            onClick={() => setAddNoteOpen(true)}
+            sx={{
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              fontWeight: 'bold',
+              padding: '10px 24px',
+              '&:hover': { bgcolor: 'primary.dark' },
+            }}
+          >
+            + Ajouter une note
+          </Button>
+        </div>
+      )}
 
       {/* Tableau */}
       <TableContainer
@@ -242,40 +249,44 @@ function NotesTable() {
                   <SortIcon column="course" />
                 </div>
               </TableCell>
-              <TableCell
-                align="center"
-                onClick={() => handleSort('student')}
-                sx={{
-                  color: 'primary.main',
-                  fontWeight: 'bold',
-                  fontSize: '1.1rem',
-                  cursor: 'pointer',
-                  userSelect: 'none',
-                  '&:hover': { backgroundColor: '#383838' }
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  Étudiant
-                  <SortIcon column="student" />
-                </div>
-              </TableCell>
-              <TableCell
-                align="center"
-                onClick={() => handleSort('studentId')}
-                sx={{
-                  color: 'primary.main',
-                  fontWeight: 'bold',
-                  fontSize: '1.1rem',
-                  cursor: 'pointer',
-                  userSelect: 'none',
-                  '&:hover': { backgroundColor: '#383838' }
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  ID
-                  <SortIcon column="studentId" />
-                </div>
-              </TableCell>
+              {!isStudent && (
+                <TableCell
+                  align="center"
+                  onClick={() => handleSort('student')}
+                  sx={{
+                    color: 'primary.main',
+                    fontWeight: 'bold',
+                    fontSize: '1.1rem',
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                    '&:hover': { backgroundColor: '#383838' }
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    Étudiant
+                    <SortIcon column="student" />
+                  </div>
+                </TableCell>
+              )}
+              {!isStudent && (
+                <TableCell
+                  align="center"
+                  onClick={() => handleSort('studentId')}
+                  sx={{
+                    color: 'primary.main',
+                    fontWeight: 'bold',
+                    fontSize: '1.1rem',
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                    '&:hover': { backgroundColor: '#383838' }
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    ID
+                    <SortIcon column="studentId" />
+                  </div>
+                </TableCell>
+              )}
               <TableCell
                 align="center"
                 onClick={() => handleSort('date')}
@@ -318,7 +329,7 @@ function NotesTable() {
                   fontSize: '1.1rem'
                 }}
               >
-                Action
+                {isStudent ? 'Détails' : 'Action'}
               </TableCell>
             </TableRow>
           </TableHead>
@@ -326,7 +337,7 @@ function NotesTable() {
             {paginatedData.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={isStudent ? 4 : 6}
                   align="center"
                   sx={{
                     color: '#888',
@@ -356,12 +367,16 @@ function NotesTable() {
                     <TableCell align="center" sx={{ color: 'text.primary' }}>
                       {courseName}
                     </TableCell>
-                    <TableCell align="center" sx={{ color: 'text.primary' }}>
-                      {studentFirst} {studentLast}
-                    </TableCell>
-                    <TableCell align="center" sx={{ color: 'text.primary' }}>
-                      {studentId}
-                    </TableCell>
+                    {!isStudent && (
+                      <TableCell align="center" sx={{ color: 'text.primary' }}>
+                        {studentFirst} {studentLast}
+                      </TableCell>
+                    )}
+                    {!isStudent && (
+                      <TableCell align="center" sx={{ color: 'text.primary' }}>
+                        {studentId}
+                      </TableCell>
+                    )}
                     <TableCell align="center" sx={{ color: 'text.primary' }}>
                       {row.date ? new Date(row.date).toLocaleDateString('fr-FR') : ''}
                     </TableCell>
@@ -375,52 +390,56 @@ function NotesTable() {
                           size="medium"
                           onClick={() => handleOpenModal(row.student)}
                           sx={{
-                            backgroundColor: '#61dafb',
-                            color: '#000',
+                            bgcolor: 'primary.main',
+                            color: 'primary.contrastText',
                             fontWeight: 'bold',
-                            '&:hover': { backgroundColor: '#4aa8cc' }
+                            '&:hover': { bgcolor: 'primary.dark' }
                           }}
                         >
                           Détails
                         </Button>
-                        <Button
-                          variant="outlined"
-                          size="medium"
-                          onClick={() => {
-                            setNoteToEdit(row);
-                            setEditNoteOpen(true);
-                          }}
-                          sx={{
-                            borderColor: '#61dafb',
-                            color: '#61dafb',
-                            fontWeight: 'bold',
-                            '&:hover': {
-                              borderColor: '#4aa8cc',
-                              backgroundColor: 'rgba(97, 218, 251, 0.1)'
-                            },
-                          }}
-                        >
-                          Modifier
-                        </Button>
-                        <Button
-                          variant="outlined"
-                          size="medium"
-                          onClick={() => {
-                            setNoteToDelete(row);
-                            setDeleteDialogOpen(true);
-                          }}
-                          sx={{
-                            borderColor: '#ff5252',
-                            color: '#ff5252',
-                            fontWeight: 'bold',
-                            '&:hover': {
-                              borderColor: '#d32f2f',
-                              backgroundColor: 'rgba(255, 82, 82, 0.1)'
-                            },
-                          }}
-                        >
-                          Supprimer
-                        </Button>
+                        {!isStudent && (
+                          <>
+                            <Button
+                              variant="outlined"
+                              size="medium"
+                              onClick={() => {
+                                setNoteToEdit(row);
+                                setEditNoteOpen(true);
+                              }}
+                              sx={{
+                                borderColor: 'primary.main',
+                                color: 'primary.main',
+                                fontWeight: 'bold',
+                                '&:hover': {
+                                  borderColor: 'primary.dark',
+                                  backgroundColor: 'action.hover'
+                                },
+                              }}
+                            >
+                              Modifier
+                            </Button>
+                            <Button
+                              variant="outlined"
+                              size="medium"
+                              onClick={() => {
+                                setNoteToDelete(row);
+                                setDeleteDialogOpen(true);
+                              }}
+                              sx={{
+                                borderColor: 'error.main',
+                                color: 'error.main',
+                                fontWeight: 'bold',
+                                '&:hover': {
+                                  borderColor: 'error.dark',
+                                  backgroundColor: 'action.hover'
+                                },
+                              }}
+                            >
+                              Supprimer
+                            </Button>
+                          </>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

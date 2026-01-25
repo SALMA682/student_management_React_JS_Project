@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Container, Box, Typography, TextField, Button, Paper, Alert, Divider, IconButton, MenuItem, Select, FormControl, InputLabel } from '@mui/material';
+import { Container, Box, Typography, TextField, Button, Paper, Alert, Divider, IconButton, MenuItem, Select, FormControl, InputLabel, useTheme } from '@mui/material';
 import GoogleIcon from '@mui/icons-material/Google';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import XIcon from '@mui/icons-material/X';
@@ -24,6 +24,7 @@ const LoginPage = () => {
     const { login, register, verifyOtp } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const theme = useTheme();
     const from = location.state?.from?.pathname || '/';
 
     const handleSubmit = async (e) => {
@@ -72,14 +73,14 @@ const LoginPage = () => {
             <Paper elevation={10} sx={{
                 p: 4,
                 width: '100%',
-                bgcolor: '#2d2d2d',
-                color: '#fff',
+                bgcolor: 'background.paper',
+                color: 'text.primary',
                 borderRadius: 4,
-                border: '1px solid #444',
+                border: theme.palette.mode === 'dark' ? '1px solid #444' : '1px solid #e0e0e0',
                 position: 'relative',
                 zIndex: 1001
             }}>
-                <Typography variant="h4" align="center" gutterBottom sx={{ color: '#61dafb', fontWeight: 'bold' }}>
+                <Typography variant="h4" align="center" gutterBottom sx={{ color: 'primary.main', fontWeight: 'bold' }}>
                     {requireOtp ? 'Validation 2FA' : (isLogin ? 'Connexion' : 'Inscription')}
                 </Typography>
 
@@ -94,7 +95,7 @@ const LoginPage = () => {
                             onChange={(e) => setOtpToken(e.target.value)}
                             required
                             fullWidth
-                            sx={{ input: { color: '#fff' }, label: { color: '#888' } }}
+                            sx={{ mb: 2 }}
                         />
                     ) : (
                         <>
@@ -106,7 +107,6 @@ const LoginPage = () => {
                                         onChange={(e) => setFirstname(e.target.value)}
                                         required
                                         fullWidth
-                                        sx={{ input: { color: '#fff' }, label: { color: '#888' } }}
                                     />
                                     <TextField
                                         label="Nom"
@@ -114,7 +114,6 @@ const LoginPage = () => {
                                         onChange={(e) => setLastname(e.target.value)}
                                         required
                                         fullWidth
-                                        sx={{ input: { color: '#fff' }, label: { color: '#888' } }}
                                     />
                                 </Box>
                             )}
@@ -125,7 +124,6 @@ const LoginPage = () => {
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                                 fullWidth
-                                sx={{ input: { color: '#fff' }, label: { color: '#888' } }}
                             />
                             <TextField
                                 label="Mot de passe"
@@ -134,10 +132,9 @@ const LoginPage = () => {
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                                 fullWidth
-                                sx={{ input: { color: '#fff' }, label: { color: '#888' } }}
                             />
                             {!isLogin && (
-                                <FormControl fullWidth sx={{ '& .MuiOutlinedInput-root': { color: '#fff' }, '& label': { color: '#888' }, '& fieldset': { borderColor: '#444' } }}>
+                                <FormControl fullWidth>
                                     <InputLabel>Rôle</InputLabel>
                                     <Select
                                         value={role}
@@ -161,10 +158,10 @@ const LoginPage = () => {
                         fullWidth
                         sx={{
                             mt: 1,
-                            bgcolor: '#61dafb',
-                            color: '#000',
+                            bgcolor: 'primary.main',
+                            color: 'primary.contrastText',
                             fontWeight: 'bold',
-                            '&:hover': { bgcolor: '#4aa8cc' }
+                            '&:hover': { bgcolor: 'primary.dark' }
                         }}
                     >
                         {requireOtp ? 'Valider' : (isLogin ? 'Se connecter' : "S'inscrire")}
@@ -173,7 +170,7 @@ const LoginPage = () => {
 
                 {!requireOtp && (
                     <>
-                        <Divider sx={{ my: 3, borderColor: '#555' }}>OU</Divider>
+                        <Divider sx={{ my: 3, borderColor: 'divider' }}>OU</Divider>
 
                         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
                             <IconButton sx={{ color: '#db4437' }} onClick={() => alert("SSO Google (Simulation)")}><GoogleIcon /></IconButton>
@@ -181,7 +178,7 @@ const LoginPage = () => {
                             <IconButton sx={{ color: '#fff' }} onClick={() => alert("SSO X (Simulation)")}><XIcon /></IconButton>
                         </Box>
 
-                        <Typography align="center" sx={{ mt: 3, color: '#aaa', cursor: 'pointer' }} onClick={() => setIsLogin(!isLogin)}>
+                        <Typography align="center" sx={{ mt: 3, color: 'text.secondary', cursor: 'pointer' }} onClick={() => setIsLogin(!isLogin)}>
                             {isLogin ? "Pas de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
                         </Typography>
                     </>

@@ -89,26 +89,26 @@ function TeacherDashboard() {
     return (
         <Box sx={{
             minHeight: '100vh',
-            background: 'linear-gradient(135deg, #00897b 0%, #00bcd4 100%)',
+            bgcolor: 'background.default',
             p: 3
         }}>
             {/* Header */}
             <Box sx={{
-                background: 'rgba(255, 255, 255, 0.95)',
+                bgcolor: 'background.paper',
                 borderRadius: 3,
                 p: 3,
                 mb: 3,
-                boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                boxShadow: 2
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Box sx={{ p: 1, bgcolor: '#00897b20', borderRadius: 2 }}>
-                        <PersonIcon sx={{ fontSize: 40, color: '#00897b' }} />
+                    <Box sx={{ p: 1, bgcolor: 'action.hover', borderRadius: 2 }}>
+                        <PersonIcon sx={{ fontSize: 40, color: 'primary.main' }} />
                     </Box>
                     <Box>
-                        <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#00897b' }}>
+                        <Typography variant="h4" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
                             Espace Enseignant
                         </Typography>
-                        <Typography variant="body1" sx={{ color: '#666' }}>
+                        <Typography variant="body1" sx={{ color: 'text.secondary' }}>
                             Bienvenue, {user?.firstname} {user?.lastname}
                         </Typography>
                     </Box>
@@ -120,25 +120,27 @@ function TeacherDashboard() {
                     {/* Card Matieres */}
                     <Grid item xs={12} md={6}>
                         <Card sx={{
-                            bgcolor: 'white',
+                            bgcolor: 'background.paper',
                             borderRadius: 4,
-                            boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+                            boxShadow: 3,
                             transition: 'transform 0.3s ease',
                             '&:hover': { transform: 'translateY(-8px)' },
                             height: '100%'
                         }}>
                             <CardContent sx={{ p: 4, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                 <Box sx={{
-                                    bgcolor: '#e8f5e9',
+                                    bgcolor: 'background.default',
                                     borderRadius: '50%',
                                     p: 3,
                                     mb: 3,
-                                    boxShadow: '0 4px 12px rgba(46,125,50,0.2)'
+                                    boxShadow: 2,
+                                    border: '1px solid',
+                                    borderColor: 'divider'
                                 }}>
-                                    <MenuBookIcon sx={{ fontSize: 60, color: '#2e7d32' }} />
+                                    <MenuBookIcon sx={{ fontSize: 60, color: 'success.main' }} />
                                 </Box>
 
-                                <Typography variant="h5" sx={{ fontWeight: 'bold', color: '#2e7d32', mb: 2 }}>
+                                <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'success.main', mb: 2 }}>
                                     Mes Matières
                                 </Typography>
 
@@ -147,7 +149,7 @@ function TeacherDashboard() {
                                     sx={{ mb: 2, bgcolor: '#2e7d3220', color: '#2e7d32', fontWeight: 'bold' }}
                                 />
 
-                                <Typography variant="body1" sx={{ color: '#666', mb: 4 }}>
+                                <Typography variant="body1" sx={{ color: 'text.secondary', mb: 4 }}>
                                     Gérez vos matières, consultez les listes d'étudiants et accédez aux détails de vos cours.
                                 </Typography>
 
@@ -171,25 +173,27 @@ function TeacherDashboard() {
                     {/* Card Notes */}
                     <Grid item xs={12} md={6}>
                         <Card sx={{
-                            bgcolor: 'white',
+                            bgcolor: 'background.paper',
                             borderRadius: 4,
-                            boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+                            boxShadow: 3,
                             transition: 'transform 0.3s ease',
                             '&:hover': { transform: 'translateY(-8px)' },
                             height: '100%'
                         }}>
                             <CardContent sx={{ p: 4, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                 <Box sx={{
-                                    bgcolor: '#fff3e0',
+                                    bgcolor: 'background.default',
                                     borderRadius: '50%',
                                     p: 3,
                                     mb: 3,
-                                    boxShadow: '0 4px 12px rgba(237,108,2,0.2)'
+                                    boxShadow: 2,
+                                    border: '1px solid',
+                                    borderColor: 'divider'
                                 }}>
-                                    <GradeIcon sx={{ fontSize: 60, color: '#ed6c02' }} />
+                                    <GradeIcon sx={{ fontSize: 60, color: 'warning.main' }} />
                                 </Box>
 
-                                <Typography variant="h5" sx={{ fontWeight: 'bold', color: '#ed6c02', mb: 2 }}>
+                                <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'warning.main', mb: 2 }}>
                                     Gestion des Notes
                                 </Typography>
 
@@ -204,7 +208,7 @@ function TeacherDashboard() {
                                     />
                                 </Box>
 
-                                <Typography variant="body1" sx={{ color: '#666', mb: 4 }}>
+                                <Typography variant="body1" sx={{ color: 'text.secondary', mb: 4 }}>
                                     Saisissez et modifiez les notes de vos étudiants pour les matières que vous enseignez.
                                 </Typography>
 

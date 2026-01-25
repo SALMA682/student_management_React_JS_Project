@@ -10,9 +10,14 @@ import {
   TableContainer,
   Paper,
   Pagination,
-  CircularProgress
+  CircularProgress,
+  Typography,
+  Grid,
+  Card,
+  CardContent
 } from '@mui/material';
 import { authFetch } from '../utils/api';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
 
 function Statistics() {
   const [activeTab, setActiveTab] = useState('general');
@@ -105,24 +110,29 @@ function Statistics() {
   );
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', backgroundColor: '#1e1e1e' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
 
       {/* TABS VERTICAUX */}
       <Box
         sx={{
-          width: 260,
-          backgroundColor: '#111',
-          padding: 2,
+          width: 280,
+          bgcolor: 'background.paper',
+          p: 2,
           display: 'flex',
           flexDirection: 'column',
-          gap: 2,
-          borderRight: '1px solid #333'
+          gap: 1.5,
+          borderRight: '1px solid',
+          borderColor: 'divider',
+          boxShadow: 2
         }}
       >
+        <Typography variant="h6" sx={{ color: 'primary.main', mb: 2, px: 2, fontWeight: 'bold' }}>
+          Statistiques
+        </Typography>
         {[
-          { key: 'general', label: 'Statistiques générales' },
-          { key: 'courses', label: 'Statistiques cours' },
-          { key: 'students', label: 'Statistiques étudiants' }
+          { key: 'general', label: 'Vue générale' },
+          { key: 'courses', label: 'Moyennes par cours' },
+          { key: 'students', label: 'Classement étudiants' }
         ].map(tab => (
           <Button
             key={tab.key}
@@ -130,16 +140,20 @@ function Statistics() {
               setActiveTab(tab.key);
               setPage(1);
             }}
+            variant={activeTab === tab.key ? "contained" : "text"}
             fullWidth
             sx={{
               justifyContent: 'flex-start',
-              color: '#61dafb',
-              backgroundColor: activeTab === tab.key ? '#222' : 'transparent',
-              borderLeft: activeTab === tab.key ? '4px solid #61dafb' : '4px solid transparent',
-              fontWeight: 'bold',
+              px: 3,
+              py: 1.5,
+              borderRadius: 2,
               textTransform: 'none',
-              padding: '12px 16px',
-              '&:hover': { backgroundColor: '#1f1f1f' }
+              fontWeight: activeTab === tab.key ? 'bold' : 500,
+              bgcolor: activeTab === tab.key ? 'primary.main' : 'transparent',
+              color: activeTab === tab.key ? 'primary.contrastText' : 'text.primary',
+              '&:hover': {
+                bgcolor: activeTab === tab.key ? 'primary.dark' : 'action.hover'
+              }
             }}
           >
             {tab.label}
@@ -147,117 +161,107 @@ function Statistics() {
         ))}
       </Box>
 
-      {/* CONTENU */}
-      <Box sx={{ flex: 1, padding: 4, maxWidth: 1200, margin: '0 auto', width: '100%' }}>
+      {/* CONTENU PRINCIPAL */}
+      <Box sx={{ flex: 1, p: 4, width: '100%' }}>
 
-        {/* Bouton Export CSV */}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 3 }}>
+        {/* En-tête avec bouton d'export */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+          <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'text.primary' }}>
+            {activeTab === 'general' && '📊 Statistiques Générales'}
+            {activeTab === 'courses' && '📚 Moyennes par Matière'}
+            {activeTab === 'students' && '🏆 Classement des Étudiants'}
+          </Typography>
           <Button
-            variant="contained"
+            variant="outlined"
+            startIcon={<FileDownloadIcon />}
             onClick={exportToCSV}
             disabled={loading}
             sx={{
-              backgroundColor: '#61dafb',
-              color: '#000',
-              fontWeight: 'bold',
-              padding: '10px 24px',
-              '&:hover': { backgroundColor: '#4aa8cc' },
+              borderRadius: 2,
+              textTransform: 'none'
             }}
           >
-            📊 Exporter en CSV
+            Exporter en CSV
           </Button>
         </Box>
 
         {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', padding: 10 }}>
-            <CircularProgress sx={{ color: '#61dafb' }} />
+          <Box sx={{ display: 'flex', justifyContent: 'center', p: 8 }}>
+            <CircularProgress />
           </Box>
         ) : error ? (
-          <Box sx={{ textAlign: 'center', color: '#ff5252', padding: 4 }}>
-            <h3>Erreur de chargement</h3>
-            <p>{error}</p>
-            <Button
-              onClick={fetchStats}
-              sx={{ color: '#61dafb', marginTop: 2 }}
-            >
-              Réessayer
-            </Button>
+          <Box sx={{ textAlign: 'center', p: 4 }}>
+            <Typography variant="h6" color="error" gutterBottom>
+              Erreur de chargement
+            </Typography>
+            <Typography variant="body2" sx={{ mb: 2 }}>{error}</Typography>
+            <Button variant="contained" onClick={fetchStats}>Réessayer</Button>
           </Box>
         ) : (
           <>
             {/* STATISTIQUES GÉNÉRALES */}
             {activeTab === 'general' && (
-              <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                <Paper sx={{
-                  backgroundColor: '#2d2d2d',
-                  padding: 4,
-                  flex: 1,
-                  minWidth: 250,
-                  boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
-                }}>
-                  <h3 style={{ color: '#61dafb', marginBottom: 16 }}>Moyenne générale</h3>
-                  <p style={{ color: '#fff', fontSize: '2.5rem', fontWeight: 'bold', margin: 0 }}>
-                    {stats.averageGrades.toFixed(2)}
-                  </p>
-                </Paper>
-
-                <Paper sx={{
-                  backgroundColor: '#2d2d2d',
-                  padding: 4,
-                  flex: 1,
-                  minWidth: 250,
-                  boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
-                }}>
-                  <h3 style={{ color: '#61dafb', marginBottom: 16 }}>Nombre d'étudiants</h3>
-                  <p style={{ color: '#fff', fontSize: '2.5rem', fontWeight: 'bold', margin: 0 }}>
-                    {stats.studentCount}
-                  </p>
-                </Paper>
-              </Box>
+              <Grid container spacing={4}>
+                <Grid item xs={12} md={6}>
+                  <Card sx={{ bgcolor: 'background.paper', borderRadius: 3, boxShadow: 3, border: '1px solid', borderColor: 'divider' }}>
+                    <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                      <Typography variant="subtitle1" color="text.secondary" gutterBottom>
+                        Moyenne Générale
+                      </Typography>
+                      <Typography variant="h2" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
+                        {stats.averageGrades.toFixed(2)}/20
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <Card sx={{ bgcolor: 'background.paper', borderRadius: 3, boxShadow: 3, border: '1px solid', borderColor: 'divider' }}>
+                    <CardContent sx={{ p: 4, textAlign: 'center' }}>
+                      <Typography variant="subtitle1" color="text.secondary" gutterBottom>
+                        Nombre d'Étudiants
+                      </Typography>
+                      <Typography variant="h2" sx={{ color: 'primary.main', fontWeight: 'bold' }}>
+                        {stats.studentCount}
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              </Grid>
             )}
 
-            {/* STATISTIQUES COURS */}
-            {activeTab === 'courses' && (
-              <TableContainer
-                component={Paper}
-                sx={{
-                  backgroundColor: '#2d2d2d',
-                  boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
-                }}
-              >
+            {/* TABLEAUX (COURS ET ÉTUDIANTS) */}
+            {(activeTab === 'courses' || activeTab === 'students') && (
+              <TableContainer component={Paper} sx={{ bgcolor: 'background.paper', borderRadius: 3, boxShadow: 3, border: '1px solid', borderColor: 'divider' }}>
                 <Table>
                   <TableHead>
-                    <TableRow sx={{ borderBottom: '2px solid #444' }}>
-                      <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
-                        Cours
+                    <TableRow sx={{ bgcolor: 'action.hover' }}>
+                      {activeTab === 'students' && (
+                        <TableCell align="center" sx={{ color: 'text.secondary', fontWeight: 'bold' }}>Rang</TableCell>
+                      )}
+                      <TableCell align="center" sx={{ color: 'text.secondary', fontWeight: 'bold' }}>
+                        {activeTab === 'courses' ? 'Nom du Cours' : 'Nom de l\'Étudiant'}
                       </TableCell>
-                      <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
-                        Moyenne
-                      </TableCell>
+                      <TableCell align="center" sx={{ color: 'text.secondary', fontWeight: 'bold' }}>Moyenne</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {stats.averagesPerCourse.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={2} align="center" sx={{ color: '#888', padding: '40px' }}>
-                          Aucune donnée disponible
-                        </TableCell>
-                      </TableRow>
+                    {activeTab === 'courses' ? (
+                      stats.averagesPerCourse.length === 0 ? (
+                        <TableRow><TableCell colSpan={2} align="center" sx={{ p: 4 }}>Aucune donnée</TableCell></TableRow>
+                      ) : stats.averagesPerCourse.map((c, i) => (
+                        <TableRow key={i} sx={{ '&:hover': { bgcolor: 'action.hover' } }}>
+                          <TableCell align="center">{c.courseName}</TableCell>
+                          <TableCell align="center" sx={{ fontWeight: 'bold', color: 'primary.main' }}>{c.average.toFixed(2)}/20</TableCell>
+                        </TableRow>
+                      ))
                     ) : (
-                      stats.averagesPerCourse.map((c, i) => (
-                        <TableRow
-                          key={i}
-                          sx={{
-                            borderBottom: '1px solid #444',
-                            '&:hover': { backgroundColor: '#383838' }
-                          }}
-                        >
-                          <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                            {c.courseName}
-                          </TableCell>
-                          <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                            {c.average.toFixed(2)}
-                          </TableCell>
+                      paginatedStudents.length === 0 ? (
+                        <TableRow><TableCell colSpan={3} align="center" sx={{ p: 4 }}>Aucune donnée</TableCell></TableRow>
+                      ) : paginatedStudents.map((s, i) => (
+                        <TableRow key={i} sx={{ '&:hover': { bgcolor: 'action.hover' } }}>
+                          <TableCell align="center">{startIndex + i + 1}</TableCell>
+                          <TableCell align="center">{s.studentName}</TableCell>
+                          <TableCell align="center" sx={{ fontWeight: 'bold', color: 'primary.main' }}>{s.average.toFixed(2)}/20</TableCell>
                         </TableRow>
                       ))
                     )}
@@ -266,85 +270,16 @@ function Statistics() {
               </TableContainer>
             )}
 
-            {/* STATISTIQUES ÉTUDIANTS + PAGINATION */}
-            {activeTab === 'students' && (
-              <>
-                <TableContainer
-                  component={Paper}
-                  sx={{
-                    backgroundColor: '#2d2d2d',
-                    boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
-                  }}
-                >
-                  <Table>
-                    <TableHead>
-                      <TableRow sx={{ borderBottom: '2px solid #444' }}>
-                        <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
-                          Rang
-                        </TableCell>
-                        <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
-                          Étudiant
-                        </TableCell>
-                        <TableCell align="center" sx={{ color: '#61dafb', fontWeight: 'bold', fontSize: '1.1rem' }}>
-                          Moyenne
-                        </TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {stats.studentRankings.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={3} align="center" sx={{ color: '#888', padding: '40px' }}>
-                            Aucune donnée disponible
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        paginatedStudents.map((s, i) => (
-                          <TableRow
-                            key={i}
-                            sx={{
-                              borderBottom: '1px solid #444',
-                              '&:hover': { backgroundColor: '#383838' }
-                            }}
-                          >
-                            <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                              {startIndex + i + 1}
-                            </TableCell>
-                            <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                              {s.studentName}
-                            </TableCell>
-                            <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
-                              {s.average.toFixed(2)}
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-
-                {stats.studentRankings.length > rowsPerPage && (
-                  <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
-                    <Pagination
-                      count={Math.ceil(stats.studentRankings.length / rowsPerPage)}
-                      page={page}
-                      onChange={(e, v) => setPage(v)}
-                      sx={{
-                        '& .MuiPaginationItem-root': { color: '#61dafb' },
-                        '& .Mui-selected': {
-                          backgroundColor: '#61dafb !important',
-                          color: '#000'
-                        }
-                      }}
-                      size="large"
-                    />
-                  </Box>
-                )}
-
-                <p style={{ textAlign: 'center', color: '#888', marginTop: '20px', fontSize: '0.95rem' }}>
-                  Affichage de {startIndex + 1} à {Math.min(startIndex + rowsPerPage, stats.studentRankings.length)} sur{' '}
-                  {stats.studentRankings.length} résultat(s)
-                </p>
-              </>
+            {activeTab === 'students' && stats.studentRankings.length > rowsPerPage && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+                <Pagination
+                  count={Math.ceil(stats.studentRankings.length / rowsPerPage)}
+                  page={page}
+                  onChange={(e, v) => setPage(v)}
+                  color="primary"
+                  size="large"
+                />
+              </Box>
             )}
           </>
         )}

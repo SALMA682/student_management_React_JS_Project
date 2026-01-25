@@ -84,7 +84,7 @@ function AddEditDiplomaModal({ open, onClose, diploma, onSave }) {
     };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth PaperProps={{ sx: { bgcolor: '#2d2d2d', color: '#e0e0e0' } }}>
+        <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth PaperProps={{ sx: { bgcolor: 'background.paper', color: 'text.primary' } }}>
             <DialogTitle sx={{ color: '#61dafb' }}>
                 {diploma ? 'Modifier le diplôme' : 'Nouveau diplôme'}
             </DialogTitle>
@@ -96,7 +96,7 @@ function AddEditDiplomaModal({ open, onClose, diploma, onSave }) {
                     fullWidth
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    sx={{ mb: 3, '& input': { color: '#fff' }, '& label': { color: '#888' }, '& fieldset': { borderColor: '#444' } }}
+                    sx={{ mb: 3 }}
                 />
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
@@ -107,7 +107,7 @@ function AddEditDiplomaModal({ open, onClose, diploma, onSave }) {
                 </div>
 
                 {ues.map((ue, ueIndex) => (
-                    <Box key={ueIndex} sx={{ border: '1px solid #444', borderRadius: 2, p: 2, mb: 2, bgcolor: '#1e1e1e' }}>
+                    <Box key={ueIndex} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2, mb: 2, bgcolor: 'background.default' }}>
                         <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 12 }}>
                             <TextField
                                 label="Nom de l'UE"
@@ -212,7 +212,7 @@ export default function DiplomasTable() {
     return (
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: 32 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-                <Typography variant="h4" sx={{ color: '#61dafb', fontWeight: 'bold' }}>Gestion des Diplômes</Typography>
+                <Typography variant="h4" sx={{ color: 'primary.main', fontWeight: 'bold' }}>Gestion des Diplômes</Typography>
                 <Button
                     variant="contained"
                     startIcon={<AddIcon />}
@@ -223,19 +223,19 @@ export default function DiplomasTable() {
                 </Button>
             </div>
 
-            <TableContainer component={Paper} sx={{ bgcolor: '#2d2d2d' }}>
+            <TableContainer component={Paper} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
                 <Table>
                     <TableHead>
-                        <TableRow sx={{ borderBottom: '2px solid #444' }}>
-                            <TableCell sx={{ color: '#61dafb', fontWeight: 'bold' }}>Nom</TableCell>
-                            <TableCell sx={{ color: '#61dafb', fontWeight: 'bold' }}>Composition</TableCell>
-                            <TableCell align="right" sx={{ color: '#61dafb', fontWeight: 'bold' }}>Actions</TableCell>
+                        <TableRow sx={{ borderBottom: '2px solid', borderColor: 'divider' }}>
+                            <TableCell sx={{ color: 'primary.main', fontWeight: 'bold' }}>Nom</TableCell>
+                            <TableCell sx={{ color: 'primary.main', fontWeight: 'bold' }}>Composition</TableCell>
+                            <TableCell align="right" sx={{ color: 'primary.main', fontWeight: 'bold' }}>Actions</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {diplomas.map((dip) => (
-                            <TableRow key={dip._id} sx={{ '&:hover': { bgcolor: '#333' } }}>
-                                <TableCell sx={{ color: '#e0e0e0', fontWeight: 'medium' }}>{dip.name}</TableCell>
+                            <TableRow key={dip._id} sx={{ '&:hover': { bgcolor: 'action.hover' } }}>
+                                <TableCell sx={{ color: 'text.primary', fontWeight: 'medium' }}>{dip.name}</TableCell>
                                 <TableCell sx={{ color: '#aaa' }}>
                                     {dip.ues.map(ue => (
                                         <div key={ue._id}>

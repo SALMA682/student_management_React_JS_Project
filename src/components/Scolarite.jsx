@@ -121,16 +121,16 @@ function Scolarite() {
   return (
     <Box sx={{
       minHeight: '100vh',
-      background: 'linear-gradient(135deg, #00897b 0%, #00bcd4 100%)',
+      bgcolor: 'background.default',
       p: 3
     }}>
       {/* Header */}
       <Box sx={{
-        background: 'rgba(255, 255, 255, 0.95)',
+        bgcolor: 'background.paper',
         borderRadius: 3,
         p: 3,
         mb: 3,
-        boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+        boxShadow: 2
       }}>
         <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#00897b' }}>
           📊 Scolarité - Statistiques
@@ -142,9 +142,9 @@ function Scolarite() {
           {/* Étudiants */}
           <Grid item xs={12} md={4}>
             <Card sx={{
-              bgcolor: 'white',
+              bgcolor: 'background.paper',
               borderRadius: 4,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+              boxShadow: 3,
               border: '3px solid #1976d2',
               transition: 'transform 0.3s ease',
               '&:hover': { transform: 'translateY(-8px)' }
@@ -223,9 +223,9 @@ function Scolarite() {
           {/* Cours */}
           <Grid item xs={12} md={4}>
             <Card sx={{
-              bgcolor: 'white',
+              bgcolor: 'background.paper',
               borderRadius: 4,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+              boxShadow: 3,
               border: '3px solid #2e7d32',
               transition: 'transform 0.3s ease',
               '&:hover': { transform: 'translateY(-8px)' }
@@ -304,9 +304,9 @@ function Scolarite() {
           {/* Notes */}
           <Grid item xs={12} md={4}>
             <Card sx={{
-              bgcolor: 'white',
+              bgcolor: 'background.paper',
               borderRadius: 4,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+              boxShadow: 3,
               border: '3px solid #ed6c02',
               transition: 'transform 0.3s ease',
               '&:hover': { transform: 'translateY(-8px)' }

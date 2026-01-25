@@ -4,26 +4,28 @@ import { Paper, Typography } from '@mui/material';
 function AProposContent() {
   return (
     <div className="content-fade-in">
-      <Paper sx={{ 
-        maxWidth: 800, 
-        margin: 'auto', 
+      <Paper sx={{
+        maxWidth: 800,
+        margin: 'auto',
         padding: 4,
-        background: 'linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 100%)',
-        border: '1px solid rgba(97, 218, 251, 0.1)'
+        bgcolor: 'background.paper',
+        border: '1px solid',
+        borderColor: 'divider',
+        boxShadow: 3
       }}>
-        <Typography variant="h4" gutterBottom sx={{ color: '#61dafb', fontWeight: 600 }}>
+        <Typography variant="h4" gutterBottom sx={{ color: 'primary.main', fontWeight: 600 }}>
           À propos
         </Typography>
-        
-        <Typography variant="body1" paragraph sx={{ color: '#e0e0e0', lineHeight: 1.8 }}>
+
+        <Typography variant="body1" paragraph sx={{ color: 'text.primary', lineHeight: 1.8 }}>
           Application de gestion des notes développée avec React et Material UI dans le cadre du TD04-05.
         </Typography>
 
-        <Typography variant="h6" gutterBottom sx={{ color: '#61dafb', marginTop: 3 }}>
+        <Typography variant="h6" gutterBottom sx={{ color: 'primary.main', marginTop: 3 }}>
           Fonctionnalités
         </Typography>
-        
-        <Typography variant="body1" component="div" sx={{ color: '#e0e0e0', lineHeight: 1.8 }}>
+
+        <Typography variant="body1" component="div" sx={{ color: 'text.primary', lineHeight: 1.8 }}>
           <ul style={{ marginLeft: '20px' }}>
             <li>Menu dynamique avec navigation fluide</li>
             <li>Affichage des notes, étudiants et matières</li>
@@ -35,11 +37,11 @@ function AProposContent() {
           </ul>
         </Typography>
 
-        <Typography variant="h6" gutterBottom sx={{ color: '#61dafb', marginTop: 3 }}>
+        <Typography variant="h6" gutterBottom sx={{ color: 'primary.main', marginTop: 3 }}>
           Technologies utilisées
         </Typography>
-        
-        <Typography variant="body1" component="div" sx={{ color: '#e0e0e0', lineHeight: 1.8 }}>
+
+        <Typography variant="body1" component="div" sx={{ color: 'text.primary', lineHeight: 1.8 }}>
           <ul style={{ marginLeft: '20px' }}>
             <li>React 18</li>
             <li>Material UI</li>
@@ -48,7 +50,7 @@ function AProposContent() {
           </ul>
         </Typography>
 
-        <Typography variant="body2" color="text.secondary" sx={{ marginTop: 4, fontStyle: 'italic', color: '#888' }}>
+        <Typography variant="body2" color="text.secondary" sx={{ marginTop: 4, fontStyle: 'italic' }}>
           TD04-05 : Introduction à React - 2025
         </Typography>
       </Paper>

@@ -8,11 +8,9 @@
 }
 
 body {
-  background-color: #0a0a0a;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
     'Droid Sans', 'Helvetica Neue', sans-serif;
-  color: #e0e0e0;
   min-height: 100vh;
 }
 
@@ -27,10 +25,6 @@ body {
    ============================================ */
 header {
   position: relative;
-  padding: 40px 20px;
-  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-  border-bottom: 2px solid #333;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
 /* MENU À GAUCHE */
@@ -157,39 +151,26 @@ main {
 }
 
 /* Animation d'entrée pour les tableaux */
-main > div {
+main>div {
   animation: fadeInUp 0.5s ease-out;
 }
 
 /* ============================================
-   TABLE MATERIAL UI
+   TABLE MATERIAL UI - REMOVED FORCED OVERRIDES
    ============================================ */
-.MuiPaper-root {
-  background: linear-gradient(135deg, #1e1e1e, #2a2a2a) !important;
-  border-radius: 12px !important;
-  border: 1px solid rgba(97, 218, 251, 0.1) !important;
-}
-
-.MuiTableHead-root {
-  background: #2d2d2d !important;
-}
-
-.MuiTableHead-root .MuiTableCell-root {
-  color: #61dafb !important;
-  font-weight: 600 !important;
-}
-
-.MuiTableBody-root .MuiTableCell-root {
-  color: #e0e0e0 !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-}
+/* MUI theme handles these now */
 
 /* ============================================
    ANIMATIONS
    ============================================ */
 @keyframes logo-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes fadeInUp {
@@ -197,6 +178,7 @@ main > div {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

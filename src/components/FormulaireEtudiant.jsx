@@ -1,8 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Box, TextField, Button, Typography, Container, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableHead, TableRow, Select, MenuItem, FormControl, InputLabel, Avatar } from '@mui/material';
+import {
+  Box, TextField, Button, Typography, Container, Dialog, DialogTitle,
+  DialogContent, DialogActions, Table, TableBody, TableCell, TableHead,
+  TableRow, Select, MenuItem, FormControl, InputLabel, Avatar, Paper,
+  IconButton, Divider, Grid
+} from '@mui/material';
 import { authFetch } from '../utils/api';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
+import DeleteIcon from '@mui/icons-material/Delete';
+import SaveIcon from '@mui/icons-material/Save';
 
 const FormulaireEtudiant = () => {
   const [student, setStudent] = useState({
@@ -48,6 +55,8 @@ const FormulaireEtudiant = () => {
         id: editStudent.id || '',
         firstname: editStudent.firstname || '',
         lastname: editStudent.lastname || '',
+        email: editStudent.email || '',
+        password: '',
         promotion: editStudent.promotion || '',
         diploma: editStudent.diploma ? (typeof editStudent.diploma === 'object' ? editStudent.diploma._id : editStudent.diploma) : '',
         street: editStudent.address?.street || '',
@@ -59,13 +68,13 @@ const FormulaireEtudiant = () => {
         setPhotoPreview(`http://localhost:8010${editStudent.photo}`);
       }
       setIsEditing(true);
-      // Fetch grades for the student
+
       authFetch(`/grades?student=${editStudent._id}`)
         .then(res => res.json())
         .then(data => {
           if (Array.isArray(data)) {
             const gradesData = data
-              .filter(g => g.course) // Filter out grades with deleted courses
+              .filter(g => g.course)
               .map(g => ({
                 courseId: g.course._id,
                 grade: g.grade
@@ -106,14 +115,6 @@ const FormulaireEtudiant = () => {
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (!file.type.startsWith('image/')) {
-        alert('Veuillez sélectionner une image valide');
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        alert("La taille de l'image ne doit pas dépasser 5MB");
-        return;
-      }
       setPhotoFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -123,77 +124,14 @@ const FormulaireEtudiant = () => {
     }
   };
 
-  const handleAjouter = async (e) => {
+  const handleValider = async (e) => {
     e.preventDefault();
-
     const formData = new FormData();
-    formData.append('id', student.id);
-    formData.append('firstname', student.firstname);
-    formData.append('lastname', student.lastname);
-    formData.append('email', student.email);
-    formData.append('password', student.password);
-    formData.append('promotion', student.promotion);
-    formData.append('diploma', student.diploma);
-    formData.append('street', student.street);
-    formData.append('city', student.city);
-    formData.append('zipCode', student.zipCode);
-    formData.append('country', student.country);
-    formData.append('grades', JSON.stringify(grades.filter(g => g.courseId && g.grade !== '')));
+    Object.keys(student).forEach(key => {
+      if (key === 'password' && !student[key] && isEditing) return;
+      formData.append(key, student[key]);
+    });
 
-    if (photoFile) {
-      formData.append('photo', photoFile);
-    }
-
-    try {
-      const response = await authFetch('/students', {
-        method: 'POST',
-        body: formData,
-      });
-      if (response.ok) {
-        const data = await response.json();
-        console.log('✅ Étudiant ajouté:', data);
-        console.log('📸 Photo URL:', data.student?.photo);
-        alert('Étudiant ajouté avec succès!');
-        // Reset form
-        setStudent({
-          id: '',
-          firstname: '',
-          lastname: '',
-          email: '',
-          password: '',
-          promotion: '',
-          diploma: '',
-          street: '',
-          city: '',
-          zipCode: '',
-          country: ''
-        });
-        setPhotoFile(null);
-        setPhotoPreview(null);
-        setGrades([{ courseId: '', grade: '' }]);
-        navigate('/etudiants');
-      } else {
-        alert('Erreur lors de l\'ajout de l\'étudiant.');
-      }
-    } catch (error) {
-      console.error('Error:', error);
-      alert('Erreur lors de l\'ajout de l\'étudiant.');
-    }
-  };
-
-  const handleValider = async () => {
-    const formData = new FormData();
-    formData.append('id', student.id);
-    formData.append('firstname', student.firstname);
-    formData.append('lastname', student.lastname);
-    formData.append('email', student.email);
-    formData.append('password', student.password);
-    formData.append('promotion', student.promotion);
-    formData.append('diploma', student.diploma);
-    formData.append('street', student.street);
-    formData.append('city', student.city);
-    formData.append('zipCode', student.zipCode);
-    formData.append('country', student.country);
     formData.append('grades', JSON.stringify(grades.filter(g => g.courseId && g.grade !== '')));
 
     if (photoFile) {
@@ -207,278 +145,174 @@ const FormulaireEtudiant = () => {
         method,
         body: formData,
       });
-      const result = await response.json();
       if (response.ok) {
         setOpenDialog(true);
       } else {
-        alert('Erreur: ' + result.error);
+        const result = await response.json();
+        alert('Erreur: ' + (result.error || result.message));
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('Erreur lors de l\'ajout de l\'étudiant.');
+      alert('Erreur lors de l\'enregistrement.');
     }
   };
 
   const handleCloseDialog = () => {
     setOpenDialog(false);
-    // Reset form
-    setStudent({
-      id: '',
-      firstname: '',
-      lastname: '',
-      promotion: '',
-      diploma: '',
-      street: '',
-      city: '',
-      zipCode: '',
-      country: ''
-    });
-    setPhotoFile(null);
-    setPhotoPreview(null);
-    setGrades([{ courseId: '', grade: '' }]);
-    // Redirect to Etudiants page
-    navigate('/etudiants');
+    navigate('/students');
   };
 
   return (
-    <Container maxWidth="sm">
-      <Box
-        component="form"
-        onSubmit={handleAjouter}
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
-          padding: 3,
-          borderRadius: 2,
-          boxShadow: 3,
-          marginTop: 4,
-          backgroundColor: 'white'
-        }}
-      >
-        <Typography variant="h4" component="h1" gutterBottom>
-          {isEditing ? 'Modifier un Étudiant' : 'Ajouter un Étudiant'}
+    <Container maxWidth="md" sx={{ py: 4 }}>
+      <Paper sx={{ p: 4, borderRadius: 3, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', boxShadow: 3 }}>
+        <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold', color: 'primary.main' }}>
+          {isEditing ? '📝 Modifier l\'Étudiant' : '👤 Ajouter un Étudiant'}
         </Typography>
 
-        {/* Photo Upload Section */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, py: 2, borderRadius: 2, backgroundColor: '#f5f5f5' }}>
-          <Typography variant="h6">Photo de l'étudiant</Typography>
-          {photoPreview && (
-            <Avatar
-              src={photoPreview}
-              alt="Aperçu de la photo"
-              sx={{ width: 120, height: 120, border: '3px solid #1976d2' }}
+        <Box component="form" onSubmit={handleValider} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {/* Photo Section */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, p: 3, bgcolor: 'background.default', borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" color="text.secondary">Photo de profil</Typography>
+            <Box sx={{ position: 'relative' }}>
+              <Avatar
+                src={photoPreview}
+                sx={{ width: 150, height: 150, border: '4px solid', borderColor: 'primary.main', boxShadow: 2 }}
+              >
+                {student.firstname?.[0]}{student.lastname?.[0]}
+              </Avatar>
+              <IconButton
+                component="label"
+                sx={{
+                  position: 'absolute', bottom: 0, right: 0,
+                  bgcolor: 'primary.main', color: 'white',
+                  '&:hover': { bgcolor: 'primary.dark' }
+                }}
+              >
+                <input type="file" hidden accept="image/*" onChange={handlePhotoChange} />
+                <PhotoCamera />
+              </IconButton>
+            </Box>
+          </Box>
+
+          {/* Personal Info */}
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={4}>
+              <TextField label="ID Étudiant" name="id" value={student.id} onChange={handleChange} required fullWidth type="number" />
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <TextField label="Prénom" name="firstname" value={student.firstname} onChange={handleChange} required fullWidth />
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <TextField label="Nom" name="lastname" value={student.lastname} onChange={handleChange} required fullWidth />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Email" name="email" value={student.email} onChange={handleChange} required fullWidth type="email" />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                label="Mot de passe" name="password" value={student.password} onChange={handleChange}
+                required={!isEditing} fullWidth type="password"
+                helperText={isEditing ? "Laisser vide si inchangé" : "Requis pour le compte"}
+              />
+            </Grid>
+          </Grid>
+
+          <Divider sx={{ my: 1 }} />
+
+          {/* Address & Education */}
+          <Typography variant="h6" color="text.secondary">Coordonnées et Formation</Typography>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Rue" name="street" value={student.street} onChange={handleChange} fullWidth />
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <TextField label="Ville" name="city" value={student.city} onChange={handleChange} fullWidth />
+            </Grid>
+            <Grid item xs={12} sm={3}>
+              <TextField label="Code Postal" name="zipCode" value={student.zipCode} onChange={handleChange} fullWidth />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <FormControl fullWidth>
+                <InputLabel>Diplôme / Formation</InputLabel>
+                <Select name="diploma" value={student.diploma} label="Diplôme / Formation" onChange={handleChange}>
+                  <MenuItem value=""><em>Aucun</em></MenuItem>
+                  {diplomas.map(d => <MenuItem key={d._id} value={d._id}>{d.name}</MenuItem>)}
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Promotion (Semestre/Année)" name="promotion" value={student.promotion} onChange={handleChange} fullWidth />
+            </Grid>
+          </Grid>
+
+          <Divider sx={{ my: 1 }} />
+
+          {/* Grades Section */}
+          <Box>
+            <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>Notes et Matières</Typography>
+            <TextField
+              placeholder="Rechercher une matière..." fullWidth size="small" sx={{ mb: 2 }}
+              value={courseSearch} onChange={(e) => setCourseSearch(e.target.value)}
             />
-          )}
-          <Button
-            variant="contained"
-            component="label"
-            startIcon={<PhotoCamera />}
-          >
-            Choisir une photo
-            <input
-              type="file"
-              hidden
-              accept="image/*"
-              onChange={handlePhotoChange}
-            />
-          </Button>
-        </Box>
-
-        <TextField
-          label="ID"
-          variant="outlined"
-          name="id"
-          value={student.id}
-          onChange={handleChange}
-          required
-          type="number"
-        />
-        <TextField
-          label="Prénom"
-          variant="outlined"
-          name="firstname"
-          value={student.firstname}
-          onChange={handleChange}
-          required
-        />
-        <TextField
-          label="Nom"
-          variant="outlined"
-          name="lastname"
-          value={student.lastname}
-          onChange={handleChange}
-          required
-        />
-        <TextField
-          label="Email"
-          variant="outlined"
-          name="email"
-          value={student.email}
-          onChange={handleChange}
-          required
-          type="email"
-        />
-        <TextField
-          label="Mot de passe"
-          variant="outlined"
-          name="password"
-          value={student.password}
-          onChange={handleChange}
-          required={!isEditing} // Requis seulement à la création
-          type="password"
-          helperText={!isEditing ? "Mot de passe requis pour le compte utilisateur" : "Laisser vide si inchangé"}
-          InputLabelProps={{ style: { color: '#aaa' } }}
-          InputProps={{ style: { color: 'white' } }}
-          FormHelperTextProps={{ style: { color: '#aaa' } }}
-          sx={{ '& .MuiOutlinedInput-root': { '& fieldset': { borderColor: '#555' }, '&:hover fieldset': { borderColor: '#777' } } }}
-        />
-
-        {/* Address Section */}
-        <Box sx={{ mt: 2 }}>
-          <Typography variant="h6" sx={{ mb: 1 }}>Adresse</Typography>
-          <TextField
-            label="Rue"
-            variant="outlined"
-            name="street"
-            value={student.street}
-            onChange={handleChange}
-            fullWidth
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            label="Ville"
-            variant="outlined"
-            name="city"
-            value={student.city}
-            onChange={handleChange}
-            fullWidth
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            label="Code Postal"
-            variant="outlined"
-            name="zipCode"
-            value={student.zipCode}
-            onChange={handleChange}
-            fullWidth
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            label="Pays"
-            variant="outlined"
-            name="country"
-            value={student.country}
-            onChange={handleChange}
-            fullWidth
-          />
-        </Box>
-
-        <FormControl fullWidth sx={{ mt: 2 }}>
-          <InputLabel id="diploma-select-label">Diplôme (Formation)</InputLabel>
-          <Select
-            labelId="diploma-select-label"
-            id="diploma-select"
-            name="diploma"
-            value={student.diploma}
-            label="Diplôme (Formation)"
-            onChange={handleChange}
-          >
-            <MenuItem value="">
-              <em>Aucun</em>
-            </MenuItem>
-            {diplomas.map((diploma) => (
-              <MenuItem key={diploma._id} value={diploma._id}>
-                {diploma.name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
-
-        <Box sx={{ mt: 2 }}>
-          <Typography variant="h6">Assigner des notes aux matières</Typography>
-          <TextField
-            fullWidth
-            variant="outlined"
-            placeholder="Rechercher une matière..."
-            value={courseSearch}
-            onChange={(e) => setCourseSearch(e.target.value)}
-            sx={{ mb: 2 }}
-          />
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Matière</TableCell>
-                <TableCell>Note</TableCell>
-                <TableCell>Action</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {grades.map((grade, index) => (
-                <TableRow key={index}>
-                  <TableCell>
-                    <Select
-                      value={grade.courseId}
-                      onChange={(e) => updateGrade(index, 'courseId', e.target.value)}
-                      fullWidth
-                      displayEmpty
-                    >
-                      <MenuItem value="" disabled sx={{ color: 'white' }}>Choisir une matière</MenuItem>
-                      {filteredCourses.map(course => (
-                        <MenuItem key={course._id} value={course._id} sx={{ color: '#000' }}>{course.name}</MenuItem>
-                      ))}
-                    </Select>
-                  </TableCell>
-                  <TableCell>
-                    <TextField
-                      value={grade.grade}
-                      onChange={(e) => updateGrade(index, 'grade', e.target.value)}
-                      type="number"
-                      placeholder="Note"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Button onClick={() => removeGradeRow(index)} color="error">Supprimer</Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-          <Button onClick={addGradeRow} variant="outlined" sx={{ mt: 1 }}>
-            Ajouter une matière
-          </Button>
-        </Box>
-
-        <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
-          {/* Suppressed "Ajouter" button if Editing, to avoid confusion. Or keep both?
-              User wants Edit to work. "Valider" handles both.
-              The original code had "Ajouter" doing a POST to /students without ID check sometimes?
-              I'll keep "Ajouter" button but maybe it should be type="button" if we rely on "Valider"?
-              "Ajouter" (submit) triggers handleAjouter.
-              "Valider" triggers handleValider.
-              I'll keep logic as is but cleaned up.
-          */}
-          {!isEditing && (
-            <Button type="submit" variant="contained" color="primary">
-              Ajouter
+            <TableContainer component={Paper} variant="outlined" sx={{ bgcolor: 'background.default' }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow sx={{ bgcolor: 'action.hover' }}>
+                    <TableCell sx={{ fontWeight: 'bold' }}>Matière</TableCell>
+                    <TableCell sx={{ fontWeight: 'bold' }} width="150">Note (/20)</TableCell>
+                    <TableCell sx={{ fontWeight: 'bold' }} width="100">Action</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {grades.map((grade, index) => (
+                    <TableRow key={index}>
+                      <TableCell>
+                        <Select
+                          value={grade.courseId}
+                          onChange={(e) => updateGrade(index, 'courseId', e.target.value)}
+                          fullWidth size="small" displayEmpty
+                        >
+                          <MenuItem value="" disabled>Choisir une matière</MenuItem>
+                          {filteredCourses.map(c => <MenuItem key={c._id} value={c._id}>{c.name}</MenuItem>)}
+                        </Select>
+                      </TableCell>
+                      <TableCell>
+                        <TextField
+                          value={grade.grade} type="number" size="small" fullWidth
+                          onChange={(e) => updateGrade(index, 'grade', e.target.value)}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <IconButton color="error" onClick={() => removeGradeRow(index)} disabled={grades.length === 1}>
+                          <DeleteIcon />
+                        </IconButton>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            <Button onClick={addGradeRow} sx={{ mt: 2 }} variant="text">
+              + Ajouter une ligne de note
             </Button>
-          )}
-          <Button variant="outlined" color="secondary" onClick={handleValider}>
-            {isEditing ? 'Modifier' : 'Valider (Complet)'}
-          </Button>
-        </Box>
-      </Box>
+          </Box>
 
-      <Dialog open={openDialog} onClose={handleCloseDialog}>
-        <DialogTitle>Confirmation</DialogTitle>
+          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end', mt: 2 }}>
+            <Button variant="outlined" onClick={() => navigate('/students')}>Annuler</Button>
+            <Button type="submit" variant="contained" startIcon={<SaveIcon />}>
+              {isEditing ? 'Enregistrer les modifications' : 'Créer l\'étudiant'}
+            </Button>
+          </Box>
+        </Box>
+      </Paper>
+
+      <Dialog open={openDialog} onClose={handleCloseDialog} PaperProps={{ sx: { bgcolor: 'background.paper', borderRadius: 3 } }}>
+        <DialogTitle sx={{ color: 'primary.main', fontWeight: 'bold' }}>Confirmation</DialogTitle>
         <DialogContent>
-          <Typography>Étudiant {isEditing ? 'modifié' : 'ajouté'} avec succès!</Typography>
+          <Typography sx={{ color: 'text.primary' }}>L'étudiant a été {isEditing ? 'mis à jour' : 'créé'} avec succès.</Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseDialog} color="primary">
-            OK
-          </Button>
+          <Button onClick={handleCloseDialog} variant="contained">OK</Button>
         </DialogActions>
       </Dialog>
     </Container>

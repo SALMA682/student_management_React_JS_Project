@@ -263,12 +263,12 @@ function MatieresTable() {
           sx={{
             marginBottom: '20px',
             '& .MuiOutlinedInput-root': {
-              color: '#e0e0e0',
-              '& fieldset': { borderColor: 'rgba(97, 218, 251, 0.3)' },
-              '&:hover fieldset': { borderColor: 'rgba(97, 218, 251, 0.5)' },
-              '&.Mui-focused fieldset': { borderColor: '#61dafb' },
+              color: 'text.primary',
+              '& fieldset': { borderColor: 'primary.main', opacity: 0.3 },
+              '&:hover fieldset': { borderColor: 'primary.main', opacity: 0.5 },
+              '&.Mui-focused fieldset': { borderColor: 'primary.main' },
             },
-            '& .MuiInputBase-input': { color: '#e0e0e0' },
+            '& .MuiInputBase-input': { color: 'text.primary' },
           }}
         />
 
@@ -305,23 +305,23 @@ function MatieresTable() {
           <TableContainer
             component={Paper}
             sx={{
-              backgroundColor: '#2d2d2d',
-              boxShadow: '0 4px 6px rgba(0,0,0,0.3)'
+              bgcolor: 'background.paper',
+              border: '1px solid',
+              borderColor: 'divider'
             }}
           >
             <Table>
               <TableHead>
-                <TableRow sx={{ borderBottom: '2px solid #444' }}>
+                <TableRow sx={{ borderBottom: '2px solid', borderColor: 'divider' }}>
                   <TableCell
                     align="center"
                     onClick={() => handleSort('name')}
                     sx={{
-                      color: '#61dafb',
+                      color: 'primary.main',
                       fontWeight: 'bold',
-                      fontSize: '1.1rem',
                       cursor: 'pointer',
                       userSelect: 'none',
-                      '&:hover': { backgroundColor: '#383838' }
+                      '&:hover': { bgcolor: 'action.hover' }
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -373,12 +373,11 @@ function MatieresTable() {
                     align="center"
                     onClick={() => handleSort('count')}
                     sx={{
-                      color: '#61dafb',
+                      color: 'primary.main',
                       fontWeight: 'bold',
-                      fontSize: '1.1rem',
                       cursor: 'pointer',
                       userSelect: 'none',
-                      '&:hover': { backgroundColor: '#383838' }
+                      '&:hover': { bgcolor: 'action.hover' }
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -390,12 +389,11 @@ function MatieresTable() {
                     align="center"
                     onClick={() => handleSort('average')}
                     sx={{
-                      color: '#61dafb',
+                      color: 'primary.main',
                       fontWeight: 'bold',
-                      fontSize: '1.1rem',
                       cursor: 'pointer',
                       userSelect: 'none',
-                      '&:hover': { backgroundColor: '#383838' }
+                      '&:hover': { bgcolor: 'action.hover' }
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -447,14 +445,15 @@ function MatieresTable() {
                     <TableRow
                       key={index}
                       sx={{
-                        borderBottom: '1px solid #444',
-                        '&:hover': { backgroundColor: '#383838' }
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        '&:hover': { bgcolor: 'action.hover' }
                       }}
                     >
-                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                      <TableCell align="center" sx={{ color: 'text.primary' }}>
                         {course.name}
                       </TableCell>
-                      <TableCell align="center" sx={{ color: '#e0e0e0', fontSize: '1rem' }}>
+                      <TableCell align="center" sx={{ color: 'text.primary' }}>
                         {course.code || '-'}
                       </TableCell>
                       <TableCell align="center">
